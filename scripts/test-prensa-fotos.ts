@@ -1,18 +1,22 @@
 // Frenos de la galería de fotos de la sala de prensa (/prensa#fotos; 5-dic-2026). La clase del fallo: la galería se mantiene a mano y se
-// desincroniza sin que nada avise (una foto en la lista que no está en public/, un peso o unas medidas que no son las del fichero, un pie
-// sin traducir, una palabra vetada en un pie, una clave de i18n que falta en un idioma, el zip que deja de hacerse en el build).
+// desincroniza sin que nada avise (una foto en la lista que no está en disco, un peso o unas medidas que no son las del fichero, un pie
+// sin traducir, una palabra vetada en un pie, una clave de i18n que falta en un idioma, un original que vuelve a public/ y revienta el
+// paquete de las funciones de Netlify, el zip que deja de llegar a la salida del build).
 //
-// 1. Cada foto de app/utils/prensaFotos.ts existe en public/prensa/fotos (original y copia -web.jpg), con los bytes y las medidas que declara.
-// 2. La copia web no pasa de 1600 px; los originales no pasan de 60 MB en total (el zip del build los repite).
+// 1. Cada foto de app/utils/prensaFotos.ts tiene su original en prensa-fotos-originales/ y su copia -web.jpg en public/prensa/fotos/,
+//    con los bytes y las medidas que declara; ningún original está en public/ (todo public/ acaba en las funciones de Netlify, tope 250 MB).
+// 2. La copia web no pasa de 1600 px; los originales no pasan de 60 MB en total (el zip los repite).
 // 3. Ids únicos; pie y crédito en los dos idiomas, no vacíos; sin «Olune» ni «científica»; ningún grupo vacío.
-// 4. /prensa pinta PrensaGaleria y ya no lleva las dos fotos sueltas; las claves press.* del componente existen en ES y EN; `generate` hace el zip
-//    antes de `nuxt generate` (hecho después, el rastreador del prerender lo contaba como enlace roto) y el zip está en .gitignore.
-// 5. Si el zip ya se hizo (public/prensa/fotos) o hay build (.output/public), existe y pesa al menos lo que suman los originales.
+// 4. /prensa pinta PrensaGaleria y ya no lleva las dos fotos sueltas; las claves press.* del componente existen en ES y EN; `generate`
+//    termina con scripts/prensa-salida.ts (después de `nuxt generate`); nitro.prerender.ignore lleva '/prensa/fotos/' y
+//    linkChecker.excludeLinks '/prensa/fotos/**' (rastreador e inspector pedirían los originales y el zip antes de que existan).
+// 5. Con build (.output/public), cada original y el zip están en la salida (si no, la descarga da 404) y el zip pesa al menos lo que
+//    suman los originales.
 //
 // Uso:  pnpm test:prensa-fotos
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { CARPETA_FOTOS_PRENSA, FOTOS_PRENSA, GRUPOS_FOTOS_PRENSA, ZIP_FOTOS_PRENSA, rutaWeb } from '../app/utils/prensaFotos'
+import { CARPETA_FOTOS_PRENSA, CARPETA_ORIGINALES_REPO, FOTOS_PRENSA, GRUPOS_FOTOS_PRENSA, ZIP_FOTOS_PRENSA, rutaWeb } from '../app/utils/prensaFotos'
 
 let fallos = 0
 const ok = (cond: boolean, msg: string) => {
@@ -43,6 +47,7 @@ function medidasJpeg(buf: Buffer): [number, number] | null {
 }
 const mismoPar = (m: [number, number] | null, w: number, h: number) => !!m && ((m[0] === w && m[1] === h) || (m[0] === h && m[1] === w))
 
+const originales = join(process.cwd(), CARPETA_ORIGINALES_REPO)
 const publico = join(process.cwd(), 'public', CARPETA_FOTOS_PRENSA)
 const VETADAS = ['olune', 'científica', 'scientist']
 const ids = new Set<string>()
@@ -50,10 +55,11 @@ let total = 0
 
 // 1 a 3
 for (const f of FOTOS_PRENSA) {
-  const original = join(publico, f.archivo)
+  const original = join(originales, f.archivo)
   const web = join(process.cwd(), 'public', rutaWeb(f))
-  ok(existsSync(original), `${f.id}: el original ${f.archivo} existe`)
-  ok(existsSync(web), `${f.id}: la copia web existe`)
+  ok(existsSync(original), `${f.id}: el original ${f.archivo} está en ${CARPETA_ORIGINALES_REPO}/`)
+  ok(!existsSync(join(publico, f.archivo)), `${f.id}: el original NO está en public/ (iría al paquete de las funciones de Netlify)`)
+  ok(existsSync(web), `${f.id}: la copia web existe en public/`)
   if (existsSync(original)) {
     const buf = readFileSync(original)
     const medidas = medidasJpeg(buf)
@@ -90,18 +96,22 @@ for (const k of claves) ok(k in es && k in en, `press.${k} existe en ES y EN`)
 ok('photo_download_note' in es && 'photo_download_note' in en, 'press.photo_download_note (la nota de /prensa) existe en ES y EN')
 const pkg = JSON.parse(readFileSync('package.json', 'utf-8')) as { scripts: Record<string, string> }
 const gen = pkg.scripts.generate ?? ''
-ok(gen.includes('scripts/prensa-zip.ts') && gen.indexOf('scripts/prensa-zip.ts') < gen.indexOf('nuxt generate'), '`generate` hace el zip (scripts/prensa-zip.ts) antes de `nuxt generate`')
-ok(readFileSync('.gitignore', 'utf-8').includes('public/prensa/fotos/*.zip'), 'el zip está en .gitignore')
+ok(gen.includes('scripts/prensa-salida.ts') && gen.indexOf('scripts/prensa-salida.ts') > gen.indexOf('nuxt generate'), '`generate` termina con scripts/prensa-salida.ts, después de `nuxt generate`')
+const nuxtConfig = readFileSync('nuxt.config.ts', 'utf-8')
+ok(nuxtConfig.includes(`'${CARPETA_FOTOS_PRENSA}/'`), `nitro.prerender.ignore lleva '${CARPETA_FOTOS_PRENSA}/'`)
+ok(nuxtConfig.includes(`'${CARPETA_FOTOS_PRENSA}/**'`), `linkChecker.excludeLinks lleva '${CARPETA_FOTOS_PRENSA}/**' (si no, el inspector de enlaces cuenta 29 errores por página)`)
 
 // 5
-let zipsVistos = 0
-for (const [donde, base] of [['public', join(process.cwd(), 'public')], ['build', join(process.cwd(), '.output', 'public')]] as const) {
-  const zip = join(base, CARPETA_FOTOS_PRENSA, ZIP_FOTOS_PRENSA)
-  if (!existsSync(zip)) continue
-  zipsVistos++
-  ok(statSync(zip).size >= total, `${donde}: ${ZIP_FOTOS_PRENSA} pesa al menos lo que los originales (${(statSync(zip).size / 1e6).toFixed(1)} MB)`)
+const build = join(process.cwd(), '.output', 'public', CARPETA_FOTOS_PRENSA)
+if (existsSync(join(process.cwd(), '.output', 'public'))) {
+  const faltan = FOTOS_PRENSA.filter((f) => !existsSync(join(build, f.archivo))).map((f) => f.archivo)
+  ok(faltan.length === 0, `build: los ${FOTOS_PRENSA.length} originales están en la salida${faltan.length ? ` (faltan ${faltan.join(', ')})` : ''}`)
+  const zip = join(build, ZIP_FOTOS_PRENSA)
+  ok(existsSync(zip), `build: ${ZIP_FOTOS_PRENSA} está en la salida (sin él, «descargar todas» da 404)`)
+  if (existsSync(zip)) ok(statSync(zip).size >= total, `build: el zip pesa al menos lo que los originales (${(statSync(zip).size / 1e6).toFixed(1)} MB)`)
+} else {
+  console.log('  · sin build (.output/public): la salida no se comprueba')
 }
-if (zipsVistos === 0) console.log('  · sin zip todavía (lo hace `pnpm generate`): no se comprueba')
 
 console.log(fallos ? `\n❌ ${fallos} fallo(s)` : '\n✅ galería de prensa en orden')
 process.exit(fallos ? 1 : 0)

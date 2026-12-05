@@ -1,13 +1,15 @@
 /**
  * Las fotografías de la sala de prensa (/prensa#fotos), con su original para descargar y su versión web. Una sola fuente:
- * la página (PrensaGaleria), el zip de «descargar todas» (scripts/prensa-zip.ts, hecho al arrancar el build) y el freno
- * (scripts/test-prensa-fotos.ts) leen de aquí. Los ficheros viven en public/prensa/fotos/: `archivo` es el original tal
- * cual llegó (lo que se descarga) y `<archivo sin .jpg>-web.jpg` la copia de 1600 px que pinta la página (NuxtImg la
- * sirve recortada y en WebP).
+ * la página (PrensaGaleria), la salida del build (scripts/prensa-salida.ts: copia los originales y hace el zip de «descargar
+ * todas» después de `nuxt generate`) y el freno (scripts/test-prensa-fotos.ts) leen de aquí. `archivo` es el original tal
+ * cual llegó, en prensa-fotos-originales/ (lo que se descarga; NO en public/, que entero acaba en el paquete de las funciones
+ * de Netlify, tope 250 MB); `<archivo sin .jpg>-web.jpg`, en public/prensa/fotos/, es la copia de 1600 px que pinta la
+ * página (NuxtImg la sirve recortada y en WebP). Las dos se sirven bajo /prensa/fotos/.
  *
  * Quién sale y con qué crédito (5-dic-2026): los retratos son de Itziar Barros (uso editorial con crédito); las tres de
  * FSL en alta las mandó la organización del Female Founders Day para prensa; el resto son fotos cedidas por Miriam (hechas
- * por compañeras y compañeros en cada evento; sin nombrar a terceros). Ningún dato clínico en los pies.
+ * por compañeras y compañeros en cada evento; sin nombrar a terceros). Ningún dato clínico en los pies. Los originales van sin el
+ * bloque GPS del EXIF (tres llevaban las coordenadas del sitio; `exiftool -gps:all=`, sin recomprimir), con la orientación intacta.
  */
 export type GrupoFotosPrensa = 'itziar' | 'fsl' | 'talent' | 'orellana'
 export interface TextoBilingue {
@@ -30,7 +32,10 @@ export interface FotoPrensa {
   encuadre?: string
 }
 
+/** Ruta pública bajo la que se sirven originales, copias web y zip */
 export const CARPETA_FOTOS_PRENSA = '/prensa/fotos'
+/** Carpeta del repo (relativa a la raíz) con los originales; el build los copia a la salida */
+export const CARPETA_ORIGINALES_REPO = 'prensa-fotos-originales'
 export const ZIP_FOTOS_PRENSA = 'miriam-gonzalez-fotos-prensa.zip'
 
 export const GRUPOS_FOTOS_PRENSA: { id: GrupoFotosPrensa; titulo: TextoBilingue; meta: TextoBilingue }[] = [
@@ -68,14 +73,14 @@ export const FOTOS_PRENSA: FotoPrensa[] = [
   {
     id: 'itziar-retrato',
     archivo: 'miriam-gonzalez-itziar-retrato.jpg',
-    ancho: 2190, alto: 3285, bytes: 4196544, grupo: 'itziar',
+    ancho: 2190, alto: 3285, bytes: 4196512, grupo: 'itziar',
     alt: { es: 'Miriam González, retrato editorial', en: 'Miriam González, editorial portrait' },
     credito: CREDITO_ITZIAR, encuadre: '50% 20%',
   },
   {
     id: 'itziar-portatil-vertical',
     archivo: 'miriam-gonzalez-itziar-portatil-vertical.jpg',
-    ancho: 2190, alto: 3285, bytes: 3870453, grupo: 'itziar',
+    ancho: 2190, alto: 3285, bytes: 3870421, grupo: 'itziar',
     alt: { es: 'Miriam González con su portátil, en vertical', en: 'Miriam González with her laptop, portrait format' },
     credito: CREDITO_ITZIAR, encuadre: '50% 25%',
   },
@@ -147,7 +152,7 @@ export const FOTOS_PRENSA: FotoPrensa[] = [
   {
     id: 'fsl-2026-trofeo',
     archivo: 'miriam-gonzalez-fsl-2026-trofeo.jpg',
-    ancho: 3024, alto: 4032, bytes: 1519034, grupo: 'fsl', fecha: '2026-11-24',
+    ancho: 3024, alto: 4032, bytes: 1518747, grupo: 'fsl', fecha: '2026-11-24',
     alt: {
       es: 'El premio Female Startup Leaders 2026, con los nombres de las premiadas en la base',
       en: 'The Female Startup Leaders 2026 award, with the winners’ names on the base',
@@ -168,7 +173,7 @@ export const FOTOS_PRENSA: FotoPrensa[] = [
   {
     id: 'talent-land-2026-trofeo-detalle',
     archivo: 'miriam-gonzalez-talent-land-2026-trofeo-detalle.jpg',
-    ancho: 3024, alto: 4032, bytes: 2403067, grupo: 'talent', fecha: '2026-11-25',
+    ancho: 3024, alto: 4032, bytes: 2402781, grupo: 'talent', fecha: '2026-11-25',
     alt: {
       es: 'El premio Talent Woman de los Talent Awards 2026, de cerca',
       en: 'The Talent Woman award of the Talent Awards 2026, close up',
@@ -179,7 +184,7 @@ export const FOTOS_PRENSA: FotoPrensa[] = [
   {
     id: 'impulso-orellana-2026-selfie',
     archivo: 'miriam-gonzalez-impulso-orellana-2026-selfie.jpg',
-    ancho: 3024, alto: 4032, bytes: 3012732, grupo: 'orellana', fecha: '2026-11-12',
+    ancho: 3024, alto: 4032, bytes: 3012444, grupo: 'orellana', fecha: '2026-11-12',
     alt: {
       es: 'Miriam González en la jornada de Impulso Orellana, en la Fundación Botín (Madrid)',
       en: 'Miriam González at the Impulso Orellana day at Fundación Botín (Madrid)',

@@ -357,7 +357,6 @@
     "photo_download_note": "Descarga cada foto a tamaño completo o todas en un zip. El crédito que va bajo cada una es obligatorio en el pie.",
     "photos_zip": "Descargar todas (zip, {size})",
     "photo_download": "Descargar",
-    "photo_download_aria": "Descargar «{alt}», {w} por {h} píxeles, {size}",
     "photo_open_aria": "Abrir «{alt}» a tamaño completo en una pestaña nueva",
     "quotes_title": "Citas para usar (literales)",
     "quote_1": "No pido garantías, pido oportunidades.",

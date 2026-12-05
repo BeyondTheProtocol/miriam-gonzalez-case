@@ -205,9 +205,9 @@ Add to the `articles` array in `content/es/press.yml` and `content/en/press.yml`
 ```
 
 ### New press photo (the gallery on `/prensa#fotos`)
-1. Put the original in `public/prensa/fotos/miriam-gonzalez-<id>.jpg` and a 1600-px copy next to it as `…-web.jpg` (the page shows the copy; the original is what gets downloaded).
+1. Put the original in `prensa-fotos-originales/miriam-gonzalez-<id>.jpg` (never in `public/`: everything under `public/` ends up inside the Netlify functions bundle, 250 MB cap) and a 1600-px copy in `public/prensa/fotos/…-web.jpg` (the page shows the copy; the original is what gets downloaded, served from the same `/prensa/fotos/` path).
 2. Add the entry to `FOTOS_PRENSA` in `app/utils/prensaFotos.ts` (id, file, width, height, bytes, group, caption and credit in ES and EN; groups are `GRUPOS_FOTOS_PRENSA`). Never name a third party in a caption.
-3. `pnpm test:prensa-fotos` (in `lint.yml`) checks the files, their sizes, both languages and the banned words. The "download all" zip is built by `scripts/prensa-zip.ts` at the start of `pnpm generate` (before `nuxt generate`, so the prerender crawler finds it), lands in `public/prensa/fotos/` and is gitignored.
+3. `pnpm test:prensa-fotos` (in `lint.yml`) checks the files, their sizes, both languages and the banned words. After `nuxt generate`, `scripts/prensa-salida.ts` copies the originals into the output and builds the "download all" zip there (`/prensa/fotos/` is in `nitro.prerender.ignore` because those files do not exist while the crawler runs).
 
 ### New Clinical Trial / Science Data
 Edit `content/es/science.yml` and `content/en/science.yml`. The file has three sections:

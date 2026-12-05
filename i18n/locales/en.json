@@ -357,7 +357,6 @@
     "photo_download_note": "Download each photo at full size, or all of them in one zip. The credit under each photo is required in the caption.",
     "photos_zip": "Download all (zip, {size})",
     "photo_download": "Download",
-    "photo_download_aria": "Download “{alt}”, {w} by {h} pixels, {size}",
     "photo_open_aria": "Open “{alt}” at full size in a new tab",
     "quotes_title": "Quotable quotes",
     "quote_1": "I'm not asking for guarantees — I'm asking for opportunities.",

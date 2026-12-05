@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Galería de la sala de prensa (5-dic-2026): las fotos de los eventos para que un periodista las coja sin pedirlas. Cada foto lleva su
- * pie, su crédito y su descarga a tamaño completo; arriba, un zip con todas (hecho en cada build por scripts/prensa-zip.ts). Qué fotos y
+ * pie, su crédito y su descarga a tamaño completo; arriba, un zip con todas (hecho en cada build por scripts/prensa-salida.ts). Qué fotos y
  * con qué texto: app/utils/prensaFotos.ts, la misma fuente que el zip y que el freno test-prensa-fotos.
  *
  * Rejilla de miniaturas cuadradas: 2 columnas en móvil, 3 desde 768 px y 4 desde 1024. La miniatura es un enlace que abre el original
@@ -11,8 +11,9 @@
  * Medición (Umami, sin cookies): `data-umami-event` en cada enlace, que el propio script cuenta al clic («Ver-foto-prensa»,
  * «Descarga-foto-prensa» y «Descarga-zip-prensa», con la foto en `foto`); nada a mano, como en la tira de prensa de la home.
  *
- * Accesibilidad: cada grupo es una `section` con su H4; la miniatura y la descarga llevan nombre propio (el pie, las medidas y el peso),
- * el pie va en un `figcaption` visible y la flecha o el icono nunca es un glifo. Sin hover propio: el del sistema (`link-action`).
+ * Accesibilidad: cada grupo es una `section` con su H4; la miniatura lleva nombre propio (aria-label con el pie) y la descarga dice lo que
+ * se ve («Descargar · medidas · peso») más el pie en un `sr-only` detrás, nunca un aria-label distinto del texto visible (axe
+ * label-content-name-mismatch, WCAG 2.5.3). El pie va en un `figcaption` visible y el icono nunca es un glifo. Sin hover propio.
  */
 import { bytesZipAprox, CARPETA_FOTOS_PRENSA, FOTOS_PRENSA, GRUPOS_FOTOS_PRENSA, ZIP_FOTOS_PRENSA, formatoBytes, rutaOriginal, rutaWeb, type FotoPrensa } from '~/utils/prensaFotos'
 
@@ -76,12 +77,11 @@ const pesoZip = computed(() => tam(bytesZipAprox()))
                 :href="rutaOriginal(f)"
                 :download="f.archivo"
                 class="link-action galeria__descarga"
-                :aria-label="$t('press.photo_download_aria', { alt: f.alt[L], w: px(f.ancho), h: px(f.alto), size: tam(f.bytes) })"
                 data-umami-event="Descarga-foto-prensa"
                 :data-umami-event-foto="f.id"
               >
                 <Icon name="ph:download-simple" class="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{{ $t('press.photo_download') }}<span class="galeria__dim">{{ detalle(f) }}</span></span>
+                <span>{{ $t('press.photo_download') }}<span class="galeria__dim">{{ detalle(f) }}</span><span class="sr-only">{{ ', ' + f.alt[L] }}</span></span>
               </a>
             </figcaption>
           </figure>

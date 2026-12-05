@@ -91,7 +91,7 @@
       </ul>
 
       <!-- Fotografías (5-dic-2026): la galería de los eventos, con pie, crédito y descarga a tamaño completo por foto y un zip con todas (hecho en
-           el build: scripts/prensa-zip.ts). Antes había dos retratos y «a máxima resolución bajo petición»; ahora el original se descarga aquí.
+           el build: scripts/prensa-salida.ts). Antes había dos retratos y «a máxima resolución bajo petición»; ahora el original se descarga aquí.
            Qué fotos, con qué pie y crédito: app/utils/prensaFotos.ts (una sola fuente con el zip y con test-prensa-fotos). -->
       <div id="fotos" class="scroll-mt-24 pr-bloque">
         <h3 id="press-photos" class="h3-seccion pr-h3">{{ $t('press.photos_title') }}</h3>
