@@ -97,7 +97,7 @@ const pesoZip = computed(() => tam(bytesZipAprox()))
 .galeria__zip { width: fit-content; }
 .galeria__grupo { display: grid; gap: var(--sp-8); }
 .galeria__titulo { margin: 0; max-width: var(--measure); }
-.galeria__meta { margin: 0; }
+.galeria__meta { margin: 0; max-width: var(--measure); }
 .galeria__lista { list-style: none; margin: var(--sp-16) 0 0; padding: 0; display: grid; gap: var(--sp-24) var(--sp-16); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 768px) { .galeria__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-32) var(--sp-24); } }
 @media (min-width: 1024px) { .galeria__lista { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-32); } }
