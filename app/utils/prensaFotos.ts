@@ -143,14 +143,14 @@ export const FOTOS_PRENSA: FotoPrensa[] = [
     credito: CREDITO_TALENT, encuadre: '50% 50%',
   },
   {
-    id: 'talent-land-2026-entrevista-sentada',
-    archivo: 'miriam-gonzalez-talent-land-2026-entrevista-sentada.jpg',
-    ancho: 3543, alto: 2362, bytes: 3654125, grupo: 'talent', fecha: '2026-11-26',
+    id: 'talent-land-2026-entrevista-hablando',
+    archivo: 'miriam-gonzalez-talent-land-2026-entrevista-hablando.jpg',
+    ancho: 3543, alto: 2362, bytes: 2163396, grupo: 'talent', fecha: '2026-11-26',
     alt: {
-      es: 'Miriam González, sentada en el escenario principal de Talent Land España 2026 durante su entrevista',
-      en: 'Miriam González seated on the main stage of Talent Land Spain 2026 during her interview',
+      es: 'Miriam González habla durante su entrevista en el escenario principal de Talent Land España 2026 (Málaga)',
+      en: 'Miriam González speaking during her interview on the main stage of Talent Land Spain 2026 (Málaga)',
     },
-    credito: CREDITO_TALENT, encuadre: '50% 50%',
+    credito: CREDITO_TALENT, encuadre: '20% 50%',
   },
   {
     id: 'talent-land-2026-entrevista-respuesta',
@@ -171,6 +171,26 @@ export const FOTOS_PRENSA: FotoPrensa[] = [
       en: 'Miriam González in conversation with her interviewer on the main stage at Talent Land Spain 2026 (Málaga)',
     },
     credito: CREDITO_TALENT, encuadre: '30% 50%',
+  },
+  {
+    id: 'talent-land-2026-entrevista-escenario',
+    archivo: 'miriam-gonzalez-talent-land-2026-entrevista-escenario.jpg',
+    ancho: 3543, alto: 2362, bytes: 4888316, grupo: 'talent', fecha: '2026-11-26',
+    alt: {
+      es: 'El escenario principal de Talent Land España 2026 durante la entrevista a Miriam González (a la izquierda)',
+      en: 'The main stage of Talent Land Spain 2026 during Miriam González’s interview (on the left)',
+    },
+    credito: CREDITO_TALENT, encuadre: '25% 55%',
+  },
+  {
+    id: 'talent-land-2026-entrevista-escenario-alto',
+    archivo: 'miriam-gonzalez-talent-land-2026-entrevista-escenario-alto.jpg',
+    ancho: 3543, alto: 2362, bytes: 3690481, grupo: 'talent', fecha: '2026-11-26',
+    alt: {
+      es: 'El escenario principal de Talent Land España 2026, visto desde arriba, durante la entrevista a Miriam González (a la izquierda)',
+      en: 'The main stage of Talent Land Spain 2026 seen from above during Miriam González’s interview (on the left)',
+    },
+    credito: CREDITO_TALENT, encuadre: '30% 60%',
   },
   {
     id: 'talent-land-2026-entrevista-pantalla-campana',
