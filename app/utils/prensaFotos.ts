@@ -54,8 +54,8 @@ export const GRUPOS_FOTOS_PRENSA: { id: GrupoFotosPrensa; titulo: TextoBilingue;
   },
   {
     id: 'talent',
-    titulo: { es: 'Talent Land España · premio Talent Woman 2026', en: 'Talent Land Spain · Talent Woman 2026 award' },
-    meta: { es: 'Talent Awards · Málaga · 25 y 26 de noviembre de 2026', en: 'Talent Awards · Málaga · 25–26 November 2026' },
+    titulo: { es: 'Talent Land España 2026', en: 'Talent Land Spain 2026' },
+    meta: { es: 'Premio Talent Woman y entrevista en el escenario principal · Málaga · 25 y 26 de noviembre de 2026', en: 'Talent Woman award and main-stage interview · Málaga · 25–26 November 2026' },
   },
   {
     id: 'orellana',
@@ -67,6 +67,7 @@ export const GRUPOS_FOTOS_PRENSA: { id: GrupoFotosPrensa; titulo: TextoBilingue;
 const CREDITO_ITZIAR: TextoBilingue = { es: '© Itziar Barros', en: '© Itziar Barros' }
 const CREDITO_FSL: TextoBilingue = { es: 'Foto: Female Startup Leaders', en: 'Photo: Female Startup Leaders' }
 const CREDITO_CEDIDA: TextoBilingue = { es: 'Foto cedida por Miriam González', en: 'Courtesy of Miriam González' }
+const CREDITO_TALENT: TextoBilingue = { es: 'Foto: Tavalu Studio · Talent Land España', en: 'Photo: Tavalu Studio · Talent Land Spain' }
 
 export const FOTOS_PRENSA: FotoPrensa[] = [
   // Retratos oficiales (los dos primeros ya estaban en /prensa como «fotografías de prensa»)
@@ -119,46 +120,6 @@ export const FOTOS_PRENSA: FotoPrensa[] = [
     },
     credito: CREDITO_FSL,
   },
-  {
-    id: 'fsl-2026-foto-de-familia',
-    archivo: 'miriam-gonzalez-fsl-2026-foto-de-familia.jpg',
-    ancho: 6000, alto: 4000, bytes: 5124168, grupo: 'fsl', fecha: '2026-11-24',
-    alt: {
-      es: 'Foto de familia de las fundadoras del Female Founders Day Madrid 2026; Miriam González, con el premio, en el centro',
-      en: 'Group photo of the founders at Female Founders Day Madrid 2026; Miriam González, holding the award, in the centre',
-    },
-    credito: CREDITO_FSL,
-  },
-  {
-    id: 'fsl-2026-escenario-discurso',
-    archivo: 'miriam-gonzalez-fsl-2026-escenario-discurso.jpg',
-    ancho: 1200, alto: 1600, bytes: 166886, grupo: 'fsl', fecha: '2026-11-24',
-    alt: {
-      es: 'Miriam González habla en el escenario tras recibir el premio, con su nombre en la pantalla',
-      en: 'Miriam González speaking on stage after receiving the award, her name on the screen',
-    },
-    credito: CREDITO_CEDIDA,
-  },
-  {
-    id: 'fsl-2026-escenario-pantalla',
-    archivo: 'miriam-gonzalez-fsl-2026-escenario-pantalla.jpg',
-    ancho: 1600, alto: 1200, bytes: 190794, grupo: 'fsl', fecha: '2026-11-24',
-    alt: {
-      es: 'Miriam González en el escenario del Ateneo de Madrid durante la entrega de premios',
-      en: 'Miriam González on stage at the Ateneo de Madrid during the awards ceremony',
-    },
-    credito: CREDITO_CEDIDA,
-  },
-  {
-    id: 'fsl-2026-trofeo',
-    archivo: 'miriam-gonzalez-fsl-2026-trofeo.jpg',
-    ancho: 3024, alto: 4032, bytes: 1518747, grupo: 'fsl', fecha: '2026-11-24',
-    alt: {
-      es: 'El premio Female Startup Leaders 2026, con los nombres de las premiadas en la base',
-      en: 'The Female Startup Leaders 2026 award, with the winners’ names on the base',
-    },
-    credito: CREDITO_CEDIDA,
-  },
   // Talent Land España, Talent Awards 2026 (gala del 25-nov; fotos con el trofeo del 26-nov)
   {
     id: 'talent-land-2026-talent-woman',
@@ -170,27 +131,58 @@ export const FOTOS_PRENSA: FotoPrensa[] = [
     },
     credito: CREDITO_CEDIDA, encuadre: '50% 30%',
   },
+  // Entrevista del 26-nov en el escenario principal (fotos del estudio Tavalu, llegadas por Filemail el 30-nov)
   {
-    id: 'talent-land-2026-trofeo-detalle',
-    archivo: 'miriam-gonzalez-talent-land-2026-trofeo-detalle.jpg',
-    ancho: 3024, alto: 4032, bytes: 2402781, grupo: 'talent', fecha: '2026-11-25',
+    id: 'talent-land-2026-entrevista-retrato',
+    archivo: 'miriam-gonzalez-talent-land-2026-entrevista-retrato.jpg',
+    ancho: 3543, alto: 2362, bytes: 3563655, grupo: 'talent', fecha: '2026-11-26',
     alt: {
-      es: 'El premio Talent Woman de los Talent Awards 2026, de cerca',
-      en: 'The Talent Woman award of the Talent Awards 2026, close up',
+      es: 'Miriam González durante su entrevista en el escenario principal de Talent Land España 2026 (Málaga)',
+      en: 'Miriam González during her interview on the main stage of Talent Land Spain 2026 (Málaga)',
     },
-    credito: CREDITO_CEDIDA,
+    credito: CREDITO_TALENT, encuadre: '50% 50%',
+  },
+  {
+    id: 'talent-land-2026-entrevista-sentada',
+    archivo: 'miriam-gonzalez-talent-land-2026-entrevista-sentada.jpg',
+    ancho: 3543, alto: 2362, bytes: 3654125, grupo: 'talent', fecha: '2026-11-26',
+    alt: {
+      es: 'Miriam González, sentada en el escenario principal de Talent Land España 2026 durante su entrevista',
+      en: 'Miriam González seated on the main stage of Talent Land Spain 2026 during her interview',
+    },
+    credito: CREDITO_TALENT, encuadre: '50% 50%',
+  },
+  {
+    id: 'talent-land-2026-entrevista-respuesta',
+    archivo: 'miriam-gonzalez-talent-land-2026-entrevista-respuesta.jpg',
+    ancho: 3543, alto: 2362, bytes: 1969600, grupo: 'talent', fecha: '2026-11-26',
+    alt: {
+      es: 'Miriam González responde a una pregunta durante su entrevista en Talent Land España 2026 (Málaga)',
+      en: 'Miriam González answering a question during her interview at Talent Land Spain 2026 (Málaga)',
+    },
+    credito: CREDITO_TALENT, encuadre: '65% 50%',
+  },
+  {
+    id: 'talent-land-2026-entrevista-conversacion',
+    archivo: 'miriam-gonzalez-talent-land-2026-entrevista-conversacion.jpg',
+    ancho: 3543, alto: 2362, bytes: 4330437, grupo: 'talent', fecha: '2026-11-26',
+    alt: {
+      es: 'Miriam González conversa con su entrevistadora en el escenario principal de Talent Land España 2026 (Málaga)',
+      en: 'Miriam González in conversation with her interviewer on the main stage at Talent Land Spain 2026 (Málaga)',
+    },
+    credito: CREDITO_TALENT, encuadre: '30% 50%',
+  },
+  {
+    id: 'talent-land-2026-entrevista-pantalla-campana',
+    archivo: 'miriam-gonzalez-talent-land-2026-entrevista-pantalla-campana.jpg',
+    ancho: 3543, alto: 2362, bytes: 4757011, grupo: 'talent', fecha: '2026-11-26',
+    alt: {
+      es: 'La pantalla del escenario principal de Talent Land España 2026 muestra la campaña de helpmiriam.com durante la entrevista a Miriam González',
+      en: 'The main-stage screen at Talent Land Spain 2026 showing the helpmiriam.com campaign during Miriam González’s interview',
+    },
+    credito: CREDITO_TALENT, encuadre: '50% 40%',
   },
   // Impulso Orellana, Fundación Botín, 12-nov-2026
-  {
-    id: 'impulso-orellana-2026-selfie',
-    archivo: 'miriam-gonzalez-impulso-orellana-2026-selfie.jpg',
-    ancho: 3024, alto: 4032, bytes: 3012444, grupo: 'orellana', fecha: '2026-11-12',
-    alt: {
-      es: 'Miriam González en la jornada de Impulso Orellana, en la Fundación Botín (Madrid)',
-      en: 'Miriam González at the Impulso Orellana day at Fundación Botín (Madrid)',
-    },
-    credito: CREDITO_CEDIDA, encuadre: '50% 35%',
-  },
   {
     id: 'impulso-orellana-2026-grupo-escenario',
     archivo: 'miriam-gonzalez-impulso-orellana-2026-grupo-escenario.jpg',
