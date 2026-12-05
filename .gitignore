@@ -1,6 +1,8 @@
 # Nuxt
 .nuxt
 .output
+# El zip de «descargar todas» de la sala de prensa se hace en cada build (scripts/prensa-zip.ts); los originales sí van en git
+public/prensa/fotos/*.zip
 .data
 dist
 

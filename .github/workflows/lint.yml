@@ -27,6 +27,8 @@ jobs:
       - run: pnpm run test:caso-copias
       # Sistema de diseño: ratchet por fichero (scripts/diseno-baseline.json). Un recuento solo puede bajar.
       - run: pnpm run test:diseno
+      # La galería de la sala de prensa: cada foto de app/utils/prensaFotos.ts existe en public/, con sus medidas, su pie en ES y EN y sin palabras vetadas.
+      - run: pnpm run test:prensa-fotos
       # Desplazamientos de JS con movimiento reducido (smoothOrAuto) y foco no tapado por la barra de apoyo fija (R20, R50).
       - run: pnpm run test:movimiento
       # pdftotext (poppler-utils) lee los PDF que se descargan de la web; en CI test:dinero-fuente falla si no está.

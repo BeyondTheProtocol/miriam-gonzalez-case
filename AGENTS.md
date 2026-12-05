@@ -204,6 +204,11 @@ Add to the `articles` array in `content/es/press.yml` and `content/en/press.yml`
   title: Article headline
 ```
 
+### New press photo (the gallery on `/prensa#fotos`)
+1. Put the original in `public/prensa/fotos/miriam-gonzalez-<id>.jpg` and a 1600-px copy next to it as `…-web.jpg` (the page shows the copy; the original is what gets downloaded).
+2. Add the entry to `FOTOS_PRENSA` in `app/utils/prensaFotos.ts` (id, file, width, height, bytes, group, caption and credit in ES and EN; groups are `GRUPOS_FOTOS_PRENSA`). Never name a third party in a caption.
+3. `pnpm test:prensa-fotos` (in `lint.yml`) checks the files, their sizes, both languages and the banned words. The "download all" zip is built by `scripts/prensa-zip.ts` at the start of `pnpm generate` (before `nuxt generate`, so the prerender crawler finds it), lands in `public/prensa/fotos/` and is gitignored.
+
 ### New Clinical Trial / Science Data
 Edit `content/es/science.yml` and `content/en/science.yml`. The file has three sections:
 - `treatments`: treatment lines (`line`, `regimen`, `outcome`, `active`)

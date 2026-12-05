@@ -90,35 +90,13 @@
         </li>
       </ul>
 
-      <div class="pr-bloque">
+      <!-- Fotografías (5-dic-2026): la galería de los eventos, con pie, crédito y descarga a tamaño completo por foto y un zip con todas (hecho en
+           el build: scripts/prensa-zip.ts). Antes había dos retratos y «a máxima resolución bajo petición»; ahora el original se descarga aquí.
+           Qué fotos, con qué pie y crédito: app/utils/prensaFotos.ts (una sola fuente con el zip y con test-prensa-fotos). -->
+      <div id="fotos" class="scroll-mt-24 pr-bloque">
         <h3 id="press-photos" class="h3-seccion pr-h3">{{ $t('press.photos_title') }}</h3>
-        <!-- T3-LOTE1 (A10, 25-oct-2026): desde `lg` las dos fotos se recortan a 4/5, con el encuadre puesto a mano para no cortar la cara ni las
-             manos del retrato «ingeniera»; hasta `lg` conservan su proporción de siempre (2/3). `sizes` pide 540 px: holgura para pantallas de 1,33x. -->
-        <div class="pr-fotos" role="group" aria-labelledby="press-photos">
-          <figure class="m-0">
-            <NuxtImg
-              src="/img/miriam-prensa-retrato.jpg"
-              :alt="$t('press.photo_retrato_alt')"
-              width="800"
-              height="1200"
-              sizes="sm:100vw md:540px"
-              class="w-full h-auto rounded-card aspect-[2/3] lg:aspect-[4/5] object-cover lg:object-[50%_25%]"
-              loading="lazy"
-            />
-          </figure>
-          <figure class="m-0">
-            <NuxtImg
-              src="/img/miriam-prensa-ingeniera.jpg"
-              :alt="$t('press.photo_ingeniera_alt')"
-              width="800"
-              height="1200"
-              sizes="sm:100vw md:540px"
-              class="w-full h-auto rounded-card aspect-[2/3] lg:aspect-[4/5] object-cover lg:object-[50%_65%]"
-              loading="lazy"
-            />
-          </figure>
-        </div>
-        <p class="pr-nota">{{ $t('press.photo_download_note') }}</p>
+        <p class="pr-nota pr-nota--arriba">{{ $t('press.photo_download_note') }}</p>
+        <PrensaGaleria />
       </div>
 
       <!-- Vídeo: el promo de Polaris, con su transcripción. Venía de /videos, fusionada aquí en el rediseño (F4,
@@ -452,11 +430,7 @@ useHead({
 .pr-cita__fuente { margin-top: var(--sp-12); max-width: var(--measure); }
 .pr-cita__nota { margin: var(--sp-8) 0 0; max-width: var(--measure); font-size: var(--texto-xs); line-height: 1.5; color: var(--texto-2); }
 
-/* Fotografías */
-/* Dos columnas desde el móvil (comité de diseño, 27-oct-2026): apiladas, las dos fotos sumaban ~1000 px de scroll a 375. Desde 768 px, la misma
-   retícula y el mismo hueco que las citas de encima: con 52rem de tope terminaban 270 px antes que ellas a 1280. */
-.pr-fotos { display: grid; gap: var(--sp-12); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 768px) { .pr-fotos { gap: var(--sp-32) var(--sp-48); } }
+/* Fotografías: la galería (PrensaGaleria) lleva su propia rejilla; aquí solo queda la nota de arriba (.pr-nota--arriba). */
 
 /* Cobertura: lista de tarjetas-enlace, una columna */
 .pr-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-12); grid-template-columns: minmax(0, 1fr); }
