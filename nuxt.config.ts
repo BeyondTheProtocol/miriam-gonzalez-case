@@ -108,7 +108,10 @@ export default defineNuxtConfig({
   // 404. El enlace es válido en producción (/design-system/); lo excluimos de la
   // inspección en lugar de degradarlo a una URL absoluta con barra final.
   linkChecker: {
-    excludeLinks: ['/design-system', '/design-system/', '/design-system/**'],
+    // /prensa/fotos/**: los originales y el zip de la galería de prensa los copia scripts/prensa-salida.ts DESPUÉS del generate (no
+    // están en public/: todo public/ acaba en el paquete de las funciones de Netlify, tope 250 MB), así que el inspector los vería
+    // en 404 aunque en producción existan. Misma razón que nitro.prerender.ignore más abajo.
+    excludeLinks: ['/design-system', '/design-system/', '/design-system/**', '/prensa/fotos/**'],
   },
 
   // Usa el SQLite nativo de Node (node:sqlite, Node 22+) en lugar del SQLite
@@ -364,6 +367,10 @@ export default defineNuxtConfig({
       // se genere su `.html` de meta-refresh, que sombrearía el 302 del _redirects
       // (ver nota «shadowing» en `routeRules` arriba). Así queda solo el 302 limpio.
       ignore: [
+        // Originales y zip de la galería de prensa: no están en public/ (todo public/ acaba en el paquete de las funciones de Netlify,
+        // tope 250 MB), los copia scripts/prensa-salida.ts DESPUÉS del generate; hasta entonces darían 404 al rastreador. Prefijo con
+        // barra final: no casa con /prensa ni con /prensa.md.
+        '/prensa/fotos/',
         '/design-system', '/mapa-metastasis.md', '/en/mapa-metastasis.md',
         // guía viva del sistema de diseño: su export Markdown está bloqueado a propósito (utils/aiExportBlocklist.ts) y daría 404
         '/guia-de-estilo.md', '/en/style-guide.md',
