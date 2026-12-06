@@ -131,6 +131,16 @@ export const FOTOS_PRENSA: FotoPrensa[] = [
     },
     credito: CREDITO_CEDIDA, encuadre: '50% 30%',
   },
+  {
+    id: 'talent-land-2026-talent-woman-escenario',
+    archivo: 'miriam-gonzalez-talent-land-2026-talent-woman-escenario.jpg',
+    ancho: 2535, alto: 3795, bytes: 1413738, grupo: 'talent', fecha: '2026-11-26',
+    alt: {
+      es: 'Miriam González con el premio Talent Woman en el escenario de la gala de los Talent Awards 2026 (Talent Land España, Málaga)',
+      en: 'Miriam González with the Talent Woman award on stage at the Talent Awards 2026 gala (Talent Land Spain, Málaga)',
+    },
+    credito: CREDITO_CEDIDA, encuadre: '50% 25%',
+  },
   // Entrevista del 26-nov en el escenario principal (fotos del estudio Tavalu, llegadas por Filemail el 30-nov)
   {
     id: 'talent-land-2026-entrevista-retrato',
