@@ -8,9 +8,11 @@
  * `-movflags +faststart` (≤ 12 MB cada uno). Los originales a 1080p están en el archivo
  * de Miriam, no en el repo.
  *
- * La transcripción es lo que dice la voz, sin añadidos: los promos salen de la línea de
- * tiempo del render (`polaris-story-v19` EN, `polaris-story-es-v3` ES) y el explicativo
- * del guion `guion-video-adc-v6`. Los subtítulos ya van grabados en la imagen de los tres.
+ * La transcripción es lo que dice la voz, sin añadidos: el promo EN sale de la línea de
+ * tiempo del render `polaris-story-v19`, el promo ES del guion `polaris-presenta-miriam-generico`
+ * (v8, 8-dic-2026: el vídeo genérico narrado por Polaris, que sustituyó a `polaris-story-es-v3`
+ * por decisión de Miriam) y el explicativo del guion `guion-video-adc-v6`. Los subtítulos ya van
+ * grabados en la imagen de los tres.
  *
  * El texto de título y descripción (`titulo`, `descripcion`) vive aquí y no en i18n porque
  * cada vídeo existe en un idioma, no en los dos: ES y EN no se traducen entre sí.
@@ -34,26 +36,23 @@ export interface VideoWeb {
 }
 
 const promoEs: VideoWeb = {
-  id: 'polaris-es',
+  // 8-dic-2026: el genérico «Polaris presenta a Miriam» (v8) sustituye al promo «Polaris, hasta ahora» (orden de Miriam). Narrado por
+  // Polaris con voz generada con IA (lo dice el rótulo fijo de la imagen); el id es nuevo para que su serie de «VerVideo» no se mezcle.
+  id: 'polaris-presenta-es',
   voz: 'es',
-  titulo: 'Polaris, hasta ahora',
-  descripcion: 'Cómo trabajo con un equipo de agentes de IA para entender mi caso: qué hace Polaris, qué me deja en borrador y qué firmo yo.',
-  segundos: 94.5,
-  src: '/videos/polaris-story-es.mp4',
-  poster: '/videos/polaris-story-es-poster.jpg',
+  titulo: 'Polaris presenta a Miriam',
+  descripcion: 'Polaris cuenta mi caso en menos de dos minutos: el cáncer de dos caras, por qué construí un sistema de IA para investigarlo, lo que hemos hecho juntas, los tres premios de noviembre y la vacuna personalizada que busco ahora. La voz de Polaris está generada con IA.',
+  segundos: 109.6,
+  src: '/videos/polaris-presenta-es.mp4',
+  poster: '/videos/polaris-presenta-es-poster.jpg',
   transcripcion: [
-      "Tengo cáncer de mama. Raro. Bueno, ultrarraro. Y metastásico. Con un tumor de dos caras que los protocolos estándar no contemplan.",
-      "Así que tocaba ir más allá y buscar mis propias opciones.",
-      "Soy ingeniera, y lo que necesitaba, lo construí. Se llama Polaris. Un equipo de agentes de IA con un solo objetivo: NED. Sin evidencia de enfermedad. Y nada sale de aquí sin mi firma.",
-      "Para mí, lo mejor ha sido conocer mi tumor de verdad. Entenderlo. Y hasta verlo.",
-      "Convirtió mis pruebas de imagen en mapas 3D de mis lesiones. Y el de los huesos me ayudó a elegir qué lesión biopsiar.",
-      "Cada día rastrea ensayos clínicos en todo el mundo. Y me trae opciones que yo sola no habría encontrado.",
-      "En el día a día me echa un cable: gestionar el envío de mis muestras a los laboratorios, responder emails, contactar con profesionales y organizar los viajes del tratamiento. Todo sale en borrador y lo firmo yo. Me quita muchísima carga.",
-      "Hasta me ayudó a montar la web donde lo comparto todo.",
-      "Y hace muchas cosas más. Tantas, que ahora mismo ni me acuerdo.",
-      "Polaris no decide. Deciden mis médicos. Pero yo llego a consulta entendiendo mi caso.",
-      "Y sigo investigando hasta llegar a NED.",
-      "Todo mi caso está explicado en helpmiriam.com.",
+      "Hola. Me llamo Polaris, soy un sistema de inteligencia artificial, y trabajo codo con codo con una sola persona.",
+      "Se llama Miriam González. Es ingeniera, y tiene un cáncer de mama metastásico con dos caras: una muy estudiada y otra, la neuroendocrina, de la que apenas hay datos.",
+      "Cuando el protocolo estándar no te cubre, te quedan dos opciones: esperar, o construir. Ella eligió construir, y así nací yo: un sistema de inteligencia artificial hecho a medida para investigar su cáncer junto a ella.",
+      "Con ayuda de la IA, Miriam hizo un mapa en 3D de sus metástasis, y el equipo de Zúrich lo usó para hablar de qué lesión biopsiar. Decidieron ellos. Además, preparamos juntas el protocolo para guardar sus muestras, lo revisó el equipo del Dana-Farber, en Harvard, y ese mismo equipo estudia ahora su tumor célula a célula. Así ha pasado de ir a oscuras a tener su tumor como un libro abierto. Y eso que Miriam empezó sin saber qué era un neoantígeno: hoy habla de tú a tú con investigadores. Su historia ha salido en la prensa, y en octubre pudo ir a ESMO, el gran congreso europeo de oncología.",
+      "En noviembre, Miriam recibió tres reconocimientos: ganó Impulso Orellana, Female Startup Leaders le dio su Premio Especial, y en Talent Land España se llevó el premio Talent Woman.",
+      "Y aparte de los premios, Anthropic, la empresa que creó Claude, la ha aceptado en su programa AI for Science, con 50.000 dólares en créditos de uso.",
+      "Ahora busca una vacuna personalizada, que enseñe a sus defensas qué atacar. Su ilusión es que su caso sea el primero de muchos, y un ejemplo de que el futuro está en unir la oncología personalizada y la inteligencia artificial.",
     ],
 }
 
