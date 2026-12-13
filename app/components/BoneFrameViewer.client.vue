@@ -28,6 +28,7 @@ const NF = 12
 const frame = ref(3)
 const display = ref('')               // url cruda o dataURL realzado
 const imgFailed = ref(false)
+const visible = ref<HTMLImageElement | null>(null)
 const enhCache = new Map<number, string>()
 
 const rawSrc = (i: number) =>
@@ -136,11 +137,13 @@ const dragHint = computed(() => L('arrastra o usa ←/→ para girar', 'drag or 
     >
       <img
         v-if="display"
+        :key="kind + ':' + meshKey"
+        ref="visible"
         :src="display"
         alt=""
         class="absolute inset-0 w-full h-full pointer-events-none"
         style="object-fit:contain;background:var(--escena-fondo)"
-        @error="imgFailed = true"
+        @error="$event.target === visible && (imgFailed = true)"
       >
       <div v-else class="absolute inset-0 flex items-center justify-center pointer-events-none">
         <span class="bfv-spin anima-esencial" />
