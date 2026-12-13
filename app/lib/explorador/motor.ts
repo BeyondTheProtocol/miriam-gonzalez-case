@@ -157,20 +157,43 @@ export function montaMotor(el: HTMLElement): Motor {
   const vigia = new MutationObserver(() => ajusta(el, lang))
   vigia.observe(el, { childList: true, subtree: true })
   let urls: string[] = []
-  const libera = () => { for (const u of urls) URL.revokeObjectURL(u); urls = [] }
+  let desmontado = false
+  const pendientes = new Map<ReturnType<typeof setTimeout>, string[]>()
+  const libera = (lote: string[]) => { for (const u of lote) URL.revokeObjectURL(u) }
   return {
     pinta(e) {
+      if (desmontado) return
       lang = e.lang
       const nuevas: string[] = []
-      const config = upgradeAndParse(construyeConfig(e, nuevas))
-      raiz.render(createElement(VitSContainer, {
-        config, theme: e.tema, height: e.alto, uid: 'exp', validateConfig: true,
-        viewTypes: VISTAS, fileTypes: FICHEROS, jointFileTypes: [], coordinationTypes: COORDINACION, asyncFunctions: FUNCIONES,
-        remountOnUidChange: true,
-      }))
-      // las URL de la config anterior se liberan cuando la nueva ya está pedida
-      setTimeout(() => { for (const u of urls) URL.revokeObjectURL(u); urls = nuevas }, 4000)
+      try {
+        const config = upgradeAndParse(construyeConfig(e, nuevas))
+        raiz.render(createElement(VitSContainer, {
+          config, theme: e.tema, height: e.alto, uid: 'exp', validateConfig: true,
+          viewTypes: VISTAS, fileTypes: FICHEROS, jointFileTypes: [], coordinationTypes: COORDINACION, asyncFunctions: FUNCIONES,
+          remountOnUidChange: true,
+        }))
+      }
+      catch (error) { libera(nuevas); throw error }
+
+      // El lote que acaba de sustituirse sigue disponible durante la misma transición de 4 s.
+      const anteriores = urls
+      urls = nuevas
+      if (anteriores.length) {
+        const timer = setTimeout(() => { pendientes.delete(timer); libera(anteriores) }, 4000)
+        pendientes.set(timer, anteriores)
+      }
     },
-    desmonta() { vigia.disconnect(); raiz.unmount(); libera() },
+    desmonta() {
+      if (desmontado) return
+      desmontado = true
+      vigia.disconnect()
+      try { raiz.unmount() }
+      finally {
+        for (const [timer, lote] of pendientes) { clearTimeout(timer); libera(lote) }
+        pendientes.clear()
+        libera(urls)
+        urls = []
+      }
+    },
   }
 }
