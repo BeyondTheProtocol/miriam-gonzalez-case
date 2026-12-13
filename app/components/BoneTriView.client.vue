@@ -15,9 +15,9 @@
  * ARQUITECTURA (eficiente y sincronizada):
  *   · UN solo WebGLRenderer + UN canvas, dividido en 3 VIEWPORTS con setViewport +
  *     setScissor (scissor test): cada viewport pinta su propia escena.
- *   · La GEOMETRÍA se carga UNA vez (un PLY) y se COMPARTE entre los 3 meshes:
- *     mismo BufferGeometry, distinto MATERIAL y distinto ATRIBUTO DE COLOR por
- *     vértice (un colormap cada uno). Tres escenas, un mesh por escena.
+ *   · El PLY se carga UNA vez. Tres BufferGeometry comparten índice y atributos
+ *     base; cada mesh tiene su MATERIAL y ATRIBUTO DE COLOR (un colormap cada uno).
+ *     Tres escenas, un mesh por escena.
  *   · UNA sola cámara + UN OrbitControls → rotar/zoom mueve las 3 vistas A LA VEZ
  *     (comparten orientación automáticamente). Arrastrar = girar, rueda = zoom.
  *   · El hueso es MATE/OPACO (MeshStandardMaterial, DoubleSide, normales
@@ -127,14 +127,14 @@ let renderer: THREE.WebGLRenderer
 let camera: THREE.PerspectiveCamera
 let controls: OrbitControls
 let pmrem: THREE.PMREMGenerator | null = null
-/* 3 escenas, una por viewport; cada una con un mesh que comparte la MISMA geometría */
+/* 3 escenas, una por viewport; los 3 meshes comparten los buffers del PLY. */
 const scenes: THREE.Scene[] = []
 const meshes: (THREE.Mesh | null)[] = [null, null, null]
 let sharedGeo: THREE.BufferGeometry | null = null
 let needleGroups: THREE.Group[] = []           // aguja de biopsia ILUSTRATIVA · una por panel (los 3)
 let targetGroups: THREE.Group[] = []           // diana ILUSTRATIVA (anillo zona ávida) · una por panel
 let raf = 0, ro: ResizeObserver | null = null
-let curKey = ''
+let loadGeneration = 0
 let boneRadius = 50
 /* prefers-reduced-motion: si el usuario lo pide, el pulso de la diana es CASI nulo
    (un brillo fijo y discreto, sin latido). Se evalúa una vez y se escucha en vivo. */
@@ -653,14 +653,30 @@ function probeAt(clientX: number, clientY: number) {
   probe.show = true
 }
 
-/* ---------- carga del PLY (UNA vez) + 3 meshes que comparten la geometría ---------- */
+/* ---------- carga del PLY (UNA vez) + 3 meshes con buffers compartidos ---------- */
+function geometryForPanel(source: THREE.BufferGeometry, channel: Channel) {
+  const geo = new THREE.BufferGeometry()
+  geo.setIndex(source.getIndex())
+  for (const [name, attr] of Object.entries(source.attributes)) {
+    if (name !== 'color') geo.setAttribute(name, attr)
+  }
+  geo.setAttribute('color', buildColorAttr(channel))
+  geo.boundingBox = source.boundingBox?.clone() ?? null
+  geo.boundingSphere = source.boundingSphere?.clone() ?? null
+  geo.setDrawRange(source.drawRange.start, source.drawRange.count)
+  for (const g of source.groups) geo.addGroup(g.start, g.count, g.materialIndex)
+  return geo
+}
+
 function load(key: string) {
-  loading.value = true; failed.value = false; curKey = key; probe.show = false
+  const generation = ++loadGeneration
+  const isCurrent = () => generation === loadGeneration
+  loading.value = true; failed.value = false; probe.show = false
   const loader = new PLYLoader()
   loader.setCustomPropertyNameMapping({ density: ['density_hu'], fdg: ['suv_fdg'], ga: ['suv_ga'] })
   loader.load(`/metastasis/mesh/${key}.ply`, (geo) => {
+    if (!isCurrent()) { geo.dispose(); return }
     try {
-      if (curKey !== key) return
       // normales recalculadas del winding (DoubleSide → hueso opaco, nunca translúcido)
       geo.deleteAttribute('normal'); geo.computeVertexNormals()
       // si el PLY trae RGBA, reducir a RGB (alfa<1 translucía el hueso) — sólo para el fallback
@@ -688,15 +704,11 @@ function load(key: string) {
       boneRadius = (s && s.radius) || 50
       sharedGeo = geo
       precompute(geo)
-      // 3 meshes: MISMA geometría compartida, distinto material + atributo de color por vértice.
+      // Los atributos base ya están preparados y no se modifican por panel.
       for (let i = 0; i < 3; i++) {
+        const perChannelGeo = geometryForPanel(geo, PANELS[i].id)
         const mat = new THREE.MeshStandardMaterial({ ...BONE_MAT_BASE, color: new THREE.Color(0xffffff) })
-        const m = new THREE.Mesh(geo, mat)
-        // cada mesh necesita SU propio atributo de color → usamos un mesh con geometría
-        // que comparte buffers de posición/normal/índice pero tiene su propio `color`.
-        const perChannelGeo = geo.clone()                      // clona referencias (buffers compartidos)
-        perChannelGeo.setAttribute('color', buildColorAttr(PANELS[i].id))
-        m.geometry = perChannelGeo
+        const m = new THREE.Mesh(perChannelGeo, mat)
         meshes[i] = m
         scenes[i].add(m)
       }
@@ -716,22 +728,36 @@ function load(key: string) {
       // El contenedor usa aspect-ratio CSS: su ALTURA real puede asentarse DESPUÉS de este
       // primer encuadre (sobre todo en ventanas anchas) → el hueso quedaría grande/cortado.
       // Re-encuadramos con el tamaño REAL en los siguientes frames y de nuevo a los 300 ms.
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (sharedGeo) resize() }))
-      setTimeout(() => { if (sharedGeo) resize() }, 300)
-    } catch (e) { console.error('[BoneTriView] build', e); loading.value = false; failed.value = true }
-  }, undefined, (e) => { console.error('[BoneTriView] PLY load error', e); loading.value = false; failed.value = true })
+      const resizeCurrent = () => { if (isCurrent()) resize() }
+      requestAnimationFrame(() => { if (isCurrent()) requestAnimationFrame(resizeCurrent) })
+      setTimeout(resizeCurrent, 300)
+    } catch (e) {
+      if (sharedGeo === geo) {
+        disposeBiopsyNeedle(); disposeTargetMarker(); disposeMeshes()
+      } else {
+        geo.dispose()
+      }
+      console.error('[BoneTriView] build', e); loading.value = false; failed.value = true
+    }
+  }, undefined, (e) => {
+    if (!isCurrent()) return
+    console.error('[BoneTriView] PLY load error', e); loading.value = false; failed.value = true
+  })
 }
 
 function disposeMeshes() {
-  for (let i = 0; i < 3; i++) {
-    const m = meshes[i]
-    if (m) {
-      scenes[i].remove(m)
-      ;(m.material as THREE.Material).dispose()
-      // geometría per-canal: dispose; los buffers compartidos los libera sharedGeo
-      if (m.geometry !== sharedGeo) m.geometry.dispose()
-      meshes[i] = null
-    }
+  const retiring = meshes.slice()
+  // WebGL libera cada atributo por identidad: retirar TODOS los consumidores
+  // de escena antes del primer dispose de una geometría con buffers compartidos.
+  for (let i = 0; i < retiring.length; i++) {
+    const m = retiring[i]
+    if (m) scenes[i].remove(m)
+    meshes[i] = null
+  }
+  for (const m of retiring) {
+    if (!m) continue
+    ;(m.material as THREE.Material).dispose()
+    m.geometry.dispose()
   }
   if (sharedGeo) { sharedGeo.dispose(); sharedGeo = null }
 }
@@ -1003,6 +1029,7 @@ onBeforeUnmount(() => {
     if (probeUp) dom.removeEventListener('pointerup', probeUp)
     if (probeLeave) dom.removeEventListener('pointerleave', probeLeave)
   }
+  ++loadGeneration
   disposeBiopsyNeedle(); disposeTargetMarker(); disposeMeshes()
   pmrem?.dispose(); renderer?.dispose()
 })
