@@ -97,7 +97,8 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
 </template>
 
 <style scoped>
-.hig { --hig-diana: var(--color-cta); display: grid; gap: var(--sp-16); padding: var(--sp-16); border-radius: 0; grid-template-columns: minmax(0, 1fr); }
+/* ds-exc: violeta del segmento, el mismo código que la herramienta de biopsia (lo pidió Miriam el 17-dic-2026) */
+.hig { --hig-diana: var(--color-bg); --hig-lesion: color-mix(in srgb, var(--color-cta) 62%, var(--color-bg)); --hig-segmento: var(--color-miriam-claro); display: grid; gap: var(--sp-16); padding: var(--sp-16); border-radius: 0; grid-template-columns: minmax(0, 1fr); }
 .hig p { margin: 0; }
 .hig__cabeza p, .hig__pie { font-size: var(--texto-xs); line-height: 1.5; }
 .hig__modelo { position: relative; height: 96vw; max-height: 34rem; }
@@ -108,6 +109,7 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
 .hig__clave { display: grid; gap: var(--sp-4); font-size: var(--texto-xs); }
 .hig__leyenda { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-16); }
 .hig__leyenda span { display: inline-flex; align-items: center; gap: var(--sp-8); }
+.hig__leyenda svg { color: var(--hig-lesion); }
 .hig .hig__columnas { display: grid; gap: var(--sp-4); padding: 0 var(--sp-12) var(--sp-4); font-size: var(--texto-xs); }
 .hig__es { display: inline-block; min-width: 4.6em; text-align: right; }
 .hig__fue { display: inline-block; min-width: 3.2em; margin-right: var(--sp-12); text-align: right; }

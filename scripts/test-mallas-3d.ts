@@ -67,7 +67,8 @@ function casanSegmentos() {
   const s = readFileSync(T + tc.cortes.segmentos), [nx, ny, nz] = tc.cortes.forma
   return s.length === nx * ny * nz && tc.lesiones.every((l: { centro: number[]; segmento?: number }) => {
     const [x, y, z] = l.centro.map((v, k) => Math.round((v - tc.cortes.origen[k]) / tc.cortes.paso_mm[k])) as [number, number, number]
-    return s[x + nx * (y + ny * z)] === (l.segmento ?? 0)
+    // en la frontera entre dos segmentos vale cualquiera que toque el centro (un píxel de 2 mm alrededor)
+    return [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => [-1, 0, 1].some((k) => s[x + i + nx * (y + j + ny * (z + k))] === (l.segmento ?? 0))))
   })
 }
 const permitidas = new Set(['n', 'mm', 'segmento', 'centro', 'malla', 'sin_confirmar', 'automatica', 'posible_diana', 'antes_mm', 'pet'])
@@ -78,6 +79,51 @@ for (const [que, ok] of [
   ['los cortes miden lo que dicen', !tc.cortes || readFileSync(T + 'cortes.bin').length === tc.cortes.forma.reduce((a: number, b: number) => a * b, 1)],
   ['el mapa de segmentos va en la misma rejilla y casa con cada lesión', !tc.cortes?.segmentos || casanSegmentos()],
 ] as [string, boolean][]) { total++; if (!ok) { fallos++; console.log(`  ❌ /higado: ${que}`) } }
+
+// Ninguna lesión, de ahora o de antes, asoma del hígado, y cada una se dibuja del tamaño que dice su ficha (17-dic-2026: una salía por la
+// punta y la posible diana de septiembre se dibujaba a 13,5 mm midiendo 18,2). Las cajas de arriba no lo ven: aquí se mira la piel.
+function ply(f: string) {
+  const b = readFileSync(f), fin = b.indexOf('end_header\n') + 11, pr: [string, number, number][] = []
+  let el = '', nv = 0, nf = 0, paso = 0
+  for (const l of b.subarray(0, fin).toString('latin1').split('\n')) {
+    const w = l.split(' ')
+    if (w[0] === 'element') { el = w[1]!; if (el === 'vertex') nv = +w[2]!; else nf = +w[2]! }
+    else if (w[0] === 'property' && el === 'vertex') { const t = /^u?char|^u?int8/.test(w[1]!) ? 1 : 4; pr.push([w[2]!, t, paso]); paso += t }
+  }
+  const de = (k: string) => pr.find((x) => x[0] === k)![2], c = fin + nv * paso
+  return { v: Array.from({ length: nv }, (_, i) => ['x', 'y', 'z'].map((k) => b.readFloatLE(fin + i * paso + de(k)))),
+    f: Array.from({ length: nf }, (_, i) => [0, 1, 2].map((k) => b.readInt32LE(c + i * 13 + 1 + 4 * k))) }
+}
+if (tc.antes) {
+  const hig = ply(T + 'higado.ply'), casillas = new Map<string, number[][]>(), LADO = 4
+  for (const c of hig.f) {
+    const t = c.map((i) => hig.v[i]!), [x, y] = [0, 1].map((k) => t.map((q) => q[k]!)) as [number[], number[]]
+    for (let i = Math.floor(Math.min(...x) / LADO); i <= Math.floor(Math.max(...x) / LADO); i++)
+      for (let j = Math.floor(Math.min(...y) / LADO); j <= Math.floor(Math.max(...y) / LADO); j++) { const k = i + ',' + j; if (!casillas.has(k)) casillas.set(k, []); casillas.get(k)!.push(c) }
+  }
+  const estaDentro = (p: number[]) => {            // cuántas veces cruza la piel una línea hacia arriba
+    const [X, Y] = [p[0]! + 1.3e-4, p[1]! + 1.7e-4]; let n = 0
+    for (const c of casillas.get(Math.floor(X / LADO) + ',' + Math.floor(Y / LADO)) ?? []) {
+      const [a, b, d] = c.map((i) => hig.v[i]!) as [number[], number[], number[]]
+      const q = (b[0]! - a[0]!) * (d[1]! - a[1]!) - (d[0]! - a[0]!) * (b[1]! - a[1]!)
+      const u = ((X - a[0]!) * (d[1]! - a[1]!) - (d[0]! - a[0]!) * (Y - a[1]!)) / q, w = ((b[0]! - a[0]!) * (Y - a[1]!) - (X - a[0]!) * (b[1]! - a[1]!)) / q
+      if (u >= 0 && w >= 0 && u + w <= 1 && a[2]! + u * (b[2]! - a[2]!) + w * (d[2]! - a[2]!) > p[2]!) n++
+    }
+    return n % 2 === 1
+  }
+  for (const [cuando, ls] of [['ahora', tc.lesiones], ['antes', tc.antes.lesiones]] as [string, { mm: number; centro: number[]; malla?: string }[]][]) ls.forEach((l, i) => {
+    total++
+    let v: number[][]
+    if (l.malla) v = ply(T + l.malla).v
+    else v = Array.from({ length: 160 }, (_, k) => { const f = Math.acos(1 - (2 * k + 1) / 160), t = Math.PI * (1 + Math.sqrt(5)) * (k + 0.5); return [Math.cos(t) * Math.sin(f), Math.sin(t) * Math.sin(f), Math.cos(f)].map((x, j) => x * l.mm / 2 + l.centro[j]!) })
+    const medio = [0, 1, 2].map((k) => v.reduce((a, q) => a + q[k]!, 0) / v.length)
+    // medio milímetro de manga: se encoge hacia su centro y ahí no puede quedar nada fuera
+    const asoman = v.filter((q) => { const d = Math.hypot(...q.map((x, k) => x - medio[k]!)); return !estaDentro(q.map((x, k) => medio[k]! + (x - medio[k]!) * Math.max(0, 1 - 0.5 / d))) }).length
+    let axial = 0
+    if (l.malla) for (const q of v) for (const r of v) if (Math.abs(q[2]! - r[2]!) < 2) axial = Math.max(axial, Math.hypot(q[0]! - r[0]!, q[1]! - r[1]!))
+    if (asoman || (l.malla && Math.abs(axial / l.mm - 1) > 0.1)) { fallos++; console.log(`  ❌ /higado ${cuando} ${i + 1} (${l.mm} mm): ${asoman} puntos fuera del hígado${l.malla ? `, dibujada a ${axial.toFixed(1)} mm` : ''}`) }
+  })
+}
 
 const M = 'public/lesiones/mama/'
 for (const f of ['fgt.ply', 'foco.ply', 'vasos.ply']) if (existsSync(M + f)) dentro(M + f, M + 'mama.ply')

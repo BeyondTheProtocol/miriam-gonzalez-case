@@ -70,10 +70,24 @@ export const imagenDe = (c: CortesHigado, i: number) => c.imagen && Math.round(c
 export function bordeSegmento(seg: Uint8Array, c: CortesHigado, plano: Plano, i: number, cual: number) {
   const { ancho, alto, g } = corte(seg, c, plano, i), { col, fila } = EJES[plano], px = c.paso_mm[col], py = c.paso_mm[fila]
   const en = (x: number, y: number) => x >= 0 && y >= 0 && x < ancho && y < alto && g[y * ancho + x] === cual
-  let d = ''
+  // Los lados de los píxeles, con lo de dentro siempre a la derecha, se encadenan en vueltas enteras (si no, el trazo discontinuo
+  // se corta en cada píxel). La curva va por el medio de cada lado: quita los escalones y se aparta menos de un píxel.
+  const sigue = new Map<number, number[]>(), W = ancho + 1
+  const lado = (a: number, b: number) => { const l = sigue.get(a); if (l) l.push(b); else sigue.set(a, [b]) }
   for (let y = 0; y <= alto; y++) for (let x = 0; x <= ancho; x++) {
-    if (en(x, y) !== en(x, y - 1)) d += `M${x * px} ${y * py}h${px}`
-    if (en(x, y) !== en(x - 1, y)) d += `M${x * px} ${y * py}v${py}`
+    const k = y * W + x, yo = en(x, y)
+    if (yo !== en(x, y - 1)) { if (yo) lado(k, k + 1); else lado(k + 1, k) }
+    if (yo !== en(x - 1, y)) { if (yo) lado(k + W, k); else lado(k, k + W) }
+  }
+  const p = (k: number) => [(k % W) * px, Math.floor(k / W) * py] as const
+  const medio = (a: number, b: number) => `${(p(a)[0] + p(b)[0]) / 2} ${(p(a)[1] + p(b)[1]) / 2}`
+  let d = ''
+  for (const ini of [...sigue.keys()]) while (sigue.get(ini)?.length) {
+    const v = [ini]
+    for (let k = sigue.get(ini)!.pop()!; k !== ini; k = sigue.get(k)!.pop()!) v.push(k)
+    d += `M${medio(v[0]!, v[1]!)}`
+    for (let i = 1; i <= v.length; i++) { const a = v[i % v.length]!, b = v[(i + 1) % v.length]!; d += `Q${p(a).join(' ')} ${medio(a, b)}` }
+    d += 'Z'
   }
   return d
 }

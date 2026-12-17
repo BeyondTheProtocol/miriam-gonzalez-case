@@ -263,6 +263,7 @@
     "R15": {}
   },
   "excepciones": {
-    "app/assets/css/main.css": 9
+    "app/assets/css/main.css": 9,
+    "app/pages/higado.vue": 1
   }
 }

@@ -42,6 +42,7 @@ let sueltaRueda: () => void = () => {}
 const escena = new THREE.Scene()
 const camara = new THREE.PerspectiveCamera(26, 1, 1, 5000)
 let radio = 100
+const tinte = { value: new THREE.Color() }  // el segmento de la lesión que se mira, en la piel del hígado
 const apagar = { value: 0 }              // 0 = hígado entero; 1 = con una lesión elegida, la cápsula y los vasos ceden
 const tocables: THREE.Mesh[] = []        // en el orden de la lista
 const sitio = new Map<THREE.Object3D, LesionHigado>()
@@ -58,15 +59,18 @@ function capsula(lado: THREE.Side) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xb04a34, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.28, sheen: 0.5,
     sheenRoughness: 0.5, sheenColor: new THREE.Color(0xe39a86), vertexColors: true, transparent: true, depthWrite: false, side: lado })
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uApagar = apagar
-    sh.fragmentShader = 'uniform float uApagar;\n' + sh.fragmentShader
+    sh.uniforms.uApagar = apagar; sh.uniforms.uTinte = tinte
+    sh.vertexShader = 'attribute float suyo;\nvarying float vSuyo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSuyo = suyo;')
+    sh.fragmentShader = 'uniform float uApagar;\nuniform vec3 uTinte;\nvarying float vSuyo;\n' + sh.fragmentShader
       .replace('#include <color_fragment>', '')
       .replace('#include <opaque_fragment>',
         'float fr = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.6);\n'
         + 'float fino = vColor.r;\n'
         + 'outgoingLight += vec3(1.0, 0.46, 0.34) * (0.10 + fino * (0.34 + 0.60 * fr));\n'
         + 'outgoingLight += vec3(1.0, 0.66, 0.55) * pow(fr, 2.5) * 0.55;\n'
-        + 'diffuseColor.a = (mix(0.17, 0.95, fr) + 0.12 * fino) * (1.0 - 0.45 * uApagar);\n'
+        + 'float sg = smoothstep(0.35, 0.65, vSuyo);\n'
+        + 'outgoingLight = mix(outgoingLight, uTinte * (0.45 + 0.7 * fr), 0.75 * sg);\n'
+        + 'diffuseColor.a = (mix(0.17, 0.95, fr) + 0.12 * fino + 0.10 * sg) * (1.0 - 0.45 * uApagar);\n'
         + '#include <opaque_fragment>')
   }
   return m
@@ -76,13 +80,14 @@ const VASOS: Record<string, () => THREE.Material> = {
   porta: () => vaso(0x6a48cf), vasos: () => vaso(0x3a78e6), vci: () => vaso(0x2350c0),
   vesicula: () => new THREE.MeshPhysicalMaterial({ ...AO, color: 0x6f9a3a, roughness: 0.25, clearcoat: 1, transparent: true, opacity: 0.6, depthWrite: false }),
 }
-const CREMA = new THREE.Color(0xf0d9ab)
-const lesionMat = () => new THREE.MeshPhysicalMaterial({ ...AO, color: CREMA, roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.15, emissive: 0x7a4e1c, emissiveIntensity: 0.3 })
+const COLOR_LESION = new THREE.Color(0xfda087)      // --hig-lesion; al arrancar se lee de la página
+const lesionMat = () => new THREE.MeshPhysicalMaterial({ ...AO, color: COLOR_LESION, roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.15, emissive: COLOR_LESION, emissiveIntensity: 0.3 })
 const lesionSinAO = () => { const m = lesionMat(); m.vertexColors = false; return m }   // las esferas no traen color de vértice
 /* Todas las lesiones se pintan igual, las haya visto la IA o solo el radiólogo (Miriam, 17-dic-2026: otro color «puede pensar que es
    por otro motivo más importante»). Las que solo tienen sitio y tamaño van como esfera, y el pie de la página lo dice. La posible
    diana sí lleva su color, antes y ahora, además del rótulo (Miriam, 17-dic-2026); lo pone la página en --hig-diana.
-   Es coral, como la diana del visor de hueso: el violeta se confunde aquí con la vena porta (ΔE2000 de 12 a 16; el coral, de 17 a 40). */
+   Los colores son los de la herramienta de antes: lesiones en coral suave, segmento en violeta, y la que se busca en crema (ΔE2000
+   de 20 a 27 con las demás, daltonismo incluido; en coral vivo serían 10 a 14 y en violeta se perdería en la porta). */
 const colorDiana = new THREE.Color()
 
 /* Cómo era cada lesión en el TC anterior: solo su malla de alambre, encima de la de ahora (Miriam, 17-dic-2026: «verlo como estaba antes,
@@ -127,6 +132,30 @@ function limpiaCapsula(g: THREE.BufferGeometry, pasadas = 3) {
     }
   }
 }
+/* De qué segmento es cada trozo de piel: el primero que se encuentra entrando desde la superficie. Sin mapa, la piel va entera. */
+let piel: THREE.BufferGeometry | null = null
+let deQuien: Uint8Array | null = null
+async function segmentos(g: THREE.BufferGeometry) {
+  const p = g.getAttribute('position'), n = g.getAttribute('normal'), c = props.escena.cortes
+  g.setAttribute('suyo', new THREE.BufferAttribute(new Float32Array(p.count), 1)); piel = g
+  if (!c?.segmentos) return
+  const r = await fetch(props.base + c.segmentos), s = new Uint8Array(await r.arrayBuffer()), [nx, ny, nz] = c.forma
+  if (!r.ok || s.length !== nx * ny * nz) { console.error('[HigadoSolo] segmentos', r.status, s.length); return }
+  deQuien = new Uint8Array(p.count)
+  for (let i = 0; i < p.count; i++) for (const t of [2, 4, 7, 10, 0, -3]) {
+    const x = p.getX(i) - n.getX(i) * t, y = p.getY(i) - n.getY(i) * t, z = p.getZ(i) - n.getZ(i) * t
+    const v = [-x, z, y].map((w, k) => Math.round((w - c.origen[k]!) / c.paso_mm[k]!)) as [number, number, number]      // de three a RAS
+    if (v.some((w, k) => w < 0 || w >= c.forma[k]!)) continue
+    const q = s[v[0] + nx * (v[1] + ny * v[2])]!
+    if (q) { deQuien[i] = q; break }
+  }
+}
+function tine() {
+  const l = (elegida && sitio.get(elegida)) ?? diana, a = piel?.getAttribute('suyo') as THREE.BufferAttribute | undefined
+  if (!a || !deQuien) return
+  for (let i = 0; i < a.count; i++) a.setX(i, l?.segmento && deQuien[i] === l.segmento ? 1 : 0)
+  a.needsUpdate = true; pinta = true
+}
 function pon(g: THREE.BufferGeometry, m: THREE.Material, orden: number) {
   const x = new THREE.Mesh(g, m); x.renderOrder = orden; escena.add(x); return x
 }
@@ -153,13 +182,13 @@ function pintaEleccion() {
   for (const m of tocables) {
     const mat = m.material as THREE.MeshPhysicalMaterial
     const suya = !elegida || m === elegida
-    mat.color.copy(m === mallaDiana ? colorDiana : CREMA).multiplyScalar(suya ? 1 : 0.45); mat.emissiveIntensity = m === elegida ? 0.75 : suya ? 0.3 : 0.05
+    mat.color.copy(m === mallaDiana ? colorDiana : COLOR_LESION).multiplyScalar(suya ? 1 : 0.45); mat.emissiveIntensity = m === elegida ? 0.75 : suya ? 0.3 : 0.05
   }
 }
 function elige(m: THREE.Mesh | null) {
   if (m === elegida) m = null            // tocar otra vez la misma vuelve al hígado entero
   if (!m && !elegida) return
-  elegida = m; mirada.value = m; pintaEleccion(); pinta = true
+  elegida = m; mirada.value = m; pintaEleccion(); tine(); pinta = true
   const l = m ? sitio.get(m) : null
   elegido.value = l?.n ?? null
   voz.value = !l ? L('Hígado entero', 'Whole liver') : [`${L('Lesión', 'Lesion')} ${l.n}`, info.value!.titulo, ...info.value!.datos].join(', ')
@@ -280,6 +309,15 @@ async function init() {
   controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE
   controls.addEventListener('start', () => { vuelo = null })
 
+  // el navegador resuelve los tokens (color-mix incluido) y el lienzo los pasa a números
+  const uno = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!, sonda = el.appendChild(document.createElement('i'))
+  const token = (k: string, c: THREE.Color) => {
+    sonda.style.color = `var(${k})`; uno.fillStyle = getComputedStyle(sonda).color; uno.fillRect(0, 0, 1, 1)
+    const [r, g, b] = uno.getImageData(0, 0, 1, 1).data; c.setRGB(r! / 255, g! / 255, b! / 255, THREE.SRGBColorSpace)
+  }
+  token('--hig-lesion', COLOR_LESION); token('--hig-diana', colorDiana); token('--hig-segmento', tinte.value); sonda.remove()
+  alambre.color.copy(COLOR_LESION); alambreDiana.color.copy(colorDiana)
+
   const esc = props.escena
   // Si una pieza no llega, no hay 3D: un hígado al que le falta una lesión sin decirlo engaña más que un aviso.
   const [gh] = await Promise.all([
@@ -303,9 +341,8 @@ async function init() {
     }),
   ])
   escena.add(antes)
-  colorDiana.set(getComputedStyle(el).getPropertyValue('--hig-diana').trim()); alambreDiana.color.copy(colorDiana)
   if (mallaDiana) { (mallaDiana.material as THREE.MeshPhysicalMaterial).emissive.copy(colorDiana); pintaEleccion() }
-  limpiaCapsula(gh)
+  limpiaCapsula(gh); await segmentos(gh); tine()
   pon(gh, capsula(THREE.BackSide), 3); pon(gh, capsula(THREE.FrontSide), 4)
   radio = gh.boundingSphere!.radius
   controls.minDistance = radio * 0.9; controls.maxDistance = radio * 9
