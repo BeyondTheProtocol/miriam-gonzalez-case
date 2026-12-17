@@ -14,7 +14,11 @@ export interface LesionHigado {
   automatica?: boolean
   posible_diana?: boolean
 }
-export interface CortesHigado { fichero: string; forma: [number, number, number]; paso_mm: [number, number, number]; origen: [number, number, number] }
+export interface CortesHigado { fichero: string; forma: [number, number, number]; paso_mm: [number, number, number]; origen: [number, number, number]
+  /** para buscar un corte axial en el TC original: imagen = por_mm · z + en_cero */
+  imagen?: { serie: number; por_mm: number; en_cero: number }
+  /** mapa de segmentos del hígado (0 fuera, 1 a 8), en la misma rejilla que los grises */
+  segmentos?: string }
 export interface EscenaHigado { fecha: string; mallas: Record<string, string>; lesiones: LesionHigado[]; cortes?: CortesHigado
   /** las lesiones de un TC anterior, ya llevadas a su sitio en este: con pareja, centradas en la de ahora; `desaparecida`, en un sitio estimado */
   antes?: { fecha: string; lesiones: { mm: number; centro: [number, number, number]; malla?: string; posible_diana?: boolean; desaparecida?: boolean }[] } }
@@ -53,4 +57,19 @@ export function cruzadas(e: EscenaHigado, plano: Plano, i: number) {
     if (Math.abs(d) > Math.max(r, c.paso_mm[pasa] / 2)) return []
     return [{ l, x: (c.forma[col] - 0.5 - v[col]) * c.paso_mm[col], y: (c.forma[fila] - 0.5 - v[fila]) * c.paso_mm[fila], r: Math.max(2, Math.sqrt(Math.max(0, r * r - d * d))) }]
   })
+}
+
+/** El número de imagen del TC original que corresponde a un corte axial. Aproximado: la rejilla de la web es más gruesa. */
+export const imagenDe = (c: CortesHigado, i: number) => c.imagen && Math.round(c.imagen.por_mm * (c.origen[2] + i * c.paso_mm[2]) + c.imagen.en_cero)
+
+/** El borde de un segmento en un corte, como trazo SVG en milímetros de la imagen. */
+export function bordeSegmento(seg: Uint8Array, c: CortesHigado, plano: Plano, i: number, cual: number) {
+  const { ancho, alto, g } = corte(seg, c, plano, i), { col, fila } = EJES[plano], px = c.paso_mm[col], py = c.paso_mm[fila]
+  const en = (x: number, y: number) => x >= 0 && y >= 0 && x < ancho && y < alto && g[y * ancho + x] === cual
+  let d = ''
+  for (let y = 0; y <= alto; y++) for (let x = 0; x <= ancho; x++) {
+    if (en(x, y) !== en(x, y - 1)) d += `M${x * px} ${y * py}h${px}`
+    if (en(x, y) !== en(x - 1, y)) d += `M${x * px} ${y * py}v${py}`
+  }
+  return d
 }

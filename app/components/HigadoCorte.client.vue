@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /**
- * HigadoCorte — los cortes del TC de /higado en los tres planos, con un círculo en cada lesión que cruzan (17-dic-2026). Comparte con el
- * 3D y con la lista la lesión elegida: al elegirla, el corte va a ella. Se pasa de corte con la barra; tocar un círculo elige.
+ * HigadoCorte — los cortes del TC de /higado, los tres planos a la vez, con un círculo en cada lesión que cruzan (17-dic-2026). Comparte
+ * con el 3D y con la lista la lesión elegida: al elegirla, los tres van a ella. Cada plano se pasa con su barra; tocar un círculo elige.
+ * El axial dice el número de imagen para encontrarlo en el TC original. Si el estudio trae segmentos, dibuja el de la lesión.
  */
-import { EJES, aVoxel, corte, cruzadas, type EscenaHigado, type Plano } from '~/utils/higado'
+import { EJES, ROMANO, aVoxel, bordeSegmento, corte, cruzadas, imagenDe, type EscenaHigado, type Plano } from '~/utils/higado'
 
 const props = defineProps<{ base: string; escena: EscenaHigado }>()
 const elegido = defineModel<number | null>({ default: null })
@@ -12,82 +13,102 @@ const L = (es: string, en: string) => (locale.value === 'en' ? en : es)
 const id = useId()
 
 const c = props.escena.cortes!   // la página solo lo monta si hay cortes
-const plano = ref<Plano>('axial')
-const planos = computed(() => [
-  { valor: 'axial', etiqueta: 'Axial' }, { valor: 'coronal', etiqueta: 'Coronal' }, { valor: 'sagital', etiqueta: L('Sagital', 'Sagittal') }])
-const n = computed(() => c.forma[EJES[plano.value].pasa])
-const de = (l?: { centro: readonly number[] }) => {
-  const i = l ? Math.round(aVoxel(c, l.centro)[EJES[plano.value].pasa]) : n.value >> 1
-  return Math.min(n.value - 1, Math.max(0, i))
+const PLANOS: Plano[] = ['axial', 'coronal', 'sagital']
+const nombre = (p: Plano) => ({ axial: 'Axial', coronal: 'Coronal', sagital: L('Sagital', 'Sagittal') })[p]
+const suya = computed(() => props.escena.lesiones.find((l) => l.n === elegido.value) ?? props.escena.lesiones.find((l) => l.posible_diana))
+const en = (p: Plano) => {
+  const k = EJES[p].pasa, v = suya.value ? Math.round(aVoxel(c, suya.value.centro)[k]) : c.forma[k] >> 1
+  return Math.min(c.forma[k] - 1, Math.max(0, v))
 }
-const suya = () => props.escena.lesiones.find((l) => l.n === elegido.value) ?? props.escena.lesiones.find((l) => l.posible_diana)
-const i = ref(de(suya()))
-watch([plano, elegido], ([p], [antes]) => { if (elegido.value != null || p !== antes) i.value = de(suya()) })
+const donde = reactive<Record<Plano, number>>({ axial: en('axial'), coronal: en('coronal'), sagital: en('sagital') })
+watch(elegido, (n) => { if (n != null) for (const p of PLANOS) donde[p] = en(p) })
 
-const ancho = computed(() => c.forma[EJES[plano.value].col] * c.paso_mm[EJES[plano.value].col])
-const alto = computed(() => c.forma[EJES[plano.value].fila] * c.paso_mm[EJES[plano.value].fila])
-const marcas = computed(() => cruzadas(props.escena, plano.value, i.value))
-const lados = computed(() => (plano.value === 'sagital' ? [L('Delante', 'Front'), L('Detrás', 'Back')] : [L('Derecha', 'Right'), L('Izquierda', 'Left')]))
-
-const lienzo = ref<HTMLCanvasElement | null>(null)
 const vol = shallowRef<Uint8Array | null>(null)
+const seg = shallowRef<Uint8Array | null>(null)
+const vistas = computed(() => PLANOS.map((p) => {
+  const { pasa, col, fila } = EJES[p], i = donde[p], s = suya.value?.segmento
+  return {
+    p, i, n: c.forma[pasa], ancho: c.forma[col] * c.paso_mm[col], alto: c.forma[fila] * c.paso_mm[fila], marcas: cruzadas(props.escena, p, i),
+    borde: seg.value && s ? bordeSegmento(seg.value, c, p, i, s) : '',
+    imagen: p === 'axial' ? imagenDe(c, i) : undefined,
+    lados: p === 'sagital' ? [L('Delante', 'Front'), L('Detrás', 'Back')] : [L('Derecha', 'Right'), L('Izquierda', 'Left')],
+  }
+}))
+
+const lienzos = reactive<Partial<Record<Plano, HTMLCanvasElement | null>>>({})
 const fallo = ref(false)
 function pinta() {
-  const el = lienzo.value
-  if (!el || !vol.value) return
-  const { ancho: w, alto: h, g } = corte(vol.value, c, plano.value, i.value)
-  el.width = w; el.height = h
-  const im = new ImageData(w, h)
-  for (let k = 0; k < g.length; k++) { im.data[k * 4] = im.data[k * 4 + 1] = im.data[k * 4 + 2] = g[k]!; im.data[k * 4 + 3] = 255 }
-  el.getContext('2d')!.putImageData(im, 0, 0)
+  if (!vol.value) return
+  for (const p of PLANOS) {
+    const el = lienzos[p]
+    if (!el) continue
+    const { ancho: w, alto: h, g } = corte(vol.value, c, p, donde[p])
+    el.width = w; el.height = h
+    const im = new ImageData(w, h)
+    for (let k = 0; k < g.length; k++) { im.data[k * 4] = im.data[k * 4 + 1] = im.data[k * 4 + 2] = g[k]!; im.data[k * 4 + 3] = 255 }
+    el.getContext('2d')!.putImageData(im, 0, 0)
+  }
 }
-watch([vol, plano, i, lienzo], pinta, { flush: 'post' })
+watch([vol, donde], pinta, { flush: 'post' })
+async function volumen(fichero: string) {
+  const r = await fetch(props.base + fichero), b = new Uint8Array(await r.arrayBuffer())
+  if (!r.ok || b.length !== c.forma[0] * c.forma[1] * c.forma[2]) throw new Error(fichero + ': ' + r.status + ' ' + b.length)
+  return b
+}
 onMounted(async () => {
-  try {
-    const r = await fetch(props.base + c.fichero)
-    const b = new Uint8Array(await r.arrayBuffer())
-    if (!r.ok || b.length !== c.forma[0] * c.forma[1] * c.forma[2]) throw new Error('cortes: ' + r.status + ' ' + b.length)
-    vol.value = b
-  } catch (e) { console.error('[HigadoCorte]', e); fallo.value = true }
+  try { vol.value = await volumen(c.fichero) } catch (e) { console.error('[HigadoCorte]', e); fallo.value = true }
+  if (c.segmentos) try { seg.value = await volumen(c.segmentos) } catch (e) { console.error('[HigadoCorte]', e) }
 })
 </script>
 
 <template>
   <div class="hc">
-    <Segmentado :model-value="plano" :opciones="planos" :etiqueta="L('Plano del corte', 'Slice plane')" @update:model-value="plano = $event as Plano" />
     <p v-if="fallo" class="hc__fallo">{{ L('Los cortes no han podido cargarse.', 'The slices could not load.') }}</p>
     <template v-else>
-      <div class="hc__marco">
-        <div class="hc__imagen" :style="{ aspectRatio: `${ancho} / ${alto}`, maxWidth: `calc(var(--hc-alto) * ${ancho / alto})` }">
-          <canvas ref="lienzo" role="img" :aria-label="L(`Corte ${i + 1} de ${n} del TC`, `CT slice ${i + 1} of ${n}`)" />
-          <svg :viewBox="`0 0 ${ancho} ${alto}`" aria-hidden="true">
-            <g v-for="m in marcas" :key="m.l.n" class="hc__marca" :class="{ 'hc__marca--suya': m.l.n === elegido || (elegido == null && m.l.posible_diana) }" @click="elegido = elegido === m.l.n ? null : m.l.n">
-              <circle class="hc__toque" :cx="m.x" :cy="m.y" :r="Math.max(12, m.r + 4)" />
-              <circle class="hc__aro" :cx="m.x" :cy="m.y" :r="m.r + 2" />
-            </g>
-          </svg>
-          <span v-for="m in marcas" :key="m.l.n" class="hc__n" aria-hidden="true" :style="{ left: `${(m.x + m.r + 4) / ancho * 100}%`, top: `${m.y / alto * 100}%` }">{{ m.l.n }}</span>
+      <div v-for="v in vistas" :key="v.p" class="hc__vista" :class="`hc__vista--${v.p}`">
+        <p class="hc__titulo">
+          <b>{{ nombre(v.p) }}</b>
+          <span v-if="v.imagen">{{ L(`Serie ${c.imagen!.serie}, imagen ≈ ${v.imagen}`, `Series ${c.imagen!.serie}, image ≈ ${v.imagen}`) }}</span>
+        </p>
+        <div class="hc__marco">
+          <div class="hc__imagen" :style="{ aspectRatio: `${v.ancho} / ${v.alto}`, maxWidth: `calc(var(--hc-alto) * ${v.ancho / v.alto})` }">
+            <canvas :ref="(el) => { lienzos[v.p] = el as HTMLCanvasElement | null }" role="img" :aria-label="L(`Corte ${nombre(v.p).toLowerCase()} ${v.i + 1} de ${v.n} del TC`, `${nombre(v.p)} CT slice ${v.i + 1} of ${v.n}`)" />
+            <svg :viewBox="`0 0 ${v.ancho} ${v.alto}`" aria-hidden="true">
+              <path v-if="v.borde" class="hc__segmento" :d="v.borde" />
+              <g v-for="m in v.marcas" :key="m.l.n" class="hc__marca" :class="{ 'hc__marca--suya': m.l.n === suya?.n }" @click="elegido = elegido === m.l.n ? null : m.l.n">
+                <circle class="hc__toque" :cx="m.x" :cy="m.y" :r="Math.max(12, m.r + 4)" />
+                <circle class="hc__aro" :cx="m.x" :cy="m.y" :r="m.r + 2" />
+              </g>
+            </svg>
+            <!-- en los dos pequeños los números se pisan: solo el de la lesión que se mira -->
+            <span v-for="m in v.p === 'axial' ? v.marcas : v.marcas.filter((x) => x.l.n === suya?.n)" :key="m.l.n" class="hc__n" aria-hidden="true" :style="{ left: `${(m.x + m.r + 4) / v.ancho * 100}%`, top: `${m.y / v.alto * 100}%` }">{{ m.l.n }}</span>
+          </div>
         </div>
+        <p class="hc__lados" aria-hidden="true"><span>{{ v.lados[0] }}</span><span>{{ v.lados[1] }}</span></p>
+        <label :for="`${id}-${v.p}`" class="sr-only">{{ L(`Corte ${nombre(v.p).toLowerCase()}`, `${nombre(v.p)} slice`) }}</label>
+        <input :id="`${id}-${v.p}`" v-model.number="donde[v.p]" type="range" min="0" :max="v.n - 1" step="1" class="hc__barra" :aria-valuetext="L(`${v.i + 1} de ${v.n}`, `${v.i + 1} of ${v.n}`)">
       </div>
-      <p class="hc__lados" aria-hidden="true"><span>{{ lados[0] }}</span><span>{{ lados[1] }}</span></p>
-      <label :for="id" class="sr-only">{{ L('Corte', 'Slice') }}</label>
-      <input :id="id" v-model.number="i" type="range" min="0" :max="n - 1" step="1" class="hc__barra" :aria-valuetext="L(`${i + 1} de ${n}`, `${i + 1} of ${n}`)">
+      <p v-if="seg && suya?.segmento" class="hc__leyenda">{{ L(`Línea discontinua: segmento ${ROMANO[suya.segmento]}, límites aproximados`, `Dashed line: segment ${ROMANO[suya.segmento]}, approximate boundaries`) }}</p>
     </template>
   </div>
 </template>
 
 <style scoped>
-.hc { --hc-alto: 20rem; display: flex; flex-direction: column; gap: var(--sp-8); }
+.hc { --hc-alto: 18rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-12) var(--sp-16); align-items: end; }
+.hc p { margin: 0; font-size: var(--texto-xs); }
+.hc__vista { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
+.hc__vista--axial, .hc__leyenda, .hc__fallo { grid-column: 1 / -1; }
+.hc__vista:not(.hc__vista--axial) { --hc-alto: 11rem; }
+.hc__titulo, .hc__lados { display: flex; justify-content: space-between; gap: var(--sp-8); }
 .hc__marco { display: grid; place-items: center; min-height: 0; }
 .hc__imagen { position: relative; width: 100%; }
 .hc__imagen canvas, .hc__imagen svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hc__segmento { fill: none; stroke: var(--escena-texto); stroke-width: 1.5; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; opacity: 0.8; }
 .hc__marca { cursor: pointer; }
 .hc__toque { fill: transparent; }
 .hc__aro { fill: none; stroke: var(--escena-texto); stroke-width: 1; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
 .hc__marca--suya .hc__aro { stroke-width: 2.5; stroke-dasharray: none; }
 .hc__n { position: absolute; translate: 0 -50%; padding-inline: 2px; background: var(--escena-fondo); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.1 var(--font-body); pointer-events: none; }
-.hc__lados { display: flex; justify-content: space-between; margin: 0; font-size: var(--texto-xs); }
 .hc__barra { width: 100%; min-height: var(--control-min); margin: 0; accent-color: var(--escena-texto); cursor: pointer; }
 .hc__barra:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
-.hc__fallo { margin: 0; }
 </style>
