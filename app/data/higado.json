@@ -932,5 +932,907 @@
  },
  "pet": {
   "fecha": "2026-12-01"
- }
+ },
+ "pruebas": [
+  {
+   "fecha": "2026-07-13",
+   "mallas": {
+    "higado": "prueba1-higado.ply"
+   },
+   "automatica": true,
+   "lesiones": [
+    {
+     "segmento": 2,
+     "centro": [
+      -95.93,
+      5.35,
+      52.17
+     ],
+     "malla": "prueba1-lesion01.ply"
+    },
+    {
+     "segmento": 4,
+     "centro": [
+      38.86,
+      58.69,
+      -0.97
+     ],
+     "malla": "prueba1-lesion02.ply"
+    },
+    {
+     "segmento": 5,
+     "centro": [
+      54.21,
+      25.61,
+      -2.28
+     ],
+     "malla": "prueba1-lesion03.ply"
+    },
+    {
+     "segmento": 8,
+     "centro": [
+      90.48,
+      15.01,
+      40.35
+     ],
+     "malla": "prueba1-lesion04.ply"
+    },
+    {
+     "segmento": 5,
+     "centro": [
+      72.69,
+      33.88,
+      -56.23
+     ],
+     "malla": "prueba1-lesion05.ply"
+    },
+    {
+     "segmento": 6,
+     "centro": [
+      90.84,
+      -25.05,
+      -17.11
+     ],
+     "malla": "prueba1-lesion06.ply"
+    },
+    {
+     "segmento": 7,
+     "centro": [
+      79.34,
+      -15.02,
+      35.84
+     ],
+     "malla": "prueba1-lesion07.ply"
+    },
+    {
+     "segmento": 1,
+     "centro": [
+      12.94,
+      8.58,
+      26.29
+     ],
+     "malla": "prueba1-lesion08.ply"
+    },
+    {
+     "mm": 2.2,
+     "segmento": 1,
+     "centro": [
+      16.39,
+      3.67,
+      14.51
+     ]
+    }
+   ]
+  },
+  {
+   "fecha": "2026-09-08",
+   "mallas": {
+    "higado": "prueba2-higado.ply"
+   },
+   "automatica": false,
+   "lesiones": [
+    {
+     "mm": 20.4,
+     "segmento": 2,
+     "centro": [
+      -94.74,
+      13.47,
+      47.87
+     ],
+     "malla": "prueba2-lesion01.ply"
+    },
+    {
+     "mm": 18.2,
+     "segmento": 4,
+     "centro": [
+      29.88,
+      50.17,
+      -11.0
+     ],
+     "malla": "prueba2-lesion02.ply",
+     "posible_diana": true
+    },
+    {
+     "mm": 17.4,
+     "segmento": 7,
+     "centro": [
+      92.47,
+      -21.75,
+      29.18
+     ],
+     "malla": "prueba2-lesion03.ply"
+    },
+    {
+     "mm": 15.3,
+     "segmento": 4,
+     "centro": [
+      21.67,
+      48.96,
+      -19.05
+     ]
+    },
+    {
+     "mm": 14.2,
+     "segmento": 5,
+     "centro": [
+      68.68,
+      29.61,
+      -61.92
+     ],
+     "malla": "prueba2-lesion05.ply"
+    },
+    {
+     "mm": 13.7,
+     "segmento": 7,
+     "centro": [
+      81.95,
+      -6.43,
+      38.34
+     ],
+     "malla": "prueba2-lesion06.ply"
+    },
+    {
+     "mm": 13.4,
+     "segmento": 8,
+     "centro": [
+      91.1,
+      23.15,
+      38.08
+     ],
+     "malla": "prueba2-lesion07.ply"
+    },
+    {
+     "mm": 13.2,
+     "segmento": 5,
+     "centro": [
+      53.61,
+      25.62,
+      -4.59
+     ],
+     "malla": "prueba2-lesion08.ply"
+    },
+    {
+     "mm": 13.1,
+     "segmento": 1,
+     "centro": [
+      17.73,
+      3.78,
+      18.66
+     ]
+    },
+    {
+     "mm": 13.0,
+     "segmento": 4,
+     "centro": [
+      14.33,
+      10.9,
+      29.09
+     ]
+    },
+    {
+     "mm": 11.3,
+     "segmento": 6,
+     "centro": [
+      66.62,
+      -49.46,
+      -7.6
+     ],
+     "malla": "prueba2-lesion11.ply"
+    },
+    {
+     "mm": 11.3,
+     "segmento": 3,
+     "centro": [
+      -20.02,
+      45.65,
+      8.37
+     ],
+     "malla": "prueba2-lesion12.ply"
+    },
+    {
+     "mm": 10.5,
+     "segmento": 6,
+     "centro": [
+      93.25,
+      -20.44,
+      -10.31
+     ],
+     "malla": "prueba2-lesion13.ply"
+    },
+    {
+     "mm": 10.4,
+     "segmento": 4,
+     "centro": [
+      17.73,
+      50.25,
+      -27.75
+     ]
+    },
+    {
+     "mm": 10.2,
+     "segmento": 3,
+     "centro": [
+      -6.19,
+      18.33,
+      13.83
+     ],
+     "malla": "prueba2-lesion15.ply"
+    },
+    {
+     "mm": 10.1,
+     "segmento": 8,
+     "centro": [
+      38.23,
+      11.34,
+      70.24
+     ],
+     "malla": "prueba2-lesion16.ply"
+    },
+    {
+     "mm": 10.1,
+     "segmento": 2,
+     "centro": [
+      -102.76,
+      -6.94,
+      42.52
+     ]
+    },
+    {
+     "mm": 9.2,
+     "segmento": 6,
+     "centro": [
+      79.01,
+      10.48,
+      -11.17
+     ]
+    },
+    {
+     "mm": 9.1,
+     "segmento": 4,
+     "centro": [
+      36.41,
+      50.65,
+      3.33
+     ]
+    },
+    {
+     "mm": 8.3,
+     "segmento": 6,
+     "centro": [
+      50.79,
+      -20.21,
+      -18.79
+     ]
+    },
+    {
+     "mm": 8.0,
+     "segmento": 6,
+     "centro": [
+      61.83,
+      -0.29,
+      -19.86
+     ],
+     "malla": "prueba2-lesion21.ply"
+    },
+    {
+     "mm": 8.0,
+     "segmento": 1,
+     "centro": [
+      27.37,
+      -3.33,
+      13.28
+     ]
+    },
+    {
+     "mm": 7.4,
+     "segmento": 4,
+     "centro": [
+      27.28,
+      31.37,
+      4.29
+     ],
+     "malla": "prueba2-lesion23.ply"
+    },
+    {
+     "mm": 7.3,
+     "segmento": 6,
+     "centro": [
+      81.64,
+      -12.73,
+      -3.97
+     ],
+     "malla": "prueba2-lesion24.ply"
+    },
+    {
+     "mm": 7.3,
+     "segmento": 3,
+     "centro": [
+      -2.79,
+      48.92,
+      3.15
+     ]
+    },
+    {
+     "mm": 7.2,
+     "segmento": 4,
+     "centro": [
+      11.42,
+      8.59,
+      72.01
+     ],
+     "malla": "prueba2-lesion26.ply"
+    },
+    {
+     "mm": 7.2,
+     "segmento": 6,
+     "centro": [
+      73.53,
+      8.09,
+      -16.5
+     ]
+    },
+    {
+     "mm": 7.1,
+     "segmento": 7,
+     "centro": [
+      70.03,
+      -29.21,
+      11.48
+     ]
+    },
+    {
+     "mm": 6.5,
+     "segmento": 8,
+     "centro": [
+      56.79,
+      49.61,
+      51.43
+     ],
+     "malla": "prueba2-lesion29.ply"
+    },
+    {
+     "mm": 6.4,
+     "segmento": 3,
+     "centro": [
+      -23.29,
+      41.36,
+      0.56
+     ]
+    },
+    {
+     "mm": 6.2,
+     "segmento": 2,
+     "centro": [
+      -36.17,
+      56.98,
+      45.5
+     ]
+    },
+    {
+     "mm": 5.8,
+     "segmento": 6,
+     "centro": [
+      76.75,
+      -16.51,
+      -51.49
+     ]
+    },
+    {
+     "mm": 5.7,
+     "segmento": 5,
+     "centro": [
+      52.3,
+      13.13,
+      -51.6
+     ]
+    },
+    {
+     "mm": 5.5,
+     "segmento": 4,
+     "centro": [
+      14.13,
+      46.5,
+      -24.27
+     ]
+    },
+    {
+     "mm": 5.5,
+     "segmento": 4,
+     "centro": [
+      11.43,
+      54.8,
+      0.72
+     ]
+    },
+    {
+     "mm": 5.3,
+     "segmento": 6,
+     "centro": [
+      42.14,
+      -11.45,
+      -4.15
+     ]
+    },
+    {
+     "mm": 5.2,
+     "segmento": 5,
+     "centro": [
+      42.5,
+      48.55,
+      -36.64
+     ]
+    },
+    {
+     "mm": 4.7,
+     "segmento": 2,
+     "centro": [
+      -15.52,
+      39.44,
+      70.59
+     ]
+    },
+    {
+     "mm": 4.5,
+     "segmento": 5,
+     "centro": [
+      52.44,
+      34.33,
+      -51.59
+     ]
+    },
+    {
+     "mm": 4.4,
+     "segmento": 4,
+     "centro": [
+      45.52,
+      56.83,
+      25.88
+     ]
+    },
+    {
+     "mm": 4.2,
+     "segmento": 5,
+     "centro": [
+      51.32,
+      33.24,
+      -46.6
+     ]
+    },
+    {
+     "mm": 4.2,
+     "segmento": 5,
+     "centro": [
+      46.79,
+      33.44,
+      -41.62
+     ]
+    },
+    {
+     "mm": 4.2,
+     "segmento": 8,
+     "centro": [
+      58.71,
+      21.21,
+      58.43
+     ]
+    },
+    {
+     "mm": 4.1,
+     "segmento": 6,
+     "centro": [
+      30.69,
+      -1.83,
+      -11.7
+     ]
+    },
+    {
+     "mm": 4.1,
+     "segmento": 2,
+     "centro": [
+      -56.1,
+      39.51,
+      45.4
+     ]
+    },
+    {
+     "mm": 4.1,
+     "segmento": 2,
+     "centro": [
+      -90.5,
+      25.27,
+      40.24
+     ]
+    },
+    {
+     "mm": 4.1,
+     "segmento": 5,
+     "centro": [
+      61.43,
+      30.52,
+      -51.55
+     ]
+    },
+    {
+     "mm": 3.8,
+     "segmento": 7,
+     "centro": [
+      90.02,
+      -53.74,
+      6.07
+     ]
+    },
+    {
+     "mm": 3.7,
+     "segmento": 6,
+     "centro": [
+      82.28,
+      13.88,
+      -46.46
+     ]
+    },
+    {
+     "mm": 3.4,
+     "segmento": 8,
+     "centro": [
+      55.13,
+      36.31,
+      58.42
+     ]
+    },
+    {
+     "mm": 3.3,
+     "segmento": 2,
+     "centro": [
+      -83.98,
+      31.06,
+      37.77
+     ]
+    },
+    {
+     "mm": 3.2,
+     "segmento": 4,
+     "centro": [
+      2.6,
+      48.02,
+      -16.82
+     ]
+    },
+    {
+     "mm": 3.2,
+     "segmento": 6,
+     "centro": [
+      76.06,
+      -42.92,
+      1.0
+     ]
+    },
+    {
+     "mm": 3.2,
+     "segmento": 6,
+     "centro": [
+      57.18,
+      6.92,
+      -26.58
+     ]
+    },
+    {
+     "mm": 3.1,
+     "segmento": 8,
+     "centro": [
+      75.78,
+      13.87,
+      61.01
+     ]
+    }
+   ]
+  },
+  {
+   "fecha": "2026-10-02",
+   "mallas": {
+    "higado": "prueba3-higado.ply"
+   },
+   "automatica": true,
+   "lesiones": [
+    {
+     "segmento": 7,
+     "centro": [
+      87.74,
+      -27.67,
+      32.38
+     ],
+     "malla": "prueba3-lesion01.ply"
+    },
+    {
+     "segmento": 4,
+     "centro": [
+      39.18,
+      50.38,
+      -6.56
+     ],
+     "malla": "prueba3-lesion02.ply"
+    },
+    {
+     "segmento": 2,
+     "centro": [
+      -92.19,
+      11.02,
+      43.97
+     ],
+     "malla": "prueba3-lesion03.ply"
+    },
+    {
+     "segmento": 7,
+     "centro": [
+      75.43,
+      -10.77,
+      42.67
+     ],
+     "malla": "prueba3-lesion04.ply"
+    },
+    {
+     "segmento": 4,
+     "centro": [
+      15.64,
+      11.74,
+      29.12
+     ],
+     "malla": "prueba3-lesion05.ply"
+    },
+    {
+     "segmento": 5,
+     "centro": [
+      71.04,
+      24.08,
+      -48.87
+     ],
+     "malla": "prueba3-lesion06.ply"
+    },
+    {
+     "segmento": 6,
+     "centro": [
+      78.21,
+      3.51,
+      -4.04
+     ],
+     "malla": "prueba3-lesion07.ply"
+    },
+    {
+     "segmento": 6,
+     "centro": [
+      90.03,
+      -26.48,
+      -3.62
+     ],
+     "malla": "prueba3-lesion08.ply"
+    },
+    {
+     "segmento": 6,
+     "centro": [
+      78.63,
+      -17.49,
+      2.77
+     ],
+     "malla": "prueba3-lesion09.ply"
+    },
+    {
+     "segmento": 3,
+     "centro": [
+      1.8,
+      21.47,
+      15.96
+     ],
+     "malla": "prueba3-lesion10.ply"
+    },
+    {
+     "segmento": 6,
+     "centro": [
+      62.85,
+      -51.7,
+      -4.11
+     ],
+     "malla": "prueba3-lesion11.ply"
+    },
+    {
+     "segmento": 8,
+     "centro": [
+      33.41,
+      8.72,
+      69.76
+     ],
+     "malla": "prueba3-lesion12.ply"
+    },
+    {
+     "segmento": 3,
+     "centro": [
+      -11.51,
+      44.26,
+      6.95
+     ],
+     "malla": "prueba3-lesion13.ply"
+    },
+    {
+     "segmento": 8,
+     "centro": [
+      87.61,
+      15.54,
+      45.46
+     ],
+     "malla": "prueba3-lesion14.ply"
+    },
+    {
+     "segmento": 2,
+     "centro": [
+      8.02,
+      8.2,
+      69.26
+     ],
+     "malla": "prueba3-lesion15.ply"
+    },
+    {
+     "segmento": 4,
+     "centro": [
+      34.8,
+      34.29,
+      11.35
+     ],
+     "malla": "prueba3-lesion16.ply"
+    },
+    {
+     "segmento": 5,
+     "centro": [
+      60.69,
+      32.28,
+      -32.65
+     ],
+     "malla": "prueba3-lesion17.ply"
+    },
+    {
+     "segmento": 6,
+     "centro": [
+      63.12,
+      -4.1,
+      -11.53
+     ],
+     "malla": "prueba3-lesion18.ply"
+    },
+    {
+     "segmento": 5,
+     "centro": [
+      59.2,
+      24.6,
+      4.65
+     ],
+     "malla": "prueba3-lesion19.ply"
+    },
+    {
+     "segmento": 8,
+     "centro": [
+      57.09,
+      44.23,
+      56.04
+     ],
+     "malla": "prueba3-lesion20.ply"
+    },
+    {
+     "segmento": 7,
+     "centro": [
+      65.04,
+      -32.69,
+      14.88
+     ],
+     "malla": "prueba3-lesion21.ply"
+    },
+    {
+     "segmento": 6,
+     "centro": [
+      84.91,
+      7.8,
+      -35.14
+     ],
+     "malla": "prueba3-lesion22.ply"
+    },
+    {
+     "segmento": 2,
+     "centro": [
+      -50.71,
+      39.15,
+      41.35
+     ],
+     "malla": "prueba3-lesion23.ply"
+    },
+    {
+     "segmento": 1,
+     "centro": [
+      24.93,
+      -16.5,
+      40.88
+     ],
+     "malla": "prueba3-lesion24.ply"
+    },
+    {
+     "segmento": 2,
+     "centro": [
+      -79.3,
+      32.03,
+      35.66
+     ],
+     "malla": "prueba3-lesion25.ply"
+    },
+    {
+     "segmento": 5,
+     "centro": [
+      82.6,
+      28.8,
+      -19.05
+     ],
+     "malla": "prueba3-lesion26.ply"
+    },
+    {
+     "segmento": 5,
+     "centro": [
+      69.1,
+      27.79,
+      -36.05
+     ],
+     "malla": "prueba3-lesion27.ply"
+    },
+    {
+     "segmento": 8,
+     "centro": [
+      55.61,
+      17.33,
+      61.66
+     ],
+     "malla": "prueba3-lesion28.ply"
+    },
+    {
+     "segmento": 7,
+     "centro": [
+      81.75,
+      -55.38,
+      11.99
+     ],
+     "malla": "prueba3-lesion29.ply"
+    },
+    {
+     "segmento": 8,
+     "centro": [
+      74.49,
+      42.72,
+      19.94
+     ],
+     "malla": "prueba3-lesion30.ply"
+    },
+    {
+     "segmento": 8,
+     "centro": [
+      70.52,
+      7.24,
+      66.26
+     ],
+     "malla": "prueba3-lesion31.ply"
+    }
+   ]
+  }
+ ]
 }

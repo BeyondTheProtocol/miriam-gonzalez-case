@@ -37,6 +37,7 @@ const vistas = computed(() => PLANOS.map((p) => {
 
 const lienzos = reactive<Partial<Record<Plano, HTMLCanvasElement | null>>>({})
 const fallo = ref(false)
+const dia = computed(() => new Date(props.escena.fecha + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }))
 function pinta() {
   if (!vol.value) return
   for (const p of PLANOS) {
@@ -67,7 +68,7 @@ onMounted(async () => {
     <template v-else>
       <div v-for="v in vistas" :key="v.p" class="hc__vista" :class="`hc__vista--${v.p}`">
         <p class="hc__titulo">
-          <b>{{ nombre(v.p) }}</b>
+          <b>{{ nombre(v.p) }}<template v-if="v.p === 'axial'"> · {{ dia }}</template></b>
           <span v-if="v.imagen">{{ L(`Serie ${c.imagen!.serie}, imagen ≈ ${v.imagen}`, `Series ${c.imagen!.serie}, image ≈ ${v.imagen}`) }}</span>
         </p>
         <div class="hc__marco">

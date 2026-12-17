@@ -23,7 +23,9 @@ export interface CortesHigado { fichero: string; forma: [number, number, number]
   imagen?: { serie: number; por_mm: number; en_cero: number }
   /** mapa de segmentos del hígado (0 fuera, 1 a 8), en la misma rejilla que los grises */
   segmentos?: string }
-export interface EscenaHigado { fecha: string; mallas: Record<string, string>; lesiones: LesionHigado[]; cortes?: CortesHigado; pet?: { fecha: string }
+/** Un TC anterior entero: su hígado y sus lesiones, alineados con el de ahora. `automatica`: contornos del modelo, sin revisar por radiología; van sin milímetros (solo los lleva la que no tiene malla, para dibujarla). */
+export interface PruebaHigado { fecha: string; mallas: { higado: string }; automatica: boolean; lesiones: (Pick<LesionHigado, 'segmento' | 'centro' | 'malla' | 'posible_diana'> & { mm?: number })[] }
+export interface EscenaHigado { fecha: string; mallas: Record<string, string>; lesiones: LesionHigado[]; cortes?: CortesHigado; pet?: { fecha: string }; pruebas?: PruebaHigado[]
   /** las lesiones de un TC anterior, ya llevadas a su sitio en este: con pareja, centradas en la de ahora; `desaparecida`, en un sitio estimado */
   antes?: { fecha: string; baja?: { volumen: number }; lesiones: { mm: number; centro: [number, number, number]; malla?: string; posible_diana?: boolean; desaparecida?: boolean }[] } }
 

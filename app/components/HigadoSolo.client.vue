@@ -12,11 +12,13 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
-import { ROMANO, type EscenaHigado, type LesionHigado } from '~/utils/higado'
+import { ROMANO, type EscenaHigado, type LesionHigado, type PruebaHigado } from '~/utils/higado'
 
 const props = defineProps<{ base: string; escena: EscenaHigado; alt: string; verAntes?: boolean }>()
 const emit = defineEmits<{ fallo: [] }>()
 const elegido = defineModel<number | null>({ default: null })
+const HOY = props.escena.pruebas?.length ?? 0     // las pruebas van por orden y la de ahora es la última
+const dia = defineModel<number>('dia', { default: undefined })
 const idAyuda = useId()
 const voz = ref('')                       // lo que oye un lector de pantalla al elegir una lesión
 const { locale } = useI18n()
@@ -55,13 +57,13 @@ let vuelo: { de: THREE.Vector3; a: THREE.Vector3; objDe: THREE.Vector3; objA: TH
 
 /* La cápsula: transparente por el centro, encendida en la silueta, y cálida donde el tejido es fino (la delgadez viene en el
    color de vértice de higado.ply; no es un color). Es el material de LiverView, con el borde más fino y limpio. */
-function capsula(lado: THREE.Side) {
+function capsula(lado: THREE.Side, ve: { value: number }) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xb04a34, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.28, sheen: 0.5,
     sheenRoughness: 0.5, sheenColor: new THREE.Color(0xe39a86), vertexColors: true, transparent: true, depthWrite: false, side: lado })
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uApagar = apagar; sh.uniforms.uTinte = tinte
+    sh.uniforms.uApagar = apagar; sh.uniforms.uTinte = tinte; sh.uniforms.uVe = ve
     sh.vertexShader = 'attribute float suyo;\nvarying float vSuyo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSuyo = suyo;')
-    sh.fragmentShader = 'uniform float uApagar;\nuniform vec3 uTinte;\nvarying float vSuyo;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform float uApagar;\nuniform float uVe;\nuniform vec3 uTinte;\nvarying float vSuyo;\n' + sh.fragmentShader
       .replace('#include <color_fragment>', '')
       .replace('#include <opaque_fragment>',
         'float fr = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.6);\n'
@@ -70,7 +72,7 @@ function capsula(lado: THREE.Side) {
         + 'outgoingLight += vec3(1.0, 0.66, 0.55) * pow(fr, 2.5) * 0.55;\n'
         + 'float sg = smoothstep(0.35, 0.65, vSuyo);\n'
         + 'outgoingLight = mix(outgoingLight, uTinte * (0.45 + 0.7 * fr), 0.75 * sg);\n'
-        + 'diffuseColor.a = (mix(0.17, 0.95, fr) + 0.12 * fino + 0.10 * sg) * (1.0 - 0.45 * uApagar);\n'
+        + 'diffuseColor.a = (mix(0.17, 0.95, fr) + 0.12 * fino + 0.10 * sg) * (1.0 - 0.45 * uApagar) * uVe;\n'
         + '#include <opaque_fragment>')
   }
   return m
@@ -157,7 +159,64 @@ function tine() {
   a.needsUpdate = true; pinta = true
 }
 function pon(g: THREE.BufferGeometry, m: THREE.Material, orden: number) {
-  const x = new THREE.Mesh(g, m); x.renderOrder = orden; escena.add(x); return x
+  const x = new THREE.Mesh(g, m); x.renderOrder = orden; hoy.g.add(x); return x
+}
+/* La evolución: cada prueba es un grupo con su hígado y sus lesiones, y al cambiar de fecha uno se funde en otro. Las anteriores se
+   piden la primera vez que se miran. Los vasos solo están en la de ahora: con otra forma de hígado no encajarían. */
+interface Prueba { g: THREE.Group; ve: { value: number }; mats: Map<THREE.Material, number>; lesiones: THREE.Mesh[]; diana: THREE.Mesh | null }
+const nueva = (v: number): Prueba => { const g = new THREE.Group(); g.visible = v > 0; escena.add(g); return { g, ve: { value: v }, mats: new Map(), lesiones: [], diana: null } }
+const hoy = nueva(1)
+const pruebas = new Map<number, Prueba>([[HOY, hoy]])
+const deAntes = new Map<THREE.Object3D, { l: PruebaHigado['lesiones'][number]; auto: boolean }>()
+const pidiendo = ref(false)
+let mirando = HOY                         // la que se ve, o a la que se va
+let reloj = 0
+/** Apunta la opacidad de cada material que no sea la cápsula (esa la lleva su propio `ve`), para fundirlo. */
+function apuntaMats(p: Prueba) {
+  p.g.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && o.renderOrder < 3) p.mats.set(m, m.transparent ? m.opacity : 1) })
+}
+async function traePrueba(i: number) {
+  const q = props.escena.pruebas![i]!, p = nueva(0)
+  const [piel] = await Promise.all([geometria(props.base + q.mallas.higado), ...q.lesiones.map(async (l) => {
+    const m = new THREE.Mesh(l.malla ? await geometria(props.base + l.malla) : new THREE.SphereGeometry((l.mm ?? 0) / 2, 28, 20), lesionSinAO())
+    if (q.automatica) { const mat = m.material as THREE.MeshPhysicalMaterial; mat.transparent = true; mat.opacity = 0.4; mat.depthWrite = false; mat.emissiveIntensity = 0.1 }     // las que solo vio el programa, traslúcidas: no son comparables con las del radiólogo
+    if (!l.malla) { m.geometry.computeBoundingSphere(); m.position.set(...l.centro).applyMatrix4(RAS_A_THREE) }
+    if (l.posible_diana) { const mat = m.material as THREE.MeshPhysicalMaterial; mat.color.copy(colorDiana); mat.emissive.copy(colorDiana); p.diana = m }
+    m.renderOrder = 1; p.g.add(m); p.lesiones.push(m); deAntes.set(m, { l, auto: q.automatica })
+  })])
+  limpiaCapsula(piel); piel.setAttribute('suyo', new THREE.BufferAttribute(new Float32Array(piel.getAttribute('position').count), 1))
+  for (const [lado, orden] of [[THREE.BackSide, 3], [THREE.FrontSide, 4]] as const) { const x = new THREE.Mesh(piel, capsula(lado, p.ve)); x.renderOrder = orden; p.g.add(x) }
+  apuntaMats(p)
+  return p
+}
+async function vaA(i: number) {
+  debajo.value = mirada.value = null
+  if (!pruebas.has(i)) {
+    pidiendo.value = true
+    try { const p = await traePrueba(i); if (pruebas.has(i)) escena.remove(p.g); else pruebas.set(i, p) } catch (e) {
+      console.error('[HigadoSolo] prueba', i, e); pidiendo.value = false
+      if (dia.value === i) dia.value = HOY
+      return
+    }
+    pidiendo.value = false
+  }
+  if ((dia.value ?? HOY) !== i) return     // mientras llegaba se ha pedido otra fecha
+  mirando = i; reloj = performance.now(); pinta = true
+}
+watch(dia, (i) => { if (!cargando.value) vaA(i ?? HOY) })
+/** Un paso del fundido; devuelve si queda por fundir. */
+function funde() {
+  const t = performance.now(), paso = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : Math.min(1, (t - reloj) / 450)
+  reloj = t
+  let queda = false
+  for (const [i, p] of pruebas) {
+    const a = i === mirando ? 1 : 0
+    if (p.ve.value === a) continue
+    p.ve.value = a ? Math.min(1, p.ve.value + paso) : Math.max(0, p.ve.value - paso)
+    p.g.visible = p.ve.value > 0; queda = true
+    for (const [m, o] of p.mats) { m.opacity = o * p.ve.value; m.transparent = o < 1 || p.ve.value < 1 }
+  }
+  return queda
 }
 const centro = (m: THREE.Mesh) => m.geometry.boundingSphere!.center.clone().add(m.position)
 
@@ -202,11 +261,13 @@ watch(elegido, (n) => {
 })
 function rotula() {
   const el = rotulo.value
-  if (!el || !mallaDiana) return
-  const c = centro(mallaDiana).project(camara), w = host.value!.clientWidth, h = host.value!.clientHeight
+  const suya = pruebas.get(mirando)?.diana
+  if (!el) return
+  if (!suya) { el.style.visibility = 'hidden'; return }
+  const c = centro(suya).project(camara), w = host.value!.clientWidth, h = host.value!.clientHeight
   const x = Math.min(w - el.offsetWidth / 2 - 8, Math.max(el.offsetWidth / 2 + 8, (c.x + 1) / 2 * w))
   el.style.transform = `translate(${x}px, ${Math.max(el.offsetHeight + 4, (1 - c.y) / 2 * h - 14)}px) translate(-50%, -100%)`
-  el.style.visibility = info.value?.o === mallaDiana ? 'hidden' : 'visible'      // la ficha ya lo dice
+  el.style.visibility = info.value?.o === suya ? 'hidden' : 'visible'      // la ficha ya lo dice
 }
 function coloca() {
   const el = ficha.value, o = info.value?.o as THREE.Mesh | undefined
@@ -240,6 +301,11 @@ const info = computed(() => {
   if (!o) return null
   const a = props.escena.antes
   if (idas.has(o)) return { o, titulo: L(`Solo en ${mes(a!.fecha)}`, `Only in ${mes(a!.fecha)}`), datos: [L(`${num(idas.get(o)!)} mm, sitio aproximado`, `${num(idas.get(o)!)} mm, approximate position`)] }
+  const v = deAntes.get(o)
+  if (v) {
+    const s = v.l.segmento ? `${L('segmento', 'segment')} ${ROMANO[v.l.segmento]}` : ''
+    return { o, titulo: v.l.posible_diana ? `${L('Posible diana', 'Possible target')} · ${s}` : s.charAt(0).toUpperCase() + s.slice(1) || L('Lesión', 'Lesion'), datos: [v.auto || v.l.mm == null ? L('contorno automático', 'automatic outline') : `${num(v.l.mm)} mm`] }
+  }
   const l = sitio.get(o)
   if (!l) return null
   const datos = [`${l.sin_confirmar || l.automatica ? '≈ ' : ''}${num(l.mm)} mm${l.antes_mm ? L(` (${num(l.antes_mm)} en ${mes(a!.fecha)})`, ` (${num(l.antes_mm)} in ${mes(a!.fecha)})`) : ''}`]
@@ -256,7 +322,7 @@ function apunta(e: PointerEvent) {
 function pasa(e: PointerEvent) {
   if (e.pointerType !== 'mouse' || e.buttons || !renderer || cargando.value) return
   apunta(e)
-  const o = rayo.intersectObjects(tocables, false)[0]?.object ?? (antes.visible ? rayo.intersectObjects([...idas.keys()], false)[0]?.object : undefined) ?? null
+  const o = mirando !== HOY ? rayo.intersectObjects(pruebas.get(mirando)!.lesiones, false)[0]?.object ?? null : rayo.intersectObjects(tocables, false)[0]?.object ?? (antes.visible ? rayo.intersectObjects([...idas.keys()], false)[0]?.object : undefined) ?? null
   if (o !== debajo.value) { debajo.value = o; host.value!.style.cursor = o && sitio.has(o) ? 'pointer' : '' }
 }
 const sale = () => { debajo.value = null; if (host.value) host.value.style.cursor = '' }
@@ -268,6 +334,12 @@ function sube(e: PointerEvent) {
   if (Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) > 6 || performance.now() - gesto.t > 400) return
   const r = host.value!.getBoundingClientRect()
   apunta(e)
+  if (mirando !== HOY) {                   // en una prueba anterior, tocar una lesión enseña su ficha; la cámara no se mueve
+    const o = rayo.intersectObjects(pruebas.get(mirando)!.lesiones, false)[0]?.object ?? null
+    if (o || mirada.value) mirada.value = o === mirada.value ? null : o
+    else mueve(e.clientX < r.left + r.width / 2 ? Math.PI / 4 : -Math.PI / 4, 0)
+    return
+  }
   const tocada = (rayo.intersectObjects(tocables, false)[0]?.object as THREE.Mesh) ?? null
   // Girar sin arrastrar (WCAG 2.5.7): con el hígado entero, tocar el fondo lo gira hacia ese lado.
   if (!tocada && !elegida) mueve(e.clientX < r.left + r.width / 2 ? Math.PI / 4 : -Math.PI / 4, 0)
@@ -277,7 +349,7 @@ function tecla(e: KeyboardEvent) {
   if (e.ctrlKey || e.metaKey || e.altKey) return
   const paso = ({ ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15], '+': [0, 0, 0.85], '=': [0, 0, 0.85], '-': [0, 0, 1.18] } as Record<string, [number, number, number?]>)[e.key]
   if (e.key === 'Escape') elige(null)
-  else if (e.key === 'Enter' && tocables.length) {
+  else if (e.key === 'Enter' && tocables.length && mirando === HOY) {
     e.preventDefault()
     const n = tocables.length, i = elegida ? tocables.indexOf(elegida) : e.shiftKey ? n : -1
     elige(tocables[(i + (e.shiftKey ? n - 1 : 1)) % n]!)
@@ -331,7 +403,7 @@ async function init() {
         m = pon(g, lesionSinAO(), 1); m.position.set(...l.centro).applyMatrix4(RAS_A_THREE)
       }
       tocables[i] = m; sitio.set(m, l)
-      if (l.posible_diana) mallaDiana = m
+      if (l.posible_diana) mallaDiana = hoy.diana = m
     }),
     ...(esc.antes?.lesiones ?? []).map(async (l) => {
       const m = new THREE.Mesh(l.malla ? await geometria(props.base + l.malla) : new THREE.SphereGeometry(l.mm / 2, 14, 10), l.posible_diana ? alambreDiana : alambre)
@@ -340,10 +412,10 @@ async function init() {
       if (l.desaparecida) idas.set(m, l.mm)
     }),
   ])
-  escena.add(antes)
+  hoy.g.add(antes)
   if (mallaDiana) { (mallaDiana.material as THREE.MeshPhysicalMaterial).emissive.copy(colorDiana); pintaEleccion() }
   limpiaCapsula(gh); await segmentos(gh); tine()
-  pon(gh, capsula(THREE.BackSide), 3); pon(gh, capsula(THREE.FrontSide), 4)
+  pon(gh, capsula(THREE.BackSide, hoy.ve), 3); pon(gh, capsula(THREE.FrontSide, hoy.ve), 4); apuntaMats(hoy)
   radio = gh.boundingSphere!.radius
   controls.minDistance = radio * 0.9; controls.maxDistance = radio * 9
   talla()
@@ -352,6 +424,7 @@ async function init() {
   ro = new ResizeObserver(() => { talla(); if (!elegida && el.clientWidth !== ancho) { ancho = el.clientWidth; camara.position.setLength(lejos()) } }); ro.observe(el)
   io = new IntersectionObserver((e) => { enVista = e.some((x) => x.isIntersecting) }); io.observe(el)
   cargando.value = false
+  if ((dia.value ?? HOY) !== HOY) vaA(dia.value)
   const tic = () => {
     raf = requestAnimationFrame(tic)
     if (!enVista) return                 // fuera de pantalla no se pinta (batería)
@@ -362,6 +435,7 @@ async function init() {
       if (t >= 1) vuelo = null
       pinta = true
     }
+    if (funde()) pinta = true
     if (controls!.update()) pinta = true
     if (pinta) { pinta = false; renderer!.render(escena, camara); rotula(); coloca() }
   }
@@ -401,16 +475,16 @@ onBeforeUnmount(() => {
       </div>
       <p class="sr-only" role="status" aria-live="polite">{{ voz }}</p>
     </template>
-    <span v-if="cargando && !fallo" class="visor__carga anima-esencial hs__carga" aria-hidden="true" />
+    <span v-if="(cargando || pidiendo) && !fallo" class="visor__carga anima-esencial hs__carga" aria-hidden="true" />
   </div>
 </template>
 
 <style scoped>
-.hs { position: relative; width: 100%; height: 100%; }
+.hs { position: relative; width: 100%; height: 100%; min-height: 0; }
 .hs__lienzo { position: absolute; inset: 0; cursor: grab; }
 .hs__lienzo:active { cursor: grabbing; }
 /* la ayuda de teclado la oye siempre un lector de pantalla y solo se ve al llegar con el tabulador */
-.hs__ayuda { position: absolute; inset: auto 0 calc(var(--control-min) + var(--sp-16)); padding-inline: var(--sp-24); font-size: var(--texto-xs); text-align: center; opacity: 0; pointer-events: none; }
+.hs__ayuda { position: absolute; inset: auto 0 var(--sp-4); padding-inline: var(--sp-24); font-size: var(--texto-xs); text-align: center; opacity: 0; pointer-events: none; }
 .hs__lienzo:focus-visible + .hs__ayuda { opacity: 1; }
 .hs__lienzo:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -4px; }
 .hs__fallo { display: grid; place-items: center; height: 100%; margin: 0; padding: var(--sp-24); text-align: center; }

@@ -35,6 +35,15 @@ const mesAhora = computed(() => enFecha(escena.fecha, { month: 'long' }))
 const mesAntes = computed(() => (escena.antes ? enFecha(escena.antes.fecha, { month: 'long' }) : ''))
 const alt = computed(() => L(`Hígado de Miriam en 3D, desde su TC del ${fecha.value}, con los vasos, la vesícula y las lesiones`,
   `Miriam’s liver in 3D, from her CT of ${fecha.value}, with the vessels, the gallbladder and the lesions`))
+// la barra de evolución: las pruebas anteriores y, al final, la de ahora. La lista y los cortes son de la de ahora: elegir ahí vuelve a ella
+const fechas = [...(escena.pruebas ?? []).map((p) => p.fecha), escena.fecha]
+const HOY = fechas.length - 1
+const dia = ref(HOY)
+watch(elegido, (n) => { if (n != null) dia.value = HOY })
+watch(dia, (i) => { if (i !== HOY) elegido.value = null })
+const suDia = computed(() => enFecha(fechas[dia.value]!, { day: 'numeric', month: 'long', year: 'numeric' }))
+const automatica = computed(() => !!escena.pruebas?.[dia.value]?.automatica)
+const avisoAuto = computed(() => L('Contorno automático, sin revisar por radiología. Para comparar: septiembre y diciembre.', 'Automatic outline, not reviewed by radiology. To compare: September and December.'))
 const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n }
 </script>
 
@@ -42,26 +51,31 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
   <section class="hig visor" :class="{ 'hig--sin-cortes': !escena.cortes }" data-tema="oscuro" data-visor="higado" aria-labelledby="higado-titulo">
     <header class="hig__cabeza">
       <h1 id="higado-titulo" class="h3-seccion">{{ titulo() }}</h1>
-      <p>{{ L(`TC del ${fecha}`, `CT of ${fecha}`) }}</p>
-      <p v-if="baja" class="hig__baja">
+      <p>{{ L(`TC del ${suDia}`, `CT of ${suDia}`) }}</p>
+      <p v-if="baja" class="hig__baja" :class="{ 'hig__baja--no': dia !== HOY }">
         <b>{{ L(`En torno a un ${baja.volumen} % menos de enfermedad visible en el hígado`, `About ${baja.volumen}% less visible disease in the liver`) }}</b>
-        {{ L(`Volumen estimado, desde ${mesAntes}`, `Estimated volume, since ${mesAntes}`) }}
+        {{ L(`Volumen estimado, de ${mesAntes} a ${mesAhora}`, `Estimated volume, ${mesAntes} to ${mesAhora}`) }}
       </p>
     </header>
     <div class="hig__modelo">
       <ClientOnly>
-        <HigadoSolo v-model="elegido" :base="BASE" :escena="escena" :alt="alt" :ver-antes="verAntes" />
+        <HigadoSolo v-model="elegido" :base="BASE" :escena="escena" :alt="alt" :ver-antes="verAntes" v-model:dia="dia" />
         <template #fallback><span class="visor__carga anima-esencial hig__carga" aria-hidden="true" /></template>
       </ClientOnly>
-      <Segmentado
-        v-if="escena.antes" class="hig__antes" modo="toggle" :etiqueta="L('Comparar', 'Compare')" :model-value="verAntes ? ['antes'] : []"
-        :opciones="[{ valor: 'antes', etiqueta: L(`Cómo era en ${mesAntes}`, `How it was in ${mesAntes}`) }]" @update:model-value="verAntes = $event.length > 0" />
+      <div v-if="fechas.length > 1" class="hig__tiempo">
+        <input v-model.number="dia" type="range" min="0" :max="HOY" step="1" :aria-label="L('Fecha del TC', 'CT date')" :aria-valuetext="automatica ? `${suDia}. ${avisoAuto}` : suDia">
+        <div class="hig__fechas" aria-hidden="true">
+          <button v-for="(f, i) in fechas" :key="f" type="button" tabindex="-1" :class="{ 'hig__fecha--suya': i === dia }" @click="dia = i">{{ enFecha(f, { day: 'numeric', month: 'short' }) }}</button>
+        </div>
+      </div>
     </div>
     <div v-if="escena.antes" class="hig__clave">
-      <p class="hig__leyenda">
-        <span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="currentColor" /></svg>{{ L(`Maciza: ${mesAhora}`, `Solid: ${mesAhora}`) }}</span>
-        <span><svg width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6.5" /><path d="M1.5 8h13M8 1.5v13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" /></svg>{{ L(`Malla: ${mesAntes}`, `Mesh: ${mesAntes}`) }}</span>
-      </p>
+      <label v-if="dia === HOY" class="hig__malla">
+        <input v-model="verAntes" type="checkbox">
+        <svg width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6.5" /><path d="M1.5 8h13M8 1.5v13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" /></svg>
+        {{ L(`Malla: cómo era en ${mesAntes}`, `Mesh: how it was in ${mesAntes}`) }}
+      </label>
+      <p v-else-if="automatica" class="hig__malla">{{ avisoAuto }}</p>
     </div>
     <div v-if="escena.cortes" class="hig__cortes">
       <ClientOnly><HigadoCorte v-model="elegido" :base="BASE" :escena="escena" /></ClientOnly>
@@ -101,15 +115,23 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
 .hig { --hig-diana: var(--color-bg); --hig-lesion: color-mix(in srgb, var(--color-cta) 62%, var(--color-bg)); --hig-segmento: var(--color-miriam-claro); display: grid; gap: var(--sp-16); padding: var(--sp-16); border-radius: 0; grid-template-columns: minmax(0, 1fr); }
 .hig p { margin: 0; }
 .hig__cabeza p, .hig__pie { font-size: var(--texto-xs); line-height: 1.5; }
-.hig__modelo { position: relative; height: 96vw; max-height: 34rem; }
-.hig__antes { position: absolute; left: 0; bottom: 0; }
+.hig__modelo { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: calc(84vw + 5.5rem); max-height: 36rem; }
+.hig__tiempo { --n: v-bind('fechas.length'); max-width: 34rem; width: 100%; margin-inline: auto; }
+/* el mando de la barra cae justo encima de su fecha: se mete medio botón por cada lado */
+.hig__tiempo input { display: block; width: calc(100% - 100% / var(--n) + 1rem); min-height: var(--control-min); margin: 0 auto; accent-color: var(--escena-texto); cursor: pointer; }
+.hig__tiempo input:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
+.hig__fechas { display: grid; grid-template-columns: repeat(var(--n), 1fr); margin-top: calc(-1 * var(--sp-12)); }
+.hig__fechas button { min-height: var(--control-min); padding: 0; border: 0; background: transparent; color: inherit; font: 400 var(--texto-sm) / 1.2 var(--font-body); cursor: pointer; }
+.hig__fechas .hig__fecha--suya { font-weight: 600; text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
 .hig .hig__baja { margin-top: var(--sp-8); }
 .hig__baja b { display: block; font-size: var(--texto-sm); }
 .hig__punto { display: inline-block; width: 0.75em; height: 0.75em; margin-right: var(--sp-8); border-radius: 50%; background: var(--hig-diana); }
-.hig__clave { display: grid; gap: var(--sp-4); font-size: var(--texto-xs); }
-.hig__leyenda { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-16); }
-.hig__leyenda span { display: inline-flex; align-items: center; gap: var(--sp-8); }
-.hig__leyenda svg { color: var(--hig-lesion); }
+.hig .hig__baja--no { visibility: hidden; }     /* compara septiembre con diciembre: en las demás fechas no va, y su hueco se queda para que nada salte */
+.hig__clave { display: grid; gap: var(--sp-4); max-width: 22rem; min-height: var(--control-min); font-size: var(--texto-xs); }
+.hig .hig__malla { display: flex; align-items: center; gap: var(--sp-8); min-height: var(--control-min); }
+.hig__malla input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--hig-lesion); }
+.hig__malla svg { color: var(--hig-lesion); }
+label.hig__malla { cursor: pointer; }
 .hig .hig__columnas { display: grid; gap: var(--sp-4); padding: 0 var(--sp-12) var(--sp-4); font-size: var(--texto-xs); }
 .hig__es { display: inline-block; min-width: 4.6em; text-align: right; }
 .hig__fue { display: inline-block; min-width: 3.2em; margin-right: var(--sp-12); text-align: right; }
