@@ -47,7 +47,8 @@ function teclaBarra(e: KeyboardEvent) {
 }
 const suDia = computed(() => enFecha(fechas[dia.value]!, { day: 'numeric', month: 'long', year: 'numeric' }))
 const automatica = computed(() => !!escena.evolucion.pruebas[dia.value]?.automatica)
-const avisoAuto = computed(() => L('Contornos automáticos; los más tenues, estimados. Medidas una a una por un radiólogo: septiembre y diciembre.', 'Automatic outlines; the faintest are estimated. Measured one by one by a radiologist: September and December.'))
+const medidas = computed(() => new Intl.ListFormat(locale.value).format(escena.evolucion.pruebas.filter((p) => !p.automatica).map((p) => enFecha(p.fecha, { month: 'long' }))))
+const avisoAuto = computed(() => L(`Contornos automáticos; los más tenues, estimados. Medidas una a una por un radiólogo: ${medidas.value}.`, `Automatic outlines; the faintest are estimated. Measured one by one by a radiologist: ${medidas.value}.`))
 const corta = (i: number) => enFecha(fechas[i]!, { day: 'numeric', month: 'short' })
 const alterna = (n: number) => { momento.value = HOY; elegido.value = elegido.value === n ? null : n }
 </script>
@@ -112,7 +113,7 @@ const alterna = (n: number) => { momento.value = HOY; elegido.value = elegido.va
       </ol>
     </div>
     <p class="hig__pie">
-      {{ L('Medidas de un radiólogo; ≈, automáticas. Hígado y venas, del TC de diciembre.', 'Measured by a radiologist; ≈, automatic. Liver and veins from the December CT.') }}
+      {{ L(`Medidas de un radiólogo; ≈, automáticas. Hígado y venas, del TC de ${mesAhora}.`, `Measured by a radiologist; ≈, automatic. Liver and veins from the ${mesAhora} CT.`) }}
       <NuxtLink :to="localePath({ name: 'lesiones' })" class="link-inline">{{ L('Mama, hígado y hueso', 'Breast, liver and bone') }}</NuxtLink>
     </p>
   </section>
