@@ -63,12 +63,20 @@ for (const l of tc.lesiones as { n: number; mm: number; centro: number[]; malla?
     if (!l.centro.every((v, i) => v >= k.min[i]! - MARGEN && v <= k.max[i]! + MARGEN)) { fallos++; console.log(`  ❌ /higado: la lesión ${l.n} cae fuera del hígado`) }
   }
 }
-const permitidas = new Set(['n', 'mm', 'segmento', 'centro', 'malla', 'sin_confirmar', 'automatica', 'posible_diana', 'antes_mm'])
+function casanSegmentos() {
+  const s = readFileSync(T + tc.cortes.segmentos), [nx, ny, nz] = tc.cortes.forma
+  return s.length === nx * ny * nz && tc.lesiones.every((l: { centro: number[]; segmento?: number }) => {
+    const [x, y, z] = l.centro.map((v, k) => Math.round((v - tc.cortes.origen[k]) / tc.cortes.paso_mm[k])) as [number, number, number]
+    return s[x + nx * (y + ny * z)] === (l.segmento ?? 0)
+  })
+}
+const permitidas = new Set(['n', 'mm', 'segmento', 'centro', 'malla', 'sin_confirmar', 'automatica', 'posible_diana', 'antes_mm', 'pet'])
 for (const [que, ok] of [
   ['los datos son los de un TC real y conocido', tc.fecha === (tc.cortes ? '2026-12-01' : '2026-09-08')],
-  ['solo claves previstas', Object.keys(tc).filter((k) => k !== 'cortes' && k !== 'antes').sort().join() === 'fecha,lesiones,mallas' && tc.lesiones.every((l: object) => Object.keys(l).every((k) => permitidas.has(k)))],
+  ['solo claves previstas', Object.keys(tc).filter((k) => k !== 'cortes' && k !== 'antes' && k !== 'pet').sort().join() === 'fecha,lesiones,mallas' && tc.lesiones.every((l: object) => Object.keys(l).every((k) => permitidas.has(k)))],
   ['una posible diana, y solo una', tc.lesiones.filter((l: { posible_diana?: boolean }) => l.posible_diana).length === 1],
   ['los cortes miden lo que dicen', !tc.cortes || readFileSync(T + 'cortes.bin').length === tc.cortes.forma.reduce((a: number, b: number) => a * b, 1)],
+  ['el mapa de segmentos va en la misma rejilla y casa con cada lesión', !tc.cortes?.segmentos || casanSegmentos()],
 ] as [string, boolean][]) { total++; if (!ok) { fallos++; console.log(`  ❌ /higado: ${que}`) } }
 
 const M = 'public/lesiones/mama/'

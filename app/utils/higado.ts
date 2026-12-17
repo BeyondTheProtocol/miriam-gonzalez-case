@@ -15,15 +15,17 @@ export interface LesionHigado {
   posible_diana?: boolean
   /** lo que medía su pareja en el TC anterior */
   antes_mm?: number
+  /** PET: la cifra, o `fondo` si no se distingue del hígado; `dudoso` si al lado hay un foco que capta más */
+  pet?: { suvmax?: number; fondo?: boolean; dudoso?: boolean }
 }
 export interface CortesHigado { fichero: string; forma: [number, number, number]; paso_mm: [number, number, number]; origen: [number, number, number]
   /** para buscar un corte axial en el TC original: imagen = por_mm · z + en_cero */
   imagen?: { serie: number; por_mm: number; en_cero: number }
   /** mapa de segmentos del hígado (0 fuera, 1 a 8), en la misma rejilla que los grises */
   segmentos?: string }
-export interface EscenaHigado { fecha: string; mallas: Record<string, string>; lesiones: LesionHigado[]; cortes?: CortesHigado
+export interface EscenaHigado { fecha: string; mallas: Record<string, string>; lesiones: LesionHigado[]; cortes?: CortesHigado; pet?: { fecha: string }
   /** las lesiones de un TC anterior, ya llevadas a su sitio en este: con pareja, centradas en la de ahora; `desaparecida`, en un sitio estimado */
-  antes?: { fecha: string; lesiones: { mm: number; centro: [number, number, number]; malla?: string; posible_diana?: boolean; desaparecida?: boolean }[] } }
+  antes?: { fecha: string; baja?: { volumen: number; de: number; a: number }; lesiones: { mm: number; centro: [number, number, number]; malla?: string; posible_diana?: boolean; desaparecida?: boolean }[] } }
 
 export type Plano = 'axial' | 'coronal' | 'sagital'
 /* Cada plano: el eje que se recorre, el que va de izquierda a derecha y el que va de arriba abajo. Los tres se miran como los mira

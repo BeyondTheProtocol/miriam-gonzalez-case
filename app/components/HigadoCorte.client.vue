@@ -75,8 +75,9 @@ onMounted(async () => {
             <canvas :ref="(el) => { lienzos[v.p] = el as HTMLCanvasElement | null }" role="img" :aria-label="L(`Corte ${nombre(v.p).toLowerCase()} ${v.i + 1} de ${v.n} del TC`, `${nombre(v.p)} CT slice ${v.i + 1} of ${v.n}`)" />
             <svg :viewBox="`0 0 ${v.ancho} ${v.alto}`" aria-hidden="true">
               <path v-if="v.borde" class="hc__segmento" :d="v.borde" />
-              <g v-for="m in v.marcas" :key="m.l.n" class="hc__marca" :class="{ 'hc__marca--suya': m.l.n === suya?.n, 'hc__marca--toca': v.p === 'axial' }" @click="v.p !== 'axial' || (elegido = elegido === m.l.n ? null : m.l.n)">
+              <g v-for="m in v.marcas" :key="m.l.n" class="hc__marca" :class="{ 'hc__marca--suya': m.l.n === suya?.n, 'hc__marca--toca': v.p === 'axial', 'hc__marca--diana': m.l.posible_diana }" @click="v.p !== 'axial' || (elegido = elegido === m.l.n ? null : m.l.n)">
                 <circle v-if="v.p === 'axial'" class="hc__toque" :cx="m.x" :cy="m.y" :r="Math.max(16, m.r + 4)" />
+                <circle v-if="m.l.posible_diana" class="hc__contra" :cx="m.x" :cy="m.y" :r="m.r + 2" />
                 <circle class="hc__aro" :cx="m.x" :cy="m.y" :r="m.r + 2" />
               </g>
             </svg>
@@ -88,7 +89,7 @@ onMounted(async () => {
         <label :for="`${id}-${v.p}`" class="sr-only">{{ L(`Corte ${nombre(v.p).toLowerCase()}`, `${nombre(v.p)} slice`) }}</label>
         <input :id="`${id}-${v.p}`" v-model.number="donde[v.p]" type="range" min="0" :max="v.n - 1" step="1" class="hc__barra" :aria-valuetext="L(`${v.i + 1} de ${v.n}`, `${v.i + 1} of ${v.n}`)">
       </div>
-      <p v-if="seg && suya?.segmento" class="hc__leyenda">{{ L(`Línea discontinua: segmento ${ROMANO[suya.segmento]}, límites aproximados`, `Dashed line: segment ${ROMANO[suya.segmento]}, approximate boundaries`) }}</p>
+      <p v-if="seg && suya?.segmento" class="hc__leyenda">{{ L(`Línea: segmento ${ROMANO[suya.segmento]}, aproximado`, `Line: segment ${ROMANO[suya.segmento]}, approximate`) }}</p>
     </template>
   </div>
 </template>
@@ -103,10 +104,12 @@ onMounted(async () => {
 .hc__marco { display: grid; place-items: center; min-height: 0; }
 .hc__imagen { position: relative; width: 100%; }
 .hc__imagen canvas, .hc__imagen svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hc__segmento { fill: none; stroke: var(--escena-texto); stroke-width: 1.5; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; opacity: 0.8; }
+.hc__segmento { fill: none; stroke: var(--escena-texto); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: 0.8; }
 .hc__marca--toca { cursor: pointer; }
 .hc__toque { fill: transparent; }
 .hc__aro { fill: none; stroke: var(--escena-texto); stroke-width: 1; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.hc__contra { fill: none; stroke: var(--escena-fondo); stroke-width: 5; vector-effect: non-scaling-stroke; }
+.hc__marca--diana .hc__aro { stroke: var(--hig-diana); stroke-width: 2; stroke-dasharray: none; }
 .hc__marca--suya .hc__aro { stroke-width: 2.5; stroke-dasharray: none; }
 .hc__n { position: absolute; translate: 0 -50%; padding-inline: 2px; background: var(--escena-fondo); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.1 var(--font-body); pointer-events: none; }
 .hc__barra { width: 100%; min-height: var(--control-min); margin: 0; accent-color: var(--escena-texto); cursor: pointer; }

@@ -12,7 +12,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
-import type { EscenaHigado, LesionHigado } from '~/utils/higado'
+import { ROMANO, type EscenaHigado, type LesionHigado } from '~/utils/higado'
 
 const props = defineProps<{ base: string; escena: EscenaHigado; alt: string; verAntes?: boolean }>()
 const emit = defineEmits<{ fallo: [] }>()
@@ -45,6 +45,7 @@ let radio = 100
 const apagar = { value: 0 }              // 0 = hígado entero; 1 = con una lesión elegida, la cápsula y los vasos ceden
 const tocables: THREE.Mesh[] = []        // en el orden de la lista
 const sitio = new Map<THREE.Object3D, LesionHigado>()
+const idas = new Map<THREE.Object3D, number>()      // las mallas de antes que hoy están vacías → lo que medían
 const rotulo = ref<HTMLSpanElement | null>(null)   // «posible diana», pegado a su lesión
 const diana = props.escena.lesiones.find((l) => l.posible_diana)
 let mallaDiana: THREE.Mesh | null = null
@@ -80,12 +81,15 @@ const lesionMat = () => new THREE.MeshPhysicalMaterial({ ...AO, color: CREMA, ro
 const lesionSinAO = () => { const m = lesionMat(); m.vertexColors = false; return m }   // las esferas no traen color de vértice
 /* Todas las lesiones se pintan igual, las haya visto la IA o solo el radiólogo (Miriam, 17-dic-2026: otro color «puede pensar que es
    por otro motivo más importante»). Las que solo tienen sitio y tamaño van como esfera, y el pie de la página lo dice. La posible
-   diana se señala con un rótulo, no con otro color. */
+   diana sí lleva su color, antes y ahora, además del rótulo (Miriam, 17-dic-2026); lo pone la página en --hig-diana.
+   Es coral, como la diana del visor de hueso: el violeta se confunde aquí con la vena porta (ΔE2000 de 12 a 16; el coral, de 17 a 40). */
+const colorDiana = new THREE.Color()
 
 /* Cómo era cada lesión en el TC anterior: solo su malla de alambre, encima de la de ahora (Miriam, 17-dic-2026: «verlo como estaba antes,
    superpuesto»). Se ve la reducción sin saltar de una fecha a otra. No se toca ni se elige: es una referencia. */
 const antes = new THREE.Group()
 const alambre = new THREE.MeshBasicMaterial({ color: 0xf5efe6, wireframe: true, transparent: true, opacity: 0.32, depthWrite: false })
+const alambreDiana = alambre.clone(); alambreDiana.opacity = 0.45
 watch(() => props.verAntes, (v) => { antes.visible = !!v; pinta = true }, { immediate: true })
 async function geometria(url: string) {
   const g = await new PLYLoader().loadAsync(url)
@@ -135,7 +139,7 @@ function talla() {
   renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix(); pinta = true
 }
 // en vertical manda el ancho, y el hígado girado lo llena: ahí hace falta la esfera entera
-const lejos = () => (radio * (camara.aspect < 1 ? 1.08 : 0.9)) / Math.sin(THREE.MathUtils.degToRad(camara.fov / 2)) / Math.min(1, camara.aspect)
+const lejos = () => radio * Math.max(0.9, 1.08 / camara.aspect) / Math.sin(THREE.MathUtils.degToRad(camara.fov / 2))
 
 function vuela(objetivo: THREE.Vector3, distancia: number, ap: number) {
   const dir = camara.position.clone().sub(controls!.target).normalize()
@@ -149,17 +153,16 @@ function pintaEleccion() {
   for (const m of tocables) {
     const mat = m.material as THREE.MeshPhysicalMaterial
     const suya = !elegida || m === elegida
-    mat.color.copy(CREMA).multiplyScalar(suya ? 1 : 0.45); mat.emissiveIntensity = m === elegida ? 0.75 : suya ? 0.3 : 0.05
+    mat.color.copy(m === mallaDiana ? colorDiana : CREMA).multiplyScalar(suya ? 1 : 0.45); mat.emissiveIntensity = m === elegida ? 0.75 : suya ? 0.3 : 0.05
   }
 }
 function elige(m: THREE.Mesh | null) {
   if (m === elegida) m = null            // tocar otra vez la misma vuelve al hígado entero
   if (!m && !elegida) return
-  elegida = m; pintaEleccion(); pinta = true
+  elegida = m; mirada.value = m; pintaEleccion(); pinta = true
   const l = m ? sitio.get(m) : null
   elegido.value = l?.n ?? null
-  voz.value = !l ? L('Hígado entero', 'Whole liver')
-    : `${L('Lesión', 'Lesion')} ${l.n}, ${l.posible_diana ? L('posible diana', 'possible target') + ', ' : ''}${l.mm.toLocaleString(locale.value)} mm`
+  voz.value = !l ? L('Hígado entero', 'Whole liver') : [`${L('Lesión', 'Lesion')} ${l.n}`, info.value!.titulo, ...info.value!.datos].join(', ')
   if (m) vuela(centro(m), Math.max(radio * 1.5, m.geometry.boundingSphere!.radius * 9), 1)
   else vuela(new THREE.Vector3(), lejos(), 0)
 }
@@ -174,6 +177,17 @@ function rotula() {
   const c = centro(mallaDiana).project(camara), w = host.value!.clientWidth, h = host.value!.clientHeight
   const x = Math.min(w - el.offsetWidth / 2 - 8, Math.max(el.offsetWidth / 2 + 8, (c.x + 1) / 2 * w))
   el.style.transform = `translate(${x}px, ${Math.max(el.offsetHeight + 4, (1 - c.y) / 2 * h - 14)}px) translate(-50%, -100%)`
+  el.style.visibility = info.value?.o === mallaDiana ? 'hidden' : 'visible'      // la ficha ya lo dice
+}
+function coloca() {
+  const el = ficha.value, o = info.value?.o as THREE.Mesh | undefined
+  if (!el || !o) return
+  const p = centro(o), w = host.value!.clientWidth, h = host.value!.clientHeight
+  const borde = p.clone().add(new THREE.Vector3(0, o.geometry.boundingSphere!.radius, 0).applyQuaternion(camara.quaternion)).project(camara)
+  p.project(camara)
+  const x = Math.min(w - el.offsetWidth / 2 - 4, Math.max(el.offsetWidth / 2 + 4, (p.x + 1) / 2 * w)), y = (1 - p.y) / 2 * h, r = Math.abs(borde.y - p.y) / 2 * h
+  const cabe = y - r - 10 - el.offsetHeight > 0
+  el.style.transform = `translate(${x}px, ${cabe ? y - r - 10 : Math.min(h - el.offsetHeight, y + r + 10)}px) translate(-50%, ${cabe ? '-100%' : '0'})`
   el.style.visibility = 'visible'
 }
 
@@ -186,13 +200,45 @@ function mueve(giro: number, inclina: number, escala = 1) {
   vuelo = null; camara.position.setFromSpherical(s).add(controls.target); pinta = true
 }
 
+/* La ficha de una lesión, pegada a ella: al pasar el ratón, o la elegida (así sale también con el dedo y con el teclado). */
+const ficha = ref<HTMLDivElement | null>(null)
+const debajo = shallowRef<THREE.Object3D | null>(null)
+const mirada = shallowRef<THREE.Object3D | null>(null)     // la elegida, para que la ficha cambie con ella
+const num = (v: number) => v.toLocaleString(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const mes = (f: string) => new Date(f + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { month: 'long', timeZone: 'UTC' })
+const info = computed(() => {
+  const o = debajo.value ?? mirada.value
+  if (!o) return null
+  const a = props.escena.antes
+  if (idas.has(o)) return { o, titulo: L(`Solo en ${mes(a!.fecha)}`, `Only in ${mes(a!.fecha)}`), datos: [L(`${num(idas.get(o)!)} mm, sitio aproximado`, `${num(idas.get(o)!)} mm, approximate position`)] }
+  const l = sitio.get(o)
+  if (!l) return null
+  const datos = [`${l.sin_confirmar || l.automatica ? '≈ ' : ''}${num(l.mm)} mm${l.antes_mm ? L(` (${num(l.antes_mm)} en ${mes(a!.fecha)})`, ` (${num(l.antes_mm)} in ${mes(a!.fecha)})`) : ''}`]
+  if (l.pet?.suvmax != null) datos.push(`SUVmax ${num(l.pet.suvmax)}${l.pet.dudoso ? L(', puede ser de un foco vecino', ', may belong to a nearby focus') : ''}`)
+  else if (l.pet?.fondo) datos.push(L('SUV: no se distingue del hígado', 'SUV: not distinguishable from the liver'))
+  else if (props.escena.pet) datos.push(L('SUV sin calcular', 'SUV not calculated'))
+  return { o, titulo: `${l.posible_diana ? L('Posible diana', 'Possible target') : `${L('Lesión', 'Lesion')} ${l.n}`}${l.segmento ? ` · ${L('segmento', 'segment')} ${ROMANO[l.segmento]}` : ''}`, datos }
+})
+watch(info, () => { pinta = true }, { flush: 'post' })
+function apunta(e: PointerEvent) {
+  const r = host.value!.getBoundingClientRect()
+  rayo.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camara)
+}
+function pasa(e: PointerEvent) {
+  if (e.pointerType !== 'mouse' || e.buttons || !renderer || cargando.value) return
+  apunta(e)
+  const o = rayo.intersectObjects(tocables, false)[0]?.object ?? (antes.visible ? rayo.intersectObjects([...idas.keys()], false)[0]?.object : undefined) ?? null
+  if (o !== debajo.value) { debajo.value = o; host.value!.style.cursor = o && sitio.has(o) ? 'pointer' : '' }
+}
+const sale = () => { debajo.value = null; if (host.value) host.value.style.cursor = '' }
+
 let gesto = { x: 0, y: 0, t: 0 }
 const rayo = new THREE.Raycaster()
 function baja(e: PointerEvent) { gesto = { x: e.clientX, y: e.clientY, t: performance.now() } }
 function sube(e: PointerEvent) {
   if (Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) > 6 || performance.now() - gesto.t > 400) return
   const r = host.value!.getBoundingClientRect()
-  rayo.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camara)
+  apunta(e)
   const tocada = (rayo.intersectObjects(tocables, false)[0]?.object as THREE.Mesh) ?? null
   // Girar sin arrastrar (WCAG 2.5.7): con el hígado entero, tocar el fondo lo gira hacia ese lado.
   if (!tocada && !elegida) mueve(e.clientX < r.left + r.width / 2 ? Math.PI / 4 : -Math.PI / 4, 0)
@@ -250,12 +296,15 @@ async function init() {
       if (l.posible_diana) mallaDiana = m
     }),
     ...(esc.antes?.lesiones ?? []).map(async (l) => {
-      const m = new THREE.Mesh(l.malla ? await geometria(props.base + l.malla) : new THREE.SphereGeometry(l.mm / 2, 14, 10), alambre)
+      const m = new THREE.Mesh(l.malla ? await geometria(props.base + l.malla) : new THREE.SphereGeometry(l.mm / 2, 14, 10), l.posible_diana ? alambreDiana : alambre)
       if (!l.malla) m.position.set(...l.centro).applyMatrix4(RAS_A_THREE)
-      m.renderOrder = 2; antes.add(m)
+      m.geometry.computeBoundingSphere(); m.renderOrder = 2; antes.add(m)
+      if (l.desaparecida) idas.set(m, l.mm)
     }),
   ])
   escena.add(antes)
+  colorDiana.set(getComputedStyle(el).getPropertyValue('--hig-diana').trim()); alambreDiana.color.copy(colorDiana)
+  if (mallaDiana) { (mallaDiana.material as THREE.MeshPhysicalMaterial).emissive.copy(colorDiana); pintaEleccion() }
   limpiaCapsula(gh)
   pon(gh, capsula(THREE.BackSide), 3); pon(gh, capsula(THREE.FrontSide), 4)
   radio = gh.boundingSphere!.radius
@@ -277,7 +326,7 @@ async function init() {
       pinta = true
     }
     if (controls!.update()) pinta = true
-    if (pinta) { pinta = false; renderer!.render(escena, camara); rotula() }
+    if (pinta) { pinta = false; renderer!.render(escena, camara); rotula(); coloca() }
   }
   tic()
 }
@@ -307,9 +356,12 @@ onBeforeUnmount(() => {
   <div class="hs">
     <p v-if="fallo" class="hs__fallo">{{ L('El 3D no ha podido cargarse en este navegador. Los cortes y la lista siguen aquí.', 'The 3D could not load in this browser. The slices and the list are still here.') }}</p>
     <template v-else>
-      <div ref="host" class="hs__lienzo" role="application" tabindex="0" :aria-roledescription="L('modelo 3D', '3D model')" :aria-label="alt" :aria-describedby="idAyuda" @pointerdown="baja" @pointerup="sube" @keydown="tecla" />
+      <div ref="host" class="hs__lienzo" role="application" tabindex="0" :aria-roledescription="L('modelo 3D', '3D model')" :aria-label="alt" :aria-describedby="idAyuda" @pointerdown="baja" @pointerup="sube" @pointermove="pasa" @pointerleave="sale" @keydown="tecla" />
       <p :id="idAyuda" class="hs__ayuda">{{ L('Flechas: girar. Más y menos: acercar y alejar. Intro: lesión siguiente. Mayúsculas e Intro: lesión anterior. Escape: hígado entero.', 'Arrow keys: rotate. Plus and minus: zoom in and out. Enter: next lesion. Shift and Enter: previous lesion. Escape: whole liver.') }}</p>
       <span v-if="diana" ref="rotulo" class="hs__rotulo" aria-hidden="true">{{ L('Posible diana', 'Possible target') }}</span>
+      <div v-if="info" ref="ficha" class="hs__ficha" aria-hidden="true">
+        <b>{{ info.titulo }}</b><span v-for="d in info.datos" :key="d">{{ d }}</span>
+      </div>
       <p class="sr-only" role="status" aria-live="polite">{{ voz }}</p>
     </template>
     <span v-if="cargando && !fallo" class="visor__carga anima-esencial hs__carga" aria-hidden="true" />
@@ -325,8 +377,9 @@ onBeforeUnmount(() => {
 .hs__lienzo:focus-visible + .hs__ayuda { opacity: 1; }
 .hs__lienzo:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -4px; }
 .hs__fallo { display: grid; place-items: center; height: 100%; margin: 0; padding: var(--sp-24); text-align: center; }
-.hs__rotulo { position: absolute; left: 0; top: 0; visibility: hidden; padding: var(--sp-4) var(--sp-8); border-radius: var(--radius-btn); background: var(--escena-texto); color: var(--escena-fondo); font: 600 var(--texto-xs) / 1.2 var(--font-body); white-space: nowrap; pointer-events: none; }
+.hs__rotulo { position: absolute; left: 0; top: 0; visibility: hidden; padding: var(--sp-4) var(--sp-8); border-radius: var(--radius-btn); background: var(--hig-diana); color: var(--escena-fondo); font: 600 var(--texto-xs) / 1.2 var(--font-body); white-space: nowrap; pointer-events: none; }
 /* el trazo que baja del rótulo a su lesión */
-.hs__rotulo::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 14px; translate: -50% 0; background: var(--escena-texto); }
+.hs__rotulo::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 14px; translate: -50% 0; background: var(--hig-diana); }
+.hs__ficha { position: absolute; left: 0; top: 0; visibility: hidden; display: grid; gap: 2px; max-width: 18rem; padding: var(--sp-8) var(--sp-12); border-radius: var(--radius-btn); background: var(--escena-texto); color: var(--escena-fondo); font: 400 var(--texto-xs) / 1.35 var(--font-body); font-variant-numeric: tabular-nums; pointer-events: none; z-index: 2; }
 .hs__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 </style>

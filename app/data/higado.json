@@ -387,10 +387,16 @@
    "serie": 7,
    "por_mm": -1.4264,
    "en_cero": 142.2
-  }
+  },
+  "segmentos": "segmentos.bin"
  },
  "antes": {
   "fecha": "2026-09-08",
+  "baja": {
+   "volumen": 80,
+   "de": 60,
+   "a": 90
+  },
   "lesiones": [
    {
     "mm": 20.4,
