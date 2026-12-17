@@ -335,7 +335,7 @@ const info = computed(() => {
   const k = pi.mm.findLastIndex((x, i) => i < d && x != null), previa = k < 0 ? '' : `${num(pi.mm[k]!)} ${L('en', 'in')} ${mes(EV.pruebas[k]!.fecha)}`
   const mm = d === HOY && l ? `${l.sin_confirmar || l.automatica ? '≈ ' : ''}${num(l.mm)} mm` : pi.mm[d] != null ? `${num(pi.mm[d]!)} mm` : ''
   const datos = [est === 'no' ? (previa ? L('ya no se ve', 'no longer visible') : L('no se ve', 'not visible')) : est === 'estimada' ? L('sin contorno ese día, tamaño estimado', 'no outline that day, estimated size') : mm || L('contorno automático', 'automatic outline')]
-  if (previa) datos[0] += ` (${previa.replace(/^([\d.,]+)/, mm ? '$1' : '$1 mm')})`
+  if (previa) datos[0] += ` (${mm ? previa : previa.replace(/^[\d.,]+/, (v) => `${v} mm`)})`
   if (d !== HOY || !l) return { o, titulo, datos }
   const p = l.pet, vecino = p?.dudoso ? L(', con un foco más activo al lado', ', with a more active focus beside it') : ''
   if (p) datos.push((p.suvmax != null ? `SUVmax ${num(p.suvmax)}` : L('SUV: como el del hígado', 'SUV: same as the liver')) + vecino)
