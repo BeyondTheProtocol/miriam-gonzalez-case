@@ -72,7 +72,6 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
           <b><span class="hig__punto" aria-hidden="true" />{{ L('Posible diana de biopsia', 'Possible biopsy target') }}</b>
           <span>{{ L('Lesión', 'Lesion') }} {{ diana.n }} · {{ L('segmento', 'segment') }} {{ ROMANO[diana.segmento ?? 0] }} · {{ mm(diana.mm) }} mm{{ dianaAntes ? L(` (${mm(dianaAntes.mm)} en ${mesAntes})`, ` (${mm(dianaAntes.mm)} in ${mesAntes})`) : '' }}</span>
         </button>
-        <p>{{ L('Según un radiólogo, casi seguro la misma que se biopsió en agosto.', 'According to a radiologist, almost certainly the one biopsied in August.') }}</p>
       </div>
       <p id="higado-lista" class="hig__rotulo">{{ L('Lesiones, por tamaño', 'Lesions, by size') }}</p>
       <p class="hig__fila--tabla hig__columnas" aria-hidden="true">
