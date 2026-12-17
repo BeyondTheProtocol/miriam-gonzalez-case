@@ -24,7 +24,6 @@ defineOgImage('Default.takumi', { title: titulo, description: descripcion })
 
 const elegido = ref<number | null>(null)
 const verAntes = ref(true)
-const dianaAntes = escena.antes?.lesiones.find((l) => l.posible_diana)
 const diana = escena.lesiones.find((l) => l.posible_diana)
 const mm = (v: number) => v.toLocaleString(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const enFecha = (f: string, o: Intl.DateTimeFormatOptions) => new Date(f + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { ...o, timeZone: 'UTC' })
@@ -35,16 +34,22 @@ const mesAhora = computed(() => enFecha(escena.fecha, { month: 'long' }))
 const mesAntes = computed(() => (escena.antes ? enFecha(escena.antes.fecha, { month: 'long' }) : ''))
 const alt = computed(() => L(`Hígado de Miriam en 3D, desde su TC del ${fecha.value}, con los vasos, la vesícula y las lesiones`,
   `Miriam’s liver in 3D, from her CT of ${fecha.value}, with the vessels, the gallbladder and the lesions`))
-// la barra de evolución: las pruebas anteriores y, al final, la de ahora. La lista y los cortes son de la de ahora: elegir ahí vuelve a ella
-const fechas = [...(escena.pruebas ?? []).map((p) => p.fecha), escena.fecha]
+// la barra de evolución: `momento` va con el dedo y `dia` es la prueba más cercana. La lista y los cortes son del último TC: elegir ahí vuelve a él
+const fechas = escena.evolucion.pruebas.map((p) => p.fecha)
 const HOY = fechas.length - 1
-const dia = ref(HOY)
-watch(elegido, (n) => { if (n != null) dia.value = HOY })
-watch(dia, (i) => { if (i !== HOY) elegido.value = null })
+const momento = ref(HOY)
+const dia = computed(() => Math.round(momento.value))
+const encaja = () => { momento.value = dia.value }
+function teclaBarra(e: KeyboardEvent) {
+  const a = ({ ArrowLeft: dia.value - 1, ArrowDown: dia.value - 1, ArrowRight: dia.value + 1, ArrowUp: dia.value + 1, Home: 0, End: HOY } as Record<string, number>)[e.key]
+  if (a == null) return
+  e.preventDefault(); momento.value = Math.min(HOY, Math.max(0, a))
+}
 const suDia = computed(() => enFecha(fechas[dia.value]!, { day: 'numeric', month: 'long', year: 'numeric' }))
-const automatica = computed(() => !!escena.pruebas?.[dia.value]?.automatica)
-const avisoAuto = computed(() => L('Contorno automático, sin revisar por radiología. Para comparar: septiembre y diciembre.', 'Automatic outline, not reviewed by radiology. To compare: September and December.'))
-const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n }
+const automatica = computed(() => !!escena.evolucion.pruebas[dia.value]?.automatica)
+const avisoAuto = computed(() => L('Contornos automáticos; los más tenues, estimados. Medidas una a una por un radiólogo: septiembre y diciembre.', 'Automatic outlines; the faintest are estimated. Measured one by one by a radiologist: September and December.'))
+const corta = (i: number) => enFecha(fechas[i]!, { day: 'numeric', month: 'short' })
+const alterna = (n: number) => { momento.value = HOY; elegido.value = elegido.value === n ? null : n }
 </script>
 
 <template>
@@ -52,30 +57,33 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
     <header class="hig__cabeza">
       <h1 id="higado-titulo" class="h3-seccion">{{ titulo() }}</h1>
       <p>{{ L(`TC del ${suDia}`, `CT of ${suDia}`) }}</p>
-      <p v-if="baja" class="hig__baja" :class="{ 'hig__baja--no': dia !== HOY }">
-        <b>{{ L(`En torno a un ${baja.volumen} % menos de enfermedad visible en el hígado`, `About ${baja.volumen}% less visible disease in the liver`) }}</b>
-        {{ L(`Volumen estimado, de ${mesAntes} a ${mesAhora}`, `Estimated volume, ${mesAntes} to ${mesAhora}`) }}
-      </p>
+      <!-- el mismo hueco para las dos: nada salta al mover la barra -->
+      <div v-if="baja" class="hig__baja">
+        <p :class="{ 'hig__baja--no': dia !== HOY }">
+          <b>{{ L(`En torno a un ${baja.volumen} % menos de enfermedad visible en el hígado`, `About ${baja.volumen}% less visible disease in the liver`) }}</b>
+          {{ L(`Volumen estimado, de ${mesAntes} a ${mesAhora}`, `Estimated volume, ${mesAntes} to ${mesAhora}`) }}
+        </p>
+        <p :class="{ 'hig__baja--no': !automatica }">{{ avisoAuto }}</p>
+      </div>
     </header>
     <div class="hig__modelo">
       <ClientOnly>
-        <HigadoSolo v-model="elegido" :base="BASE" :escena="escena" :alt="alt" :ver-antes="verAntes" v-model:dia="dia" />
+        <HigadoSolo v-model="elegido" :base="BASE" :escena="escena" :alt="alt" :ver-antes="verAntes" :momento="momento" />
         <template #fallback><span class="visor__carga anima-esencial hig__carga" aria-hidden="true" /></template>
       </ClientOnly>
       <div v-if="fechas.length > 1" class="hig__tiempo">
-        <input v-model.number="dia" type="range" min="0" :max="HOY" step="1" :aria-label="L('Fecha del TC', 'CT date')" :aria-valuetext="automatica ? `${suDia}. ${avisoAuto}` : suDia">
+        <input v-model.number="momento" type="range" min="0" :max="HOY" step="0.01" @change="encaja" @keydown="teclaBarra" :aria-label="L('Fecha del TC', 'CT date')" :aria-valuetext="automatica ? `${suDia}. ${avisoAuto}` : suDia">
         <div class="hig__fechas" aria-hidden="true">
-          <button v-for="(f, i) in fechas" :key="f" type="button" tabindex="-1" :class="{ 'hig__fecha--suya': i === dia }" @click="dia = i">{{ enFecha(f, { day: 'numeric', month: 'short' }) }}</button>
+          <button v-for="(f, i) in fechas" :key="f" type="button" tabindex="-1" :class="{ 'hig__fecha--suya': i === dia }" @click="momento = i">{{ corta(i) }}</button>
         </div>
       </div>
     </div>
-    <div v-if="escena.antes" class="hig__clave">
-      <label v-if="dia === HOY" class="hig__malla">
+    <div class="hig__clave">
+      <label v-if="dia > 0" class="hig__malla">
         <input v-model="verAntes" type="checkbox">
         <svg width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6.5" /><path d="M1.5 8h13M8 1.5v13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" /></svg>
-        {{ L(`Malla: cómo era en ${mesAntes}`, `Mesh: how it was in ${mesAntes}`) }}
+        {{ L(`Malla: la prueba anterior, ${corta(dia - 1)}`, `Mesh: the previous scan, ${corta(dia - 1)}`) }}
       </label>
-      <p v-else-if="automatica" class="hig__malla">{{ avisoAuto }}</p>
     </div>
     <div v-if="escena.cortes" class="hig__cortes">
       <ClientOnly><HigadoCorte v-model="elegido" :base="BASE" :escena="escena" /></ClientOnly>
@@ -84,7 +92,7 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
       <div v-if="diana" class="hig__diana">
         <button type="button" class="hig__fila" :aria-pressed="elegido === diana.n" @click="alterna(diana.n)">
           <b><span class="hig__punto" aria-hidden="true" />{{ L('Posible diana de biopsia', 'Possible biopsy target') }}</b>
-          <span>{{ L('Lesión', 'Lesion') }} {{ diana.n }} · {{ L('segmento', 'segment') }} {{ ROMANO[diana.segmento ?? 0] }} · {{ mm(diana.mm) }} mm{{ dianaAntes ? L(` (${mm(dianaAntes.mm)} en ${mesAntes})`, ` (${mm(dianaAntes.mm)} in ${mesAntes})`) : '' }}</span>
+          <span>{{ L('Lesión', 'Lesion') }} {{ diana.n }} · {{ L('segmento', 'segment') }} {{ ROMANO[diana.segmento ?? 0] }} · {{ mm(diana.mm) }} mm{{ diana.antes_mm ? L(` (${mm(diana.antes_mm)} en ${mesAntes})`, ` (${mm(diana.antes_mm)} in ${mesAntes})`) : '' }}</span>
         </button>
       </div>
       <p id="higado-lista" class="hig__rotulo">{{ L('Lesiones, por tamaño', 'Lesions, by size') }}</p>
@@ -104,7 +112,7 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
       </ol>
     </div>
     <p class="hig__pie">
-      {{ L('Medidas de un radiólogo; ≈, automáticas.', 'Measured by a radiologist; ≈, automatic.') }}
+      {{ L('Medidas de un radiólogo; ≈, automáticas. Hígado y venas, del TC de diciembre.', 'Measured by a radiologist; ≈, automatic. Liver and veins from the December CT.') }}
       <NuxtLink :to="localePath({ name: 'lesiones' })" class="link-inline">{{ L('Mama, hígado y hueso', 'Breast, liver and bone') }}</NuxtLink>
     </p>
   </section>
@@ -123,7 +131,8 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
 .hig__fechas { display: grid; grid-template-columns: repeat(var(--n), 1fr); margin-top: calc(-1 * var(--sp-12)); }
 .hig__fechas button { min-height: var(--control-min); padding: 0; border: 0; background: transparent; color: inherit; font: 400 var(--texto-sm) / 1.2 var(--font-body); cursor: pointer; }
 .hig__fechas .hig__fecha--suya { font-weight: 600; text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
-.hig .hig__baja { margin-top: var(--sp-8); }
+.hig__baja { display: grid; max-width: 34rem; margin-top: var(--sp-8); }
+.hig__baja p { grid-area: 1 / 1; }
 .hig__baja b { display: block; font-size: var(--texto-sm); }
 .hig__punto { display: inline-block; width: 0.75em; height: 0.75em; margin-right: var(--sp-8); border-radius: 50%; background: var(--hig-diana); }
 .hig .hig__baja--no { visibility: hidden; }     /* compara septiembre con diciembre: en las demás fechas no va, y su hueco se queda para que nada salte */

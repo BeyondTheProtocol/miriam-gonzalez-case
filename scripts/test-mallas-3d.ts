@@ -74,7 +74,7 @@ function casanSegmentos() {
 const permitidas = new Set(['n', 'mm', 'segmento', 'centro', 'malla', 'sin_confirmar', 'automatica', 'posible_diana', 'antes_mm', 'pet'])
 for (const [que, ok] of [
   ['los datos son los de un TC real y conocido', tc.fecha === (tc.cortes ? '2026-12-01' : '2026-09-08')],
-  ['solo claves previstas', Object.keys(tc).filter((k) => k !== 'cortes' && k !== 'antes' && k !== 'pet' && k !== 'pruebas').sort().join() === 'fecha,lesiones,mallas' && tc.lesiones.every((l: object) => Object.keys(l).every((k) => permitidas.has(k)))],
+  ['solo claves previstas', Object.keys(tc).filter((k) => k !== 'cortes' && k !== 'antes' && k !== 'pet' && k !== 'evolucion').sort().join() === 'fecha,lesiones,mallas' && tc.lesiones.every((l: object) => Object.keys(l).every((k) => permitidas.has(k)))],
   ['una posible diana, y solo una', tc.lesiones.filter((l: { posible_diana?: boolean }) => l.posible_diana).length === 1],
   ['los cortes miden lo que dicen', !tc.cortes || readFileSync(T + 'cortes.bin').length === tc.cortes.forma.reduce((a: number, b: number) => a * b, 1)],
   ['el mapa de segmentos va en la misma rejilla y casa con cada lesión', !tc.cortes?.segmentos || casanSegmentos()],
@@ -94,7 +94,7 @@ function ply(f: string) {
   return { v: Array.from({ length: nv }, (_, i) => ['x', 'y', 'z'].map((k) => b.readFloatLE(fin + i * paso + de(k)))),
     f: Array.from({ length: nf }, (_, i) => [0, 1, 2].map((k) => b.readInt32LE(c + i * 13 + 1 + 4 * k))) }
 }
-type Suelta = { mm?: number; centro: number[]; malla?: string }
+type Suelta = { mm?: number; v: number[][] }
 function revisa(piel: string, grupos: [string, Suelta[]][]) {
   const hig = ply(T + piel), casillas = new Map<string, number[][]>(), LADO = 4
   for (const c of hig.f) {
@@ -114,19 +114,36 @@ function revisa(piel: string, grupos: [string, Suelta[]][]) {
   }
   for (const [cuando, ls] of grupos) ls.forEach((l, i) => {
     total++
-    let v: number[][]
-    if (l.malla) v = ply(T + l.malla).v
-    else v = Array.from({ length: 160 }, (_, k) => { const f = Math.acos(1 - (2 * k + 1) / 160), t = Math.PI * (1 + Math.sqrt(5)) * (k + 0.5); return [Math.cos(t) * Math.sin(f), Math.sin(t) * Math.sin(f), Math.cos(f)].map((x, j) => x * l.mm! / 2 + l.centro[j]!) })
+    const v = l.v
     const medio = [0, 1, 2].map((k) => v.reduce((a, q) => a + q[k]!, 0) / v.length)
     // medio milímetro de manga: se encoge hacia su centro y ahí no puede quedar nada fuera
     const asoman = v.filter((q) => { const d = Math.hypot(...q.map((x, k) => x - medio[k]!)); return !estaDentro(q.map((x, k) => medio[k]! + (x - medio[k]!) * Math.max(0, 1 - 0.5 / d))) }).length
     let axial = 0
-    if (l.malla) for (const q of v) for (const r of v) if (Math.abs(q[2]! - r[2]!) < 2) axial = Math.max(axial, Math.hypot(q[0]! - r[0]!, q[1]! - r[1]!))
-    if (asoman || (l.malla && l.mm != null && Math.abs(axial / l.mm - 1) > 0.1)) { fallos++; console.log(`  ❌ /higado ${cuando} ${i + 1} (${l.mm} mm): ${asoman} puntos fuera del hígado${l.malla ? `, dibujada a ${axial.toFixed(1)} mm` : ''}`) }
+    if (l.mm != null) for (const q of v) for (const r of v) if (Math.abs(q[2]! - r[2]!) < 2) axial = Math.max(axial, Math.hypot(q[0]! - r[0]!, q[1]! - r[1]!))
+    if (asoman || (l.mm != null && Math.abs(axial / l.mm - 1) > 0.1)) { fallos++; console.log(`  ❌ /higado ${cuando} ${i + 1} (${l.mm} mm): ${asoman} puntos fuera del hígado${l.mm != null ? `, dibujada a ${axial.toFixed(1)} mm` : ''}`) }
   })
 }
-if (tc.antes) revisa('higado.ply', [['ahora', tc.lesiones], ['antes', tc.antes.lesiones]])
-for (const p of tc.pruebas ?? []) revisa(p.mallas.higado, [[p.fecha, p.lesiones]])      // cada prueba, en su propio hígado
+// Cada lesión, en cada prueba y a medio camino entre dos, dentro del hígado; y del tamaño de su ficha donde la midió un radiólogo.
+{
+  const ev = tc.evolucion, b = readFileSync(T + ev.fichero), D = ev.direcciones, K = ev.pruebas.length, N = ev.pistas.length
+  const o = D * 12 + (ev.caras + ev.caras_alambre) * 6
+  if (b.length !== o + N * K * D * 2 + N * D) { console.log(`  ❌ /higado: evolucion.bin mide ${b.length} bytes`); process.exit(1) }
+  const u = (k: number, j: number) => b.readFloatLE((k * 3 + j) * 4), r = (i: number, t: number, k: number) => b.readUInt16LE(o + ((i * K + t) * D + k) * 2) / 100
+  for (let t = 0; t <= K - 1; t += 0.5) {
+    const a = Math.floor(t), z = Math.min(K - 1, a + 1), f = t - a, ls: Suelta[] = []
+    ev.pistas.forEach((p: { n?: number; mm: (number | null)[]; centros: number[][] }, i: number) => {
+      const v = Array.from({ length: D }, (_, k) => [0, 1, 2].map((j) => u(k, j) * (r(i, a, k) * (1 - f) + r(i, z, k) * f) + p.centros[a]![j]! * (1 - f) + p.centros[z]![j]! * f))
+      if (Math.hypot(...v[0]!.map((x, j) => x - v[3]![j]!)) < 0.1) return            // en esta prueba no está
+      const hoy = t === K - 1 ? tc.lesiones.find((l: { n: number }) => l.n === p.n)?.mm : undefined
+      ls.push({ v, mm: hoy ?? (f ? undefined : p.mm[a]) ?? undefined })
+    })
+    revisa('higado.ply', [[f ? `entre ${ev.pruebas[a].fecha} y ${ev.pruebas[z].fecha}` : ev.pruebas[a].fecha, ls]])
+  }
+  // lo que no midió un radiólogo no lleva milímetros, y las de hoy están todas
+  const mal = ev.pistas.some((p: { estado: string[]; mm: (number | null)[] }) => p.estado.some((e, k) => (e === 'medida') !== (p.mm[k] != null)))
+  const faltan = tc.lesiones.filter((l: { n: number }) => !ev.pistas.some((p: { n?: number; estado: string[] }) => p.n === l.n && p.estado[K - 1] !== 'no'))
+  if (mal || faltan.length) { fallos++; console.log(`  ❌ /higado: milímetros donde no hay medida (${mal}) o lesiones de hoy sin dibujar (${faltan.length})`) }
+}
 
 const M = 'public/lesiones/mama/'
 for (const f of ['fgt.ply', 'foco.ply', 'vasos.ply']) if (existsSync(M + f)) dentro(M + f, M + 'mama.ply')

@@ -23,11 +23,15 @@ export interface CortesHigado { fichero: string; forma: [number, number, number]
   imagen?: { serie: number; por_mm: number; en_cero: number }
   /** mapa de segmentos del hígado (0 fuera, 1 a 8), en la misma rejilla que los grises */
   segmentos?: string }
-/** Un TC anterior entero: su hígado y sus lesiones, alineados con el de ahora. `automatica`: contornos del modelo, sin revisar por radiología; van sin milímetros (solo los lleva la que no tiene malla, para dibujarla). */
-export interface PruebaHigado { fecha: string; mallas: { higado: string }; automatica: boolean; lesiones: (Pick<LesionHigado, 'segmento' | 'centro' | 'malla' | 'posible_diana'> & { mm?: number })[] }
-export interface EscenaHigado { fecha: string; mallas: Record<string, string>; lesiones: LesionHigado[]; cortes?: CortesHigado; pet?: { fecha: string }; pruebas?: PruebaHigado[]
-  /** las lesiones de un TC anterior, ya llevadas a su sitio en este: con pareja, centradas en la de ahora; `desaparecida`, en un sitio estimado */
-  antes?: { fecha: string; baja?: { volumen: number }; lesiones: { mm: number; centro: [number, number, number]; malla?: string; posible_diana?: boolean; desaparecida?: boolean }[] } }
+/** Una lesión a lo largo de los TC, siempre en el hígado del último. `estado` por prueba: `medida` (un radiólogo), `auto` (contorno del
+ *  programa, sin milímetros), `estimada` (estaba antes, y el programa no la vio ese día: va a medio camino) o `no`. */
+export interface PistaHigado { n?: number; segmento: number | null; estado: ('medida' | 'auto' | 'estimada' | 'no')[]; mm: (number | null)[]; centros: [number, number, number][] }
+/** `fichero`: direcciones (float32 ×3), caras y caras de la malla de alambre (uint16 ×3), radios en centésimas de mm (uint16, por pista, prueba
+ *  y dirección) y oclusión (uint8, por pista y dirección). Lo escribe evolucion.py, en la Z8. */
+export interface EvolucionHigado { fichero: string; direcciones: number; caras: number; caras_alambre: number; pruebas: { fecha: string; automatica: boolean }[]; pistas: PistaHigado[] }
+export interface EscenaHigado { fecha: string; mallas: Record<string, string>; lesiones: LesionHigado[]; cortes?: CortesHigado; pet?: { fecha: string }; evolucion: EvolucionHigado
+  /** el TC con el que se compara el radiólogo, y cuánto ha bajado el volumen estimado desde entonces */
+  antes?: { fecha: string; baja?: { volumen: number } } }
 
 export type Plano = 'axial' | 'coronal' | 'sagital'
 /* Cada plano: el eje que se recorre, el que va de izquierda a derecha y el que va de arriba abajo. Los tres se miran como los mira

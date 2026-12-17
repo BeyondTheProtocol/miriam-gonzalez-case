@@ -12,13 +12,13 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
-import { ROMANO, type EscenaHigado, type LesionHigado, type PruebaHigado } from '~/utils/higado'
+import { ROMANO, type EscenaHigado, type LesionHigado, type PistaHigado } from '~/utils/higado'
 
-const props = defineProps<{ base: string; escena: EscenaHigado; alt: string; verAntes?: boolean }>()
+const props = defineProps<{ base: string; escena: EscenaHigado; alt: string; verAntes?: boolean; /** en qué prueba está la barra; entre dos, un número con decimales */ momento?: number }>()
 const emit = defineEmits<{ fallo: [] }>()
 const elegido = defineModel<number | null>({ default: null })
-const HOY = props.escena.pruebas?.length ?? 0     // las pruebas van por orden y la de ahora es la última
-const dia = defineModel<number>('dia', { default: undefined })
+const EV = props.escena.evolucion
+const HOY = EV.pruebas.length - 1         // las pruebas van por orden y la de ahora es la última
 const idAyuda = useId()
 const voz = ref('')                       // lo que oye un lector de pantalla al elegir una lesión
 const { locale } = useI18n()
@@ -46,24 +46,23 @@ const camara = new THREE.PerspectiveCamera(26, 1, 1, 5000)
 let radio = 100
 const tinte = { value: new THREE.Color() }  // el segmento de la lesión que se mira, en la piel del hígado
 const apagar = { value: 0 }              // 0 = hígado entero; 1 = con una lesión elegida, la cápsula y los vasos ceden
-const tocables: THREE.Mesh[] = []        // en el orden de la lista
 const sitio = new Map<THREE.Object3D, LesionHigado>()
-const idas = new Map<THREE.Object3D, number>()      // las mallas de antes que hoy están vacías → lo que medían
 const rotulo = ref<HTMLSpanElement | null>(null)   // «posible diana», pegado a su lesión
 const diana = props.escena.lesiones.find((l) => l.posible_diana)
 let mallaDiana: THREE.Mesh | null = null
 let elegida: THREE.Mesh | null = null
+const hoy = new THREE.Group(); escena.add(hoy)
 let vuelo: { de: THREE.Vector3; a: THREE.Vector3; objDe: THREE.Vector3; objA: THREE.Vector3; t0: number; ms: number; apDe: number; apA: number } | null = null
 
 /* La cápsula: transparente por el centro, encendida en la silueta, y cálida donde el tejido es fino (la delgadez viene en el
    color de vértice de higado.ply; no es un color). Es el material de LiverView, con el borde más fino y limpio. */
-function capsula(lado: THREE.Side, ve: { value: number }) {
+function capsula(lado: THREE.Side) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xb04a34, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.28, sheen: 0.5,
     sheenRoughness: 0.5, sheenColor: new THREE.Color(0xe39a86), vertexColors: true, transparent: true, depthWrite: false, side: lado })
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uApagar = apagar; sh.uniforms.uTinte = tinte; sh.uniforms.uVe = ve
+    sh.uniforms.uApagar = apagar; sh.uniforms.uTinte = tinte
     sh.vertexShader = 'attribute float suyo;\nvarying float vSuyo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSuyo = suyo;')
-    sh.fragmentShader = 'uniform float uApagar;\nuniform float uVe;\nuniform vec3 uTinte;\nvarying float vSuyo;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform float uApagar;\nuniform vec3 uTinte;\nvarying float vSuyo;\n' + sh.fragmentShader
       .replace('#include <color_fragment>', '')
       .replace('#include <opaque_fragment>',
         'float fr = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.6);\n'
@@ -72,7 +71,7 @@ function capsula(lado: THREE.Side, ve: { value: number }) {
         + 'outgoingLight += vec3(1.0, 0.66, 0.55) * pow(fr, 2.5) * 0.55;\n'
         + 'float sg = smoothstep(0.35, 0.65, vSuyo);\n'
         + 'outgoingLight = mix(outgoingLight, uTinte * (0.45 + 0.7 * fr), 0.75 * sg);\n'
-        + 'diffuseColor.a = (mix(0.17, 0.95, fr) + 0.12 * fino + 0.10 * sg) * (1.0 - 0.45 * uApagar) * uVe;\n'
+        + 'diffuseColor.a = (mix(0.17, 0.95, fr) + 0.12 * fino + 0.10 * sg) * (1.0 - 0.45 * uApagar);\n'
         + '#include <opaque_fragment>')
   }
   return m
@@ -84,20 +83,108 @@ const VASOS: Record<string, () => THREE.Material> = {
 }
 const COLOR_LESION = new THREE.Color(0xfda087)      // --hig-lesion; al arrancar se lee de la página
 const lesionMat = () => new THREE.MeshPhysicalMaterial({ ...AO, color: COLOR_LESION, roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.15, emissive: COLOR_LESION, emissiveIntensity: 0.3 })
-const lesionSinAO = () => { const m = lesionMat(); m.vertexColors = false; return m }   // las esferas no traen color de vértice
 /* Todas las lesiones se pintan igual, las haya visto la IA o solo el radiólogo (Miriam, 17-dic-2026: otro color «puede pensar que es
-   por otro motivo más importante»). Las que solo tienen sitio y tamaño van como esfera, y el pie de la página lo dice. La posible
-   diana sí lleva su color, antes y ahora, además del rótulo (Miriam, 17-dic-2026); lo pone la página en --hig-diana.
+   por otro motivo más importante»). La posible diana sí lleva su color, antes y ahora, además del rótulo (Miriam, 17-dic-2026); lo pone la página en --hig-diana.
    Los colores son los de la herramienta de antes: lesiones en coral suave, segmento en violeta, y la que se busca en crema (ΔE2000
    de 20 a 27 con las demás, daltonismo incluido; en coral vivo serían 10 a 14 y en violeta se perdería en la porta). */
 const colorDiana = new THREE.Color()
 
-/* Cómo era cada lesión en el TC anterior: solo su malla de alambre, encima de la de ahora (Miriam, 17-dic-2026: «verlo como estaba antes,
-   superpuesto»). Se ve la reducción sin saltar de una fecha a otra. No se toca ni se elige: es una referencia. */
+/* La evolución (Miriam, 17-dic-2026): el hígado y los vasos no cambian, son los del último TC; cambian las lesiones, y poco a poco. Cada una
+   es una esfera deformada con un radio por dirección y por prueba, y entre dos pruebas los radios se mezclan. La malla de alambre es la
+   misma lesión en la prueba anterior a la que se mira: va siempre una por detrás. */
+interface Pista { p: PistaHigado; l: LesionHigado | null; m: THREE.Mesh; red: THREE.Mesh; r: Uint16Array[]; c: THREE.Vector3[] }
+const pistas: Pista[] = []
+const pistaDe = new Map<THREE.Object3D, Pista>()
 const antes = new THREE.Group()
-const alambre = new THREE.MeshBasicMaterial({ color: 0xf5efe6, wireframe: true, transparent: true, opacity: 0.32, depthWrite: false })
-const alambreDiana = alambre.clone(); alambreDiana.opacity = 0.45
+const ALAMBRE = 0.34
+const CLARO = new THREE.Color()             // el texto de la escena
+let dirs = new Float32Array()
+let vivo = props.momento ?? HOY            // por dónde va la animación; persigue a `momento`
+const fechaVista = ref(Math.round(vivo))
 watch(() => props.verAntes, (v) => { antes.visible = !!v; pinta = true }, { immediate: true })
+/** Lo firme que se dibuja: entera si la midió un radiólogo, traslúcida si el contorno es automático y tenue si ese día no se midió. */
+const FIRME = { medida: 1, auto: 0.62, estimada: 0.3, no: 1 } as const
+const firmeza = (p: PistaHigado, i: number, otra: number) => FIRME[p.estado[i] === 'no' ? p.estado[otra]! : p.estado[i]!]
+/** Pone una malla en el momento `t`; devuelve su radio mayor (0 = no está). */
+function amolda(m: THREE.Mesh, q: Pista, t: number) {
+  const i = Math.min(HOY, Math.floor(t)), j = Math.min(HOY, i + 1), f = t - i, a = q.r[i]!, b = q.r[j]!
+  const pos = m.geometry.getAttribute('position') as THREE.BufferAttribute, x = pos.array as Float32Array
+  let tope = 0
+  for (let k = 0; k < pos.count; k++) {
+    const r = (a[k]! + (b[k]! - a[k]!) * f) / 100
+    if (r > tope) tope = r
+    x[3 * k] = dirs[3 * k]! * r; x[3 * k + 1] = dirs[3 * k + 1]! * r; x[3 * k + 2] = dirs[3 * k + 2]! * r
+  }
+  m.visible = tope > 0.05
+  if (!m.visible) return 0
+  pos.needsUpdate = true; m.geometry.boundingSphere!.radius = tope; m.geometry.boundingSphere!.center.set(0, 0, 0)
+  m.position.lerpVectors(q.c[i]!, q.c[j]!, f)
+  return tope
+}
+function situa() {
+  const i = Math.min(HOY, Math.floor(vivo)), j = Math.min(HOY, i + 1), f = vivo - i, u = Math.max(0, vivo - 1), ui = Math.min(HOY, Math.floor(u)), uj = Math.min(HOY, ui + 1)
+  for (const q of pistas) {
+    const ahora = amolda(q.m, q, vivo)
+    if (ahora) {
+      q.m.geometry.computeVertexNormals()
+      const mat = q.m.material as THREE.MeshPhysicalMaterial, o = THREE.MathUtils.lerp(firmeza(q.p, i, j), firmeza(q.p, j, i), f), solida = o > 0.99
+      mat.opacity = o; mat.depthWrite = solida
+      if (mat.transparent === solida) { mat.transparent = !solida; mat.needsUpdate = true }
+    }
+    // la malla solo enseña lo que se vio en esa prueba; antes de la primera no hay nada que enseñar
+    const vista = (k: number) => (q.p.estado[k] === 'estimada' ? 0 : 1), w = THREE.MathUtils.lerp(vista(ui), vista(uj), u - ui) * Math.min(1, vivo)
+    const era = amolda(q.red, q, u), red = q.red.material as THREE.MeshBasicMaterial, dentro = era < ahora      // si era más pequeña, su malla queda dentro: una trama tenue por encima
+    if (w < 0.02) q.red.visible = false
+    red.depthTest = !dentro; red.color.copy(dentro ? CLARO : q.l?.posible_diana ? colorDiana : COLOR_LESION)
+    red.opacity = (dentro ? 0.3 * Math.min(1, (ahora - era) / 2) : q.l?.posible_diana ? 0.5 : ALAMBRE) * w
+  }
+  const d = Math.round(vivo)
+  if (d !== fechaVista.value) fechaVista.value = d
+  for (const x of [debajo, mirada]) if (x.value && !x.value.visible) x.value = null
+  if (elegida && !mirada.value && elegida.visible) mirada.value = elegida
+  pinta = true
+}
+/** Un paso hacia donde está la barra, pasando por las pruebas de en medio. */
+let reloj = 0
+function avanza() {
+  const ahora = performance.now(), dt = Math.min(0.05, (ahora - reloj) / 1000), meta = props.momento ?? HOY; reloj = ahora
+  if (vivo === meta) return
+  const paso = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 9 : dt * 0.8
+  vivo = Math.abs(meta - vivo) <= paso ? meta : vivo + Math.sign(meta - vivo) * paso
+  situa()
+}
+async function traeEvolucion() {
+  const r = await fetch(props.base + EV.fichero), b = await r.arrayBuffer(), D = EV.direcciones, N = EV.pistas.length, T = EV.pruebas.length
+  if (!r.ok || b.byteLength !== D * 12 + (EV.caras + EV.caras_alambre) * 6 + N * T * D * 2 + N * D) throw new Error(`evolución: ${r.status}, ${b.byteLength} bytes`)
+  let o = 0
+  const ras = new Float32Array(b, o, D * 3); o += D * 12
+  const caras = new Uint16Array(b, o, EV.caras * 3); o += EV.caras * 6
+  const red = new Uint16Array(b, o, EV.caras_alambre * 3); o += EV.caras_alambre * 6
+  const radios = new Uint16Array(b, o, N * T * D); o += N * T * D * 2
+  const luz = new Uint8Array(b, o, N * D), v = new THREE.Vector3()
+  dirs = new Float32Array(D * 3)
+  for (let k = 0; k < D; k++) v.fromArray(ras, 3 * k).applyMatrix4(RAS_A_THREE).toArray(dirs, 3 * k)
+  const nRed = Math.max(...red) + 1
+  const nueva = (n: number, ix: Uint16Array) => {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage))
+    g.setIndex(new THREE.BufferAttribute(ix, 1)); g.boundingSphere = new THREE.Sphere(); return g
+  }
+  EV.pistas.forEach((p, i) => {
+    const l = props.escena.lesiones.find((x) => x.n === p.n) ?? null, g = nueva(D, caras), tono = new Float32Array(D * 3)
+    for (let k = 0; k < D; k++) tono.fill(luz[i * D + k]! / 255, 3 * k, 3 * k + 3)
+    g.setAttribute('color', new THREE.BufferAttribute(tono, 3))
+    const c = l?.posible_diana ? colorDiana : COLOR_LESION
+    const m = new THREE.Mesh(g, lesionMat()), w = new THREE.Mesh(nueva(nRed, red), new THREE.MeshBasicMaterial({ color: c, wireframe: true, transparent: true, opacity: ALAMBRE, depthWrite: false }))
+    ;(m.material as THREE.MeshPhysicalMaterial).emissive.copy(c); m.renderOrder = 1; w.renderOrder = 2; hoy.add(m); antes.add(w)
+    const q: Pista = { p, l, m, red: w, r: Array.from({ length: T }, (_, t) => radios.subarray((i * T + t) * D, (i * T + t + 1) * D)), c: p.centros.map((x) => new THREE.Vector3(...x).applyMatrix4(RAS_A_THREE)) }
+    pistas.push(q); pistaDe.set(m, q); pistaDe.set(w, q)
+    if (l) sitio.set(m, l)
+    if (l?.posible_diana) mallaDiana = m
+  })
+  hoy.add(antes)
+}
+/** Las que se ven ahora y están en la lista, en su orden. */
+const enLista = () => pistas.filter((q) => q.l && q.m.visible).sort((a, b) => a.l!.n - b.l!.n).map((q) => q.m)
 async function geometria(url: string) {
   const g = await new PLYLoader().loadAsync(url)
   g.applyMatrix4(RAS_A_THREE); g.computeVertexNormals(); g.computeBoundingSphere(); return g
@@ -159,64 +246,7 @@ function tine() {
   a.needsUpdate = true; pinta = true
 }
 function pon(g: THREE.BufferGeometry, m: THREE.Material, orden: number) {
-  const x = new THREE.Mesh(g, m); x.renderOrder = orden; hoy.g.add(x); return x
-}
-/* La evolución: cada prueba es un grupo con su hígado y sus lesiones, y al cambiar de fecha uno se funde en otro. Las anteriores se
-   piden la primera vez que se miran. Los vasos solo están en la de ahora: con otra forma de hígado no encajarían. */
-interface Prueba { g: THREE.Group; ve: { value: number }; mats: Map<THREE.Material, number>; lesiones: THREE.Mesh[]; diana: THREE.Mesh | null }
-const nueva = (v: number): Prueba => { const g = new THREE.Group(); g.visible = v > 0; escena.add(g); return { g, ve: { value: v }, mats: new Map(), lesiones: [], diana: null } }
-const hoy = nueva(1)
-const pruebas = new Map<number, Prueba>([[HOY, hoy]])
-const deAntes = new Map<THREE.Object3D, { l: PruebaHigado['lesiones'][number]; auto: boolean }>()
-const pidiendo = ref(false)
-let mirando = HOY                         // la que se ve, o a la que se va
-let reloj = 0
-/** Apunta la opacidad de cada material que no sea la cápsula (esa la lleva su propio `ve`), para fundirlo. */
-function apuntaMats(p: Prueba) {
-  p.g.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && o.renderOrder < 3) p.mats.set(m, m.transparent ? m.opacity : 1) })
-}
-async function traePrueba(i: number) {
-  const q = props.escena.pruebas![i]!, p = nueva(0)
-  const [piel] = await Promise.all([geometria(props.base + q.mallas.higado), ...q.lesiones.map(async (l) => {
-    const m = new THREE.Mesh(l.malla ? await geometria(props.base + l.malla) : new THREE.SphereGeometry((l.mm ?? 0) / 2, 28, 20), lesionSinAO())
-    if (q.automatica) { const mat = m.material as THREE.MeshPhysicalMaterial; mat.transparent = true; mat.opacity = 0.4; mat.depthWrite = false; mat.emissiveIntensity = 0.1 }     // las que solo vio el programa, traslúcidas: no son comparables con las del radiólogo
-    if (!l.malla) { m.geometry.computeBoundingSphere(); m.position.set(...l.centro).applyMatrix4(RAS_A_THREE) }
-    if (l.posible_diana) { const mat = m.material as THREE.MeshPhysicalMaterial; mat.color.copy(colorDiana); mat.emissive.copy(colorDiana); p.diana = m }
-    m.renderOrder = 1; p.g.add(m); p.lesiones.push(m); deAntes.set(m, { l, auto: q.automatica })
-  })])
-  limpiaCapsula(piel); piel.setAttribute('suyo', new THREE.BufferAttribute(new Float32Array(piel.getAttribute('position').count), 1))
-  for (const [lado, orden] of [[THREE.BackSide, 3], [THREE.FrontSide, 4]] as const) { const x = new THREE.Mesh(piel, capsula(lado, p.ve)); x.renderOrder = orden; p.g.add(x) }
-  apuntaMats(p)
-  return p
-}
-async function vaA(i: number) {
-  debajo.value = mirada.value = null
-  if (!pruebas.has(i)) {
-    pidiendo.value = true
-    try { const p = await traePrueba(i); if (pruebas.has(i)) escena.remove(p.g); else pruebas.set(i, p) } catch (e) {
-      console.error('[HigadoSolo] prueba', i, e); pidiendo.value = false
-      if (dia.value === i) dia.value = HOY
-      return
-    }
-    pidiendo.value = false
-  }
-  if ((dia.value ?? HOY) !== i) return     // mientras llegaba se ha pedido otra fecha
-  mirando = i; reloj = performance.now(); pinta = true
-}
-watch(dia, (i) => { if (!cargando.value) vaA(i ?? HOY) })
-/** Un paso del fundido; devuelve si queda por fundir. */
-function funde() {
-  const t = performance.now(), paso = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : Math.min(1, (t - reloj) / 450)
-  reloj = t
-  let queda = false
-  for (const [i, p] of pruebas) {
-    const a = i === mirando ? 1 : 0
-    if (p.ve.value === a) continue
-    p.ve.value = a ? Math.min(1, p.ve.value + paso) : Math.max(0, p.ve.value - paso)
-    p.g.visible = p.ve.value > 0; queda = true
-    for (const [m, o] of p.mats) { m.opacity = o * p.ve.value; m.transparent = o < 1 || p.ve.value < 1 }
-  }
-  return queda
+  const x = new THREE.Mesh(g, m); x.renderOrder = orden; hoy.add(x); return x
 }
 const centro = (m: THREE.Mesh) => m.geometry.boundingSphere!.center.clone().add(m.position)
 
@@ -238,7 +268,7 @@ function vuela(objetivo: THREE.Vector3, distancia: number, ap: number) {
   if (quieto) renderer?.domElement.animate([{ opacity: 0.2 }, { opacity: 1 }], 200)
 }
 function pintaEleccion() {
-  for (const m of tocables) {
+  for (const { m } of pistas) {
     const mat = m.material as THREE.MeshPhysicalMaterial
     const suya = !elegida || m === elegida
     mat.color.copy(m === mallaDiana ? colorDiana : COLOR_LESION).multiplyScalar(suya ? 1 : 0.45); mat.emissiveIntensity = m === elegida ? 0.75 : suya ? 0.3 : 0.05
@@ -247,23 +277,23 @@ function pintaEleccion() {
 function elige(m: THREE.Mesh | null) {
   if (m === elegida) m = null            // tocar otra vez la misma vuelve al hígado entero
   if (!m && !elegida) return
-  elegida = m; mirada.value = m; pintaEleccion(); tine(); pinta = true
+  elegida = m; mirada.value = m?.visible ? m : null; pintaEleccion(); tine(); pinta = true
   const l = m ? sitio.get(m) : null
   elegido.value = l?.n ?? null
-  voz.value = !l ? L('Hígado entero', 'Whole liver') : [`${L('Lesión', 'Lesion')} ${l.n}`, info.value!.titulo, ...info.value!.datos].join(', ')
-  if (m) vuela(centro(m), Math.max(radio * 1.5, m.geometry.boundingSphere!.radius * 9), 1)
+  voz.value = !l ? L('Hígado entero', 'Whole liver') : [`${L('Lesión', 'Lesion')} ${l.n}`, ...(info.value ? [info.value.titulo, ...info.value.datos] : [])].join(', ')
+  if (m) vuela(centro(m), radio * 1.5, 1)
   else vuela(new THREE.Vector3(), lejos(), 0)
 }
 // la elección que llega de la lista o del corte
 watch(elegido, (n) => {
   if ((elegida && sitio.get(elegida)?.n) === (n ?? null) || (!elegida && n == null)) return
-  elige(n == null ? null : tocables.find((m) => sitio.get(m)!.n === n) ?? null)
+  elige(n == null ? null : pistas.find((q) => q.l?.n === n)?.m ?? null)
 })
 function rotula() {
   const el = rotulo.value
-  const suya = pruebas.get(mirando)?.diana
+  const suya = mallaDiana
   if (!el) return
-  if (!suya) { el.style.visibility = 'hidden'; return }
+  if (!suya?.visible) { el.style.visibility = 'hidden'; return }
   const c = centro(suya).project(camara), w = host.value!.clientWidth, h = host.value!.clientHeight
   const x = Math.min(w - el.offsetWidth / 2 - 8, Math.max(el.offsetWidth / 2 + 8, (c.x + 1) / 2 * w))
   el.style.transform = `translate(${x}px, ${Math.max(el.offsetHeight + 4, (1 - c.y) / 2 * h - 14)}px) translate(-50%, -100%)`
@@ -299,30 +329,33 @@ const mes = (f: string) => new Date(f + 'T12:00:00Z').toLocaleDateString(locale.
 const info = computed(() => {
   const o = debajo.value ?? mirada.value
   if (!o) return null
-  const a = props.escena.antes
-  if (idas.has(o)) return { o, titulo: L(`Solo en ${mes(a!.fecha)}`, `Only in ${mes(a!.fecha)}`), datos: [L(`${num(idas.get(o)!)} mm, sitio aproximado`, `${num(idas.get(o)!)} mm, approximate position`)] }
-  const v = deAntes.get(o)
-  if (v) {
-    const s = v.l.segmento ? `${L('segmento', 'segment')} ${ROMANO[v.l.segmento]}` : ''
-    return { o, titulo: v.l.posible_diana ? `${L('Posible diana', 'Possible target')} · ${s}` : s.charAt(0).toUpperCase() + s.slice(1) || L('Lesión', 'Lesion'), datos: [v.auto || v.l.mm == null ? L('contorno automático', 'automatic outline') : `${num(v.l.mm)} mm`] }
-  }
-  const l = sitio.get(o)
-  if (!l) return null
-  const datos = [`${l.sin_confirmar || l.automatica ? '≈ ' : ''}${num(l.mm)} mm${l.antes_mm ? L(` (${num(l.antes_mm)} en ${mes(a!.fecha)})`, ` (${num(l.antes_mm)} in ${mes(a!.fecha)})`) : ''}`]
+  const q = pistaDe.get(o), d = fechaVista.value
+  if (!q) return null
+  const { p: pi, l } = q, seg = pi.segmento ? `${L('segmento', 'segment')} ${ROMANO[pi.segmento]}` : '', est = pi.estado[d]!
+  const titulo = [l?.posible_diana ? L('Posible diana', 'Possible target') : l ? `${L('Lesión', 'Lesion')} ${l.n}` : L('Lesión', 'Lesion'), seg].filter(Boolean).join(' · ')
+  // la última medida de un radiólogo antes de esta fecha
+  const k = pi.mm.findLastIndex((x, i) => i < d && x != null), previa = k < 0 ? '' : `${num(pi.mm[k]!)} ${L('en', 'in')} ${mes(EV.pruebas[k]!.fecha)}`
+  const mm = d === HOY && l ? `${l.sin_confirmar || l.automatica ? '≈ ' : ''}${num(l.mm)} mm` : pi.mm[d] != null ? `${num(pi.mm[d]!)} mm` : ''
+  const datos = [est === 'no' ? L('ya no se ve', 'no longer visible') : est === 'estimada' ? L('sin contorno ese día, tamaño estimado', 'no outline that day, estimated size') : mm || L('contorno automático', 'automatic outline')]
+  if (previa) datos[0] += ` (${previa.replace(/^([\d.,]+)/, mm ? '$1' : '$1 mm')})`
+  if (d !== HOY || !l) return { o, titulo, datos }
   const p = l.pet, vecino = p?.dudoso ? L(', con un foco más activo al lado', ', with a more active focus beside it') : ''
   if (p) datos.push((p.suvmax != null ? `SUVmax ${num(p.suvmax)}` : L('SUV: como el del hígado', 'SUV: same as the liver')) + vecino)
   else if (props.escena.pet) datos.push(L('SUV sin medir', 'SUV not measured'))
-  return { o, titulo: `${l.posible_diana ? L('Posible diana', 'Possible target') : `${L('Lesión', 'Lesion')} ${l.n}`}${l.segmento ? ` · ${L('segmento', 'segment')} ${ROMANO[l.segmento]}` : ''}`, datos }
+  return { o, titulo, datos }
 })
 watch(info, () => { pinta = true }, { flush: 'post' })
 function apunta(e: PointerEvent) {
   const r = host.value!.getBoundingClientRect()
   rayo.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camara)
 }
+/** Lo que hay bajo el puntero: la lesión, o la malla de una que en esta fecha ya no está. */
+const alcanza = () => rayo.intersectObjects(pistas.filter((q) => q.m.visible).map((q) => q.m), false)[0]?.object
+  ?? (antes.visible ? rayo.intersectObjects(pistas.filter((q) => !q.m.visible && q.red.visible).map((q) => q.red), false)[0]?.object : undefined) ?? null
 function pasa(e: PointerEvent) {
   if (e.pointerType !== 'mouse' || e.buttons || !renderer || cargando.value) return
   apunta(e)
-  const o = mirando !== HOY ? rayo.intersectObjects(pruebas.get(mirando)!.lesiones, false)[0]?.object ?? null : rayo.intersectObjects(tocables, false)[0]?.object ?? (antes.visible ? rayo.intersectObjects([...idas.keys()], false)[0]?.object : undefined) ?? null
+  const o = alcanza()
   if (o !== debajo.value) { debajo.value = o; host.value!.style.cursor = o && sitio.has(o) ? 'pointer' : '' }
 }
 const sale = () => { debajo.value = null; if (host.value) host.value.style.cursor = '' }
@@ -334,13 +367,10 @@ function sube(e: PointerEvent) {
   if (Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) > 6 || performance.now() - gesto.t > 400) return
   const r = host.value!.getBoundingClientRect()
   apunta(e)
-  if (mirando !== HOY) {                   // en una prueba anterior, tocar una lesión enseña su ficha; la cámara no se mueve
-    const o = rayo.intersectObjects(pruebas.get(mirando)!.lesiones, false)[0]?.object ?? null
-    if (o || mirada.value) mirada.value = o === mirada.value ? null : o
-    else mueve(e.clientX < r.left + r.width / 2 ? Math.PI / 4 : -Math.PI / 4, 0)
-    return
-  }
-  const tocada = (rayo.intersectObjects(tocables, false)[0]?.object as THREE.Mesh) ?? null
+  const o = alcanza() as THREE.Mesh | null
+  if (o && !sitio.has(o)) { mirada.value = o === mirada.value ? null : o; return }      // no está en la lista de hoy: solo su ficha
+  const tocada = o
+  if (!tocada && !elegida && mirada.value) { mirada.value = null; return }
   // Girar sin arrastrar (WCAG 2.5.7): con el hígado entero, tocar el fondo lo gira hacia ese lado.
   if (!tocada && !elegida) mueve(e.clientX < r.left + r.width / 2 ? Math.PI / 4 : -Math.PI / 4, 0)
   else elige(tocada)
@@ -349,10 +379,10 @@ function tecla(e: KeyboardEvent) {
   if (e.ctrlKey || e.metaKey || e.altKey) return
   const paso = ({ ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15], '+': [0, 0, 0.85], '=': [0, 0, 0.85], '-': [0, 0, 1.18] } as Record<string, [number, number, number?]>)[e.key]
   if (e.key === 'Escape') elige(null)
-  else if (e.key === 'Enter' && tocables.length && mirando === HOY) {
+  else if (e.key === 'Enter' && enLista().length) {
     e.preventDefault()
-    const n = tocables.length, i = elegida ? tocables.indexOf(elegida) : e.shiftKey ? n : -1
-    elige(tocables[(i + (e.shiftKey ? n - 1 : 1)) % n]!)
+    const ls = enLista(), n = ls.length, i = elegida ? ls.indexOf(elegida) : e.shiftKey ? n : -1
+    elige(ls[(i + (e.shiftKey ? n - 1 : 1)) % n]!)
   } else if (paso) { e.preventDefault(); mueve(...paso) }
 }
 
@@ -387,35 +417,18 @@ async function init() {
     sonda.style.color = `var(${k})`; uno.fillStyle = getComputedStyle(sonda).color; uno.fillRect(0, 0, 1, 1)
     const [r, g, b] = uno.getImageData(0, 0, 1, 1).data; c.setRGB(r! / 255, g! / 255, b! / 255, THREE.SRGBColorSpace)
   }
-  token('--hig-lesion', COLOR_LESION); token('--hig-diana', colorDiana); token('--hig-segmento', tinte.value); sonda.remove()
-  alambre.color.copy(COLOR_LESION); alambreDiana.color.copy(colorDiana)
+  token('--hig-lesion', COLOR_LESION); token('--hig-diana', colorDiana); token('--hig-segmento', tinte.value); token('--escena-texto', CLARO); sonda.remove()
 
   const esc = props.escena
   // Si una pieza no llega, no hay 3D: un hígado al que le falta una lesión sin decirlo engaña más que un aviso.
   const [gh] = await Promise.all([
     geometria(props.base + esc.mallas.higado),
     ...Object.keys(VASOS).filter((k) => esc.mallas[k]).map((k) => geometria(props.base + esc.mallas[k]).then((g) => pon(g, VASOS[k]!(), k === 'vesicula' ? 2 : 1))),
-    ...esc.lesiones.map(async (l, i) => {
-      let m: THREE.Mesh
-      if (l.malla) m = pon(await geometria(props.base + l.malla), lesionMat(), 1)
-      else {
-        const g = new THREE.SphereGeometry(l.mm / 2, 28, 20); g.computeBoundingSphere()
-        m = pon(g, lesionSinAO(), 1); m.position.set(...l.centro).applyMatrix4(RAS_A_THREE)
-      }
-      tocables[i] = m; sitio.set(m, l)
-      if (l.posible_diana) mallaDiana = hoy.diana = m
-    }),
-    ...(esc.antes?.lesiones ?? []).map(async (l) => {
-      const m = new THREE.Mesh(l.malla ? await geometria(props.base + l.malla) : new THREE.SphereGeometry(l.mm / 2, 14, 10), l.posible_diana ? alambreDiana : alambre)
-      if (!l.malla) m.position.set(...l.centro).applyMatrix4(RAS_A_THREE)
-      m.geometry.computeBoundingSphere(); m.renderOrder = 2; antes.add(m)
-      if (l.desaparecida) idas.set(m, l.mm)
-    }),
+    traeEvolucion(),
   ])
-  hoy.g.add(antes)
-  if (mallaDiana) { (mallaDiana.material as THREE.MeshPhysicalMaterial).emissive.copy(colorDiana); pintaEleccion() }
+  pintaEleccion(); situa()
   limpiaCapsula(gh); await segmentos(gh); tine()
-  pon(gh, capsula(THREE.BackSide, hoy.ve), 3); pon(gh, capsula(THREE.FrontSide, hoy.ve), 4); apuntaMats(hoy)
+  pon(gh, capsula(THREE.BackSide), 3); pon(gh, capsula(THREE.FrontSide), 4)
   radio = gh.boundingSphere!.radius
   controls.minDistance = radio * 0.9; controls.maxDistance = radio * 9
   talla()
@@ -424,7 +437,6 @@ async function init() {
   ro = new ResizeObserver(() => { talla(); if (!elegida && el.clientWidth !== ancho) { ancho = el.clientWidth; camara.position.setLength(lejos()) } }); ro.observe(el)
   io = new IntersectionObserver((e) => { enVista = e.some((x) => x.isIntersecting) }); io.observe(el)
   cargando.value = false
-  if ((dia.value ?? HOY) !== HOY) vaA(dia.value)
   const tic = () => {
     raf = requestAnimationFrame(tic)
     if (!enVista) return                 // fuera de pantalla no se pinta (batería)
@@ -435,7 +447,7 @@ async function init() {
       if (t >= 1) vuelo = null
       pinta = true
     }
-    if (funde()) pinta = true
+    avanza()
     if (controls!.update()) pinta = true
     if (pinta) { pinta = false; renderer!.render(escena, camara); rotula(); coloca() }
   }
@@ -475,7 +487,7 @@ onBeforeUnmount(() => {
       </div>
       <p class="sr-only" role="status" aria-live="polite">{{ voz }}</p>
     </template>
-    <span v-if="(cargando || pidiendo) && !fallo" class="visor__carga anima-esencial hs__carga" aria-hidden="true" />
+    <span v-if="cargando && !fallo" class="visor__carga anima-esencial hs__carga" aria-hidden="true" />
   </div>
 </template>
 
