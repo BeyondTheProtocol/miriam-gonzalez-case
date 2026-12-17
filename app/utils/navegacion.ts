@@ -200,8 +200,8 @@ export const COPY_HERRAMIENTAS: Record<string, { es: [string, string]; en: [stri
   },
   // app/pages/higado.vue
   liver: {
-    es: ['El hígado de Miriam en 3D', 'El hígado de Miriam en su TC de septiembre de 2026: el modelo en 3D y las lesiones por tamaño, con la posible diana de biopsia señalada. Herramienta de apoyo, no diagnóstico.'],
-    en: ['Miriam’s liver in 3D', 'Miriam’s liver on her September 2026 CT: the 3D model and the lesions by size, with the possible biopsy target marked. A support tool, not a diagnosis.'],
+    es: ['El hígado de Miriam en 3D', 'El hígado de Miriam en su TC de diciembre de 2026: el modelo en 3D, los cortes y las lesiones, con la posible diana de biopsia señalada. Herramienta de apoyo, no diagnóstico.'],
+    en: ['Miriam’s liver in 3D', 'Miriam’s liver on her December 2026 CT: the 3D model, the slices and the lesions, with the possible biopsy target marked. A support tool, not a diagnosis.'],
   },
   // app/pages/mapa-metastasis.vue
   map: {

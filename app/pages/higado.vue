@@ -78,7 +78,7 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
         'Sizes from the report and from a radiologist’s informal reading; ≈, automatic measurement. The spheres show position and size, not shape. A support tool, not a diagnosis.') }}</template>
       <template v-else>{{ L('Tamaños de la lectura informal de un radiólogo, que no es un informe firmado; ≈, detección automática sin confirmar. Segmentos aproximados. Las esferas dan sitio y tamaño, no forma. Apoyo, no diagnóstico.',
         'Sizes from a radiologist’s informal reading, which is not a signed report; ≈, automatic detection, unconfirmed. Segments are approximate. The spheres show position and size, not shape. A support tool, not a diagnosis.') }}</template>
-      <template v-if="escena.antes">{{ ' ' }}{{ L(`La malla clara es cómo era cada lesión en ${mesAntes}; la superposición es aproximada.`, `The light mesh is how each lesion was in ${mesAntes}; the overlay is approximate.`) }}</template>
+      <template v-if="escena.antes">{{ ' ' }}{{ L(`La malla clara es cómo era cada lesión en ${mesAntes}, centrada en la de ahora. Si está vacía, el radiólogo ya no la ve en este TC y su sitio es estimado.`, `The light mesh is how each lesion was in ${mesAntes}, centred on the current one. If it is empty, the radiologist no longer sees it on this CT and its place is estimated.`) }}</template>
       {{ ' ' }}<NuxtLink :to="localePath({ name: 'lesiones' })" class="link-inline">{{ L('Mama, hígado y hueso', 'Breast, liver and bone') }}</NuxtLink>
     </p>
   </section>

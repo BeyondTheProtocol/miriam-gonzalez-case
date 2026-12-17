@@ -1,5 +1,5 @@
 {
- "fecha": "2026-09-08",
+ "fecha": "2026-12-01",
  "mallas": {
   "higado": "higado.ply",
   "porta": "porta.ply",
@@ -10,592 +10,841 @@
  "lesiones": [
   {
    "n": 1,
-   "mm": 20,
-   "segmento": 2,
-   "centro": [
-    -98.43,
-    13.41,
-    54.49
-   ],
-   "malla": "lesion01.ply"
-  },
-  {
-   "n": 2,
-   "mm": 19,
+   "mm": 11.0,
    "segmento": 4,
    "centro": [
-    24.2,
-    50.05,
-    -4.32
+    41.47,
+    53.07,
+    -3.87
    ],
-   "malla": "lesion03.ply",
+   "malla": "lesion01.ply",
    "posible_diana": true
   },
   {
-   "n": 3,
-   "mm": 16.7,
-   "segmento": null,
+   "n": 2,
+   "mm": 10.4,
+   "segmento": 2,
    "centro": [
-    87.49,
-    -22.16,
-    35.74
+    -93.03,
+    14.57,
+    45.63
    ],
-   "malla": "lesion02.ply",
-   "automatica": true
+   "malla": "lesion02.ply"
+  },
+  {
+   "n": 3,
+   "mm": 9.4,
+   "segmento": 7,
+   "centro": [
+    85.37,
+    -26.23,
+    34.33
+   ],
+   "malla": "lesion03.ply"
   },
   {
    "n": 4,
-   "mm": 15.3,
-   "segmento": null,
+   "mm": 9.1,
+   "segmento": 4,
    "centro": [
-    15.98,
-    50.31,
-    -13.81
-   ]
+    33.37,
+    52.17,
+    -16.27
+   ],
+   "malla": "lesion04.ply"
   },
   {
    "n": 5,
-   "mm": 13.6,
-   "segmento": null,
+   "mm": 8.7,
+   "segmento": 5,
    "centro": [
-    63.2,
-    29.56,
-    -55.94
+    74.87,
+    26.97,
+    -51.77
    ],
-   "malla": "lesion04.ply",
-   "automatica": true
+   "malla": "lesion05.ply"
   },
   {
    "n": 6,
-   "mm": 13.1,
-   "segmento": null,
+   "mm": 8.6,
+   "segmento": 5,
    "centro": [
-    11.88,
-    4.71,
-    23.69
-   ]
+    56.77,
+    23.77,
+    3.33
+   ],
+   "malla": "lesion06.ply"
   },
   {
    "n": 7,
-   "mm": 13.0,
-   "segmento": null,
+   "mm": 8.4,
+   "segmento": 1,
    "centro": [
-    8.08,
-    11.11,
-    33.69
+    18.07,
+    5.67,
+    19.73
    ]
   },
   {
    "n": 8,
-   "mm": 12.8,
-   "segmento": null,
+   "mm": 8.0,
+   "segmento": 8,
    "centro": [
-    76.39,
-    -6.35,
-    44.32
+    90.07,
+    18.47,
+    46.43
    ],
-   "malla": "lesion05.ply",
-   "automatica": true
+   "malla": "lesion08.ply"
   },
   {
    "n": 9,
-   "mm": 11.9,
-   "segmento": null,
+   "mm": 7.7,
+   "segmento": 8,
    "centro": [
-    86.12,
-    23.02,
-    44.22
+    79.07,
+    14.27,
+    17.93
    ],
-   "malla": "lesion06.ply",
-   "automatica": true
+   "malla": "lesion09.ply",
+   "sin_confirmar": true
   },
   {
    "n": 10,
-   "mm": 11.4,
-   "segmento": null,
+   "mm": 7.3,
+   "segmento": 7,
    "centro": [
-    88.15,
-    -20.65,
-    -4.97
+    77.27,
+    -10.23,
+    43.83
    ],
-   "malla": "lesion07.ply",
-   "automatica": true
+   "malla": "lesion10.ply"
   },
   {
    "n": 11,
-   "mm": 11.4,
-   "segmento": null,
+   "mm": 6.8,
+   "segmento": 6,
    "centro": [
-    32.88,
-    11.1,
-    75.41
-   ],
-   "malla": "lesion08.ply",
-   "automatica": true
+    49.37,
+    -23.93,
+    -11.17
+   ]
   },
   {
    "n": 12,
-   "mm": 11.1,
-   "segmento": null,
+   "mm": 6.1,
+   "segmento": 6,
    "centro": [
-    48.22,
-    25.27,
-    1.68
+    89.17,
+    -25.73,
+    -2.87
    ],
-   "malla": "lesion09.ply",
-   "automatica": true
+   "malla": "lesion12.ply"
   },
   {
    "n": 13,
-   "mm": 10.6,
-   "segmento": null,
+   "mm": 5.4,
+   "segmento": 8,
    "centro": [
-    61.42,
-    -49.96,
-    -1.75
+    57.97,
+    45.77,
+    53.93
    ],
-   "malla": "lesion10.ply",
-   "automatica": true
+   "malla": "lesion13.ply",
+   "sin_confirmar": true
   },
   {
    "n": 14,
-   "mm": 10.4,
-   "segmento": null,
+   "mm": 5.2,
+   "segmento": 8,
    "centro": [
-    -25.53,
-    45.91,
-    14.24
+    34.47,
+    10.87,
+    71.53
    ],
-   "malla": "lesion11.ply",
-   "automatica": true
+   "malla": "lesion14.ply"
   },
   {
    "n": 15,
-   "mm": 10.4,
-   "segmento": null,
+   "mm": 5.0,
+   "segmento": 2,
    "centro": [
-    12.48,
-    53.61,
-    -23.81
+    -102.93,
+    -7.83,
+    37.23
    ]
   },
   {
    "n": 16,
-   "mm": 10.1,
-   "segmento": null,
+   "mm": 5.0,
+   "segmento": 4,
    "centro": [
-    -108.92,
-    -8.39,
-    46.19
+    14.27,
+    12.07,
+    28.83
    ]
   },
   {
    "n": 17,
-   "mm": 9.1,
-   "segmento": null,
+   "mm": 4.9,
+   "segmento": 3,
    "centro": [
-    30.78,
-    50.41,
-    8.69
+    1.77,
+    49.07,
+    8.53
    ]
   },
   {
    "n": 18,
-   "mm": 8.4,
-   "segmento": null,
+   "mm": 4.8,
+   "segmento": 7,
    "centro": [
-    -11.93,
-    18.15,
-    19.25
+    65.67,
+    -31.13,
+    16.43
    ],
-   "malla": "lesion12.ply",
-   "automatica": true
+   "malla": "lesion18.ply"
   },
   {
    "n": 19,
-   "mm": 8.3,
-   "segmento": null,
+   "mm": 4.7,
+   "segmento": 3,
    "centro": [
-    44.98,
-    -20.69,
-    -13.81
-   ]
+    -12.23,
+    46.87,
+    7.23
+   ],
+   "malla": "lesion19.ply"
   },
   {
    "n": 20,
-   "mm": 8.0,
-   "segmento": null,
+   "mm": 4.7,
+   "segmento": 5,
    "centro": [
-    21.88,
-    -3.59,
-    18.69
-   ]
+    60.17,
+    32.37,
+    -36.57
+   ],
+   "malla": "lesion20.ply"
   },
   {
    "n": 21,
-   "mm": 7.9,
-   "segmento": null,
+   "mm": 4.4,
+   "segmento": 6,
    "centro": [
-    55.85,
-    -0.39,
-    -14.26
-   ],
-   "malla": "lesion13.ply",
-   "automatica": true
+    78.37,
+    4.07,
+    -3.37
+   ]
   },
   {
    "n": 22,
-   "mm": 7.3,
-   "segmento": null,
+   "mm": 4.1,
+   "segmento": 4,
    "centro": [
-    -8.42,
-    48.61,
-    8.69
+    43.07,
+    56.07,
+    8.53
    ]
   },
   {
    "n": 23,
-   "mm": 7.2,
-   "segmento": null,
+   "mm": 4.1,
+   "segmento": 6,
    "centro": [
-    67.88,
-    7.91,
-    -11.31
+    61.87,
+    -51.33,
+    -4.87
    ]
   },
   {
    "n": 24,
-   "mm": 6.6,
-   "segmento": null,
+   "mm": 4.1,
+   "segmento": 4,
    "centro": [
-    75.73,
-    -13.07,
-    1.42
-   ],
-   "malla": "lesion14.ply",
-   "automatica": true
+    29.87,
+    54.27,
+    -21.67
+   ]
   },
   {
    "n": 25,
-   "mm": 6.4,
-   "segmento": null,
+   "mm": 4.0,
+   "segmento": 6,
    "centro": [
-    -28.92,
-    41.01,
-    6.19
+    61.97,
+    -3.43,
+    -13.27
    ]
   },
   {
    "n": 26,
-   "mm": 6.3,
-   "segmento": null,
+   "mm": 3.9,
+   "segmento": 3,
    "centro": [
-    6.14,
-    8.56,
-    77.49
-   ],
-   "malla": "lesion15.ply",
-   "automatica": true
+    0.47,
+    20.67,
+    13.43
+   ]
   },
   {
    "n": 27,
-   "mm": 6.2,
-   "segmento": null,
+   "mm": 3.6,
+   "segmento": 4,
    "centro": [
-    -41.62,
-    56.61,
-    51.19
+    8.17,
+    9.17,
+    70.83
    ]
   },
   {
    "n": 28,
-   "mm": 5.8,
-   "segmento": null,
+   "mm": 3.1,
+   "segmento": 4,
    "centro": [
-    70.98,
-    -16.69,
-    -46.31
+    32.57,
+    37.37,
+    8.53
    ]
   },
   {
    "n": 29,
-   "mm": 5.7,
-   "segmento": null,
+   "mm": 2.1,
+   "segmento": 6,
    "centro": [
-    72.85,
-    10.22,
-    -5.48
-   ],
-   "malla": "lesion16.ply",
-   "automatica": true
+    75.17,
+    3.77,
+    -6.27
+   ]
   },
   {
    "n": 30,
-   "mm": 5.7,
-   "segmento": null,
+   "mm": 2.1,
+   "segmento": 5,
    "centro": [
-    46.48,
-    12.91,
-    -46.31
+    54.97,
+    50.37,
+    -28.67
    ]
   },
   {
    "n": 31,
-   "mm": 5.5,
-   "segmento": null,
+   "mm": 1.7,
+   "segmento": 6,
    "centro": [
-    8.38,
-    46.21,
-    -18.81
+    59.57,
+    4.77,
+    -17.47
    ]
-  },
-  {
-   "n": 32,
-   "mm": 5.5,
-   "segmento": null,
-   "centro": [
-    5.78,
-    54.51,
-    6.19
-   ]
-  },
-  {
-   "n": 33,
-   "mm": 5.3,
-   "segmento": null,
-   "centro": [
-    21.06,
-    30.89,
-    10.21
-   ],
-   "malla": "lesion17.ply",
-   "automatica": true
-  },
-  {
-   "n": 34,
-   "mm": 5.3,
-   "segmento": null,
-   "centro": [
-    51.42,
-    49.65,
-    56.81
-   ],
-   "malla": "lesion18.ply",
-   "automatica": true
-  },
-  {
-   "n": 35,
-   "mm": 5.3,
-   "segmento": null,
-   "centro": [
-    36.58,
-    -11.69,
-    1.19
-   ]
-  },
-  {
-   "n": 36,
-   "mm": 5.2,
-   "segmento": null,
-   "centro": [
-    36.68,
-    48.31,
-    -31.31
-   ]
-  },
-  {
-   "n": 37,
-   "mm": 4.7,
-   "segmento": null,
-   "centro": [
-    -20.82,
-    39.11,
-    76.19
-   ]
-  },
-  {
-   "n": 38,
-   "mm": 4.5,
-   "segmento": null,
-   "centro": [
-    46.58,
-    34.11,
-    -46.31
-   ]
-  },
-  {
-   "n": 39,
-   "mm": 4.4,
-   "segmento": null,
-   "centro": [
-    39.98,
-    56.61,
-    31.19
-   ]
-  },
-  {
-   "n": 40,
-   "mm": 4.2,
-   "segmento": null,
-   "centro": [
-    40.98,
-    33.21,
-    -36.31
-   ]
-  },
-  {
-   "n": 41,
-   "mm": 4.2,
-   "segmento": null,
-   "centro": [
-    53.38,
-    21.01,
-    63.69
-   ]
-  },
-  {
-   "n": 42,
-   "mm": 4.1,
-   "segmento": null,
-   "centro": [
-    63.97,
-    -29.65,
-    16.72
-   ],
-   "malla": "lesion19.ply",
-   "automatica": true
-  },
-  {
-   "n": 43,
-   "mm": 4.1,
-   "segmento": null,
-   "centro": [
-    25.08,
-    -2.09,
-    -6.31
-   ]
-  },
-  {
-   "n": 44,
-   "mm": 4.1,
-   "segmento": null,
-   "centro": [
-    -61.52,
-    39.11,
-    51.19
-   ]
-  },
-  {
-   "n": 45,
-   "mm": 4.1,
-   "segmento": null,
-   "centro": [
-    -95.92,
-    24.81,
-    46.19
-   ]
-  },
-  {
-   "n": 46,
-   "mm": 4.1,
-   "segmento": null,
-   "centro": [
-    55.58,
-    30.31,
-    -46.31
-   ]
-  },
-  {
-   "n": 47,
-   "mm": 3.8,
-   "segmento": null,
-   "centro": [
-    84.58,
-    -53.89,
-    11.19
-   ]
-  },
-  {
-   "n": 48,
-   "mm": 3.7,
-   "segmento": null,
-   "centro": [
-    76.48,
-    13.71,
-    -41.31
-   ]
-  },
-  {
-   "n": 49,
-   "mm": 3.4,
-   "segmento": null,
-   "centro": [
-    49.78,
-    36.11,
-    63.69
-   ]
-  },
-  {
-   "n": 50,
-   "mm": 3.3,
-   "segmento": null,
-   "centro": [
-    -89.42,
-    30.61,
-    43.69
-   ]
-  },
-  {
-   "n": 51,
-   "mm": 3.2,
-   "segmento": null,
-   "centro": [
-    -3.12,
-    47.71,
-    -11.31
-   ]
-  },
-  {
-   "n": 52,
-   "mm": 3.2,
-   "segmento": null,
-   "centro": [
-    70.58,
-    -43.09,
-    6.19
-   ]
-  },
-  {
-   "n": 53,
-   "mm": 3.2,
-   "segmento": null,
-   "centro": [
-    51.48,
-    6.71,
-    -21.31
-   ]
-  },
-  {
-   "n": 54,
-   "mm": 3.1,
-   "segmento": null,
-   "centro": [
-    70.48,
-    13.71,
-    66.19
-   ]
-  },
-  {
-   "n": 55,
-   "mm": 2.2,
-   "segmento": null,
-   "centro": [
-    45.34,
-    32.87,
-    -41.05
-   ],
-   "malla": "lesion20.ply",
-   "automatica": true
   }
- ]
+ ],
+ "cortes": {
+  "fichero": "cortes.bin",
+  "forma": [
+   131,
+   85,
+   100
+  ],
+  "paso_mm": [
+   2.0,
+   2.0,
+   2.0
+  ],
+  "origen": [
+   -132.01,
+   -83.34,
+   -99.36
+  ]
+ },
+ "antes": {
+  "fecha": "2026-09-08",
+  "lesiones": [
+   {
+    "mm": 20.4,
+    "centro": [
+     -93.03,
+     14.57,
+     45.63
+    ],
+    "malla": "antes01.ply"
+   },
+   {
+    "mm": 18.2,
+    "centro": [
+     41.47,
+     53.07,
+     -3.87
+    ],
+    "malla": "antes02.ply",
+    "posible_diana": true
+   },
+   {
+    "mm": 17.4,
+    "centro": [
+     85.37,
+     -26.23,
+     34.33
+    ],
+    "malla": "antes03.ply"
+   },
+   {
+    "mm": 15.3,
+    "centro": [
+     33.37,
+     52.17,
+     -16.27
+    ]
+   },
+   {
+    "mm": 14.2,
+    "centro": [
+     74.87,
+     26.97,
+     -51.77
+    ],
+    "malla": "antes05.ply"
+   },
+   {
+    "mm": 13.7,
+    "centro": [
+     77.27,
+     -10.23,
+     43.83
+    ],
+    "malla": "antes06.ply"
+   },
+   {
+    "mm": 13.4,
+    "centro": [
+     90.07,
+     18.47,
+     46.43
+    ],
+    "malla": "antes07.ply"
+   },
+   {
+    "mm": 13.2,
+    "centro": [
+     56.77,
+     23.77,
+     3.33
+    ],
+    "malla": "antes08.ply"
+   },
+   {
+    "mm": 13.1,
+    "centro": [
+     18.07,
+     5.67,
+     19.73
+    ]
+   },
+   {
+    "mm": 13.0,
+    "centro": [
+     14.27,
+     12.07,
+     28.83
+    ]
+   },
+   {
+    "mm": 11.3,
+    "centro": [
+     61.87,
+     -51.33,
+     -4.87
+    ],
+    "malla": "antes11.ply"
+   },
+   {
+    "mm": 11.3,
+    "centro": [
+     -12.23,
+     46.87,
+     7.23
+    ],
+    "malla": "antes12.ply"
+   },
+   {
+    "mm": 10.5,
+    "centro": [
+     89.17,
+     -25.73,
+     -2.87
+    ],
+    "malla": "antes13.ply"
+   },
+   {
+    "mm": 10.4,
+    "centro": [
+     29.87,
+     54.27,
+     -21.67
+    ]
+   },
+   {
+    "mm": 10.2,
+    "centro": [
+     0.47,
+     20.67,
+     13.43
+    ],
+    "malla": "antes15.ply"
+   },
+   {
+    "mm": 10.1,
+    "centro": [
+     34.47,
+     10.87,
+     71.53
+    ],
+    "malla": "antes16.ply"
+   },
+   {
+    "mm": 10.1,
+    "centro": [
+     -102.93,
+     -7.83,
+     37.23
+    ]
+   },
+   {
+    "mm": 9.2,
+    "centro": [
+     78.37,
+     4.07,
+     -3.37
+    ],
+    "malla": "antes18.ply"
+   },
+   {
+    "mm": 9.1,
+    "centro": [
+     43.07,
+     56.07,
+     8.53
+    ]
+   },
+   {
+    "mm": 8.3,
+    "centro": [
+     49.37,
+     -23.93,
+     -11.17
+    ]
+   },
+   {
+    "mm": 8.0,
+    "centro": [
+     61.97,
+     -3.43,
+     -13.27
+    ],
+    "malla": "antes21.ply"
+   },
+   {
+    "mm": 8.0,
+    "centro": [
+     27.43,
+     -3.16,
+     16.05
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 7.4,
+    "centro": [
+     32.57,
+     37.37,
+     8.53
+    ],
+    "malla": "antes23.ply"
+   },
+   {
+    "mm": 7.3,
+    "centro": [
+     78.6,
+     -17.45,
+     3.31
+    ],
+    "malla": "antes24.ply",
+    "desaparecida": true
+   },
+   {
+    "mm": 7.3,
+    "centro": [
+     1.77,
+     49.07,
+     8.53
+    ]
+   },
+   {
+    "mm": 7.2,
+    "centro": [
+     8.17,
+     9.17,
+     70.83
+    ],
+    "malla": "antes26.ply"
+   },
+   {
+    "mm": 7.2,
+    "centro": [
+     75.17,
+     3.77,
+     -6.27
+    ]
+   },
+   {
+    "mm": 7.1,
+    "centro": [
+     65.67,
+     -31.13,
+     16.43
+    ],
+    "malla": "antes28.ply"
+   },
+   {
+    "mm": 6.5,
+    "centro": [
+     58.12,
+     50.11,
+     57.03
+    ],
+    "malla": "antes29.ply",
+    "desaparecida": true
+   },
+   {
+    "mm": 6.4,
+    "centro": [
+     -15.39,
+     42.12,
+     1.03
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 6.2,
+    "centro": [
+     -31.42,
+     58.84,
+     44.49
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 5.8,
+    "centro": [
+     76.45,
+     -21.03,
+     -42.72
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 5.7,
+    "centro": [
+     57.79,
+     11.03,
+     -42.29
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 5.5,
+    "centro": [
+     25.0,
+     47.7,
+     -18.85
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 5.5,
+    "centro": [
+     19.38,
+     57.44,
+     5.27
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 5.3,
+    "centro": [
+     41.74,
+     -12.92,
+     1.27
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 5.2,
+    "centro": [
+     54.97,
+     50.37,
+     -28.67
+    ]
+   },
+   {
+    "mm": 4.7,
+    "centro": [
+     -15.1,
+     41.29,
+     69.21
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 4.5,
+    "centro": [
+     61.41,
+     33.33,
+     -41.85
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 4.4,
+    "centro": [
+     50.3,
+     59.73,
+     31.75
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 4.2,
+    "centro": [
+     60.17,
+     32.37,
+     -36.57
+    ],
+    "malla": "antes41.ply"
+   },
+   {
+    "mm": 4.2,
+    "centro": [
+     55.83,
+     33.17,
+     -32.64
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 4.2,
+    "centro": [
+     56.38,
+     20.03,
+     62.64
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 4.1,
+    "centro": [
+     32.98,
+     -2.2,
+     -6.44
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 4.1,
+    "centro": [
+     -52.22,
+     41.04,
+     43.15
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 4.1,
+    "centro": [
+     -87.16,
+     26.38,
+     38.02
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 4.1,
+    "centro": [
+     68.75,
+     28.63,
+     -41.45
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 3.8,
+    "centro": [
+     82.13,
+     -56.77,
+     9.1
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 3.7,
+    "centro": [
+     84.94,
+     9.33,
+     -36.12
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 3.4,
+    "centro": [
+     54.48,
+     36.12,
+     63.0
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 3.3,
+    "centro": [
+     -79.89,
+     32.22,
+     35.66
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 3.2,
+    "centro": [
+     12.32,
+     49.06,
+     -12.37
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 3.2,
+    "centro": [
+     70.45,
+     -45.38,
+     4.76
+    ],
+    "desaparecida": true
+   },
+   {
+    "mm": 3.2,
+    "centro": [
+     59.57,
+     4.77,
+     -17.47
+    ]
+   },
+   {
+    "mm": 3.1,
+    "centro": [
+     72.03,
+     10.99,
+     66.16
+    ],
+    "desaparecida": true
+   }
+  ]
+ }
 }
