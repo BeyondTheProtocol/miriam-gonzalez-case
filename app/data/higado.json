@@ -19,7 +19,10 @@
    ],
    "malla": "lesion01.ply",
    "posible_diana": true,
-   "antes_mm": 18.2
+   "antes_mm": 18.2,
+   "pet": {
+    "suvmax": 4.9
+   }
   },
   {
    "n": 2,
@@ -31,7 +34,11 @@
     45.63
    ],
    "malla": "lesion02.ply",
-   "antes_mm": 20.4
+   "antes_mm": 20.4,
+   "pet": {
+    "fondo": true,
+    "dudoso": true
+   }
   },
   {
    "n": 3,
@@ -43,7 +50,10 @@
     34.33
    ],
    "malla": "lesion03.ply",
-   "antes_mm": 17.4
+   "antes_mm": 17.4,
+   "pet": {
+    "suvmax": 3.3
+   }
   },
   {
    "n": 4,
@@ -55,7 +65,10 @@
     -16.27
    ],
    "malla": "lesion04.ply",
-   "antes_mm": 15.3
+   "antes_mm": 15.3,
+   "pet": {
+    "suvmax": 3.7
+   }
   },
   {
    "n": 5,
@@ -67,7 +80,11 @@
     -51.77
    ],
    "malla": "lesion05.ply",
-   "antes_mm": 14.2
+   "antes_mm": 14.2,
+   "pet": {
+    "suvmax": 3.7,
+    "dudoso": true
+   }
   },
   {
    "n": 6,
@@ -79,7 +96,10 @@
     3.33
    ],
    "malla": "lesion06.ply",
-   "antes_mm": 13.2
+   "antes_mm": 13.2,
+   "pet": {
+    "fondo": true
+   }
   },
   {
    "n": 7,
@@ -102,7 +122,10 @@
     46.43
    ],
    "malla": "lesion08.ply",
-   "antes_mm": 13.4
+   "antes_mm": 13.4,
+   "pet": {
+    "suvmax": 3.4
+   }
   },
   {
    "n": 9,
@@ -114,7 +137,11 @@
     17.93
    ],
    "malla": "lesion09.ply",
-   "sin_confirmar": true
+   "sin_confirmar": true,
+   "pet": {
+    "suvmax": 4.1,
+    "dudoso": true
+   }
   },
   {
    "n": 10,
@@ -126,7 +153,10 @@
     43.83
    ],
    "malla": "lesion10.ply",
-   "antes_mm": 13.7
+   "antes_mm": 13.7,
+   "pet": {
+    "suvmax": 3.3
+   }
   },
   {
    "n": 11,
@@ -149,7 +179,10 @@
     -2.87
    ],
    "malla": "lesion12.ply",
-   "antes_mm": 10.5
+   "antes_mm": 10.5,
+   "pet": {
+    "fondo": true
+   }
   },
   {
    "n": 13,
@@ -161,7 +194,10 @@
     53.93
    ],
    "malla": "lesion13.ply",
-   "sin_confirmar": true
+   "sin_confirmar": true,
+   "pet": {
+    "suvmax": 3.3
+   }
   },
   {
    "n": 14,
@@ -173,7 +209,10 @@
     71.53
    ],
    "malla": "lesion14.ply",
-   "antes_mm": 10.1
+   "antes_mm": 10.1,
+   "pet": {
+    "fondo": true
+   }
   },
   {
    "n": 15,
@@ -218,7 +257,10 @@
     16.43
    ],
    "malla": "lesion18.ply",
-   "antes_mm": 7.1
+   "antes_mm": 7.1,
+   "pet": {
+    "suvmax": 3.5
+   }
   },
   {
    "n": 19,
@@ -230,7 +272,10 @@
     7.23
    ],
    "malla": "lesion19.ply",
-   "antes_mm": 11.3
+   "antes_mm": 11.3,
+   "pet": {
+    "suvmax": 3.6
+   }
   },
   {
    "n": 20,
@@ -242,7 +287,10 @@
     -36.57
    ],
    "malla": "lesion20.ply",
-   "antes_mm": 4.2
+   "antes_mm": 4.2,
+   "pet": {
+    "fondo": true
+   }
   },
   {
    "n": 21,
@@ -393,9 +441,7 @@
  "antes": {
   "fecha": "2026-09-08",
   "baja": {
-   "volumen": 80,
-   "de": 60,
-   "a": 90
+   "volumen": 80
   },
   "lesiones": [
    {
@@ -886,5 +932,8 @@
     "desaparecida": true
    }
   ]
+ },
+ "pet": {
+  "fecha": "2026-12-01"
  }
 }

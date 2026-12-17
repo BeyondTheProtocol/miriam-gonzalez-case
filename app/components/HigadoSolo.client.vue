@@ -214,9 +214,9 @@ const info = computed(() => {
   const l = sitio.get(o)
   if (!l) return null
   const datos = [`${l.sin_confirmar || l.automatica ? '≈ ' : ''}${num(l.mm)} mm${l.antes_mm ? L(` (${num(l.antes_mm)} en ${mes(a!.fecha)})`, ` (${num(l.antes_mm)} in ${mes(a!.fecha)})`) : ''}`]
-  if (l.pet?.suvmax != null) datos.push(`SUVmax ${num(l.pet.suvmax)}${l.pet.dudoso ? L(', puede ser de un foco vecino', ', may belong to a nearby focus') : ''}`)
-  else if (l.pet?.fondo) datos.push(L('SUV: no se distingue del hígado', 'SUV: not distinguishable from the liver'))
-  else if (props.escena.pet) datos.push(L('SUV sin calcular', 'SUV not calculated'))
+  const p = l.pet, vecino = p?.dudoso ? L(', con un foco más activo al lado', ', with a more active focus beside it') : ''
+  if (p) datos.push((p.suvmax != null ? `SUVmax ${num(p.suvmax)}` : L('SUV: como el del hígado', 'SUV: same as the liver')) + vecino)
+  else if (props.escena.pet) datos.push(L('SUV sin medir', 'SUV not measured'))
   return { o, titulo: `${l.posible_diana ? L('Posible diana', 'Possible target') : `${L('Lesión', 'Lesion')} ${l.n}`}${l.segmento ? ` · ${L('segmento', 'segment')} ${ROMANO[l.segmento]}` : ''}`, datos }
 })
 watch(info, () => { pinta = true }, { flush: 'post' })
