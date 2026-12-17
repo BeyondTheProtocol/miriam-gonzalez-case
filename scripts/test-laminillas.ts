@@ -156,7 +156,7 @@ const orden = nav.match(/export const HERRAMIENTAS: EnlaceNav\[\] = \[([^\]]*)\]
 // mama-hígado-hueso, el caso en datos y las laminillas); manda sobre el del 20-oct («del cuerpo a la célula»: datos, lesiones, laminillas,
 // célula, explorador), que era el de la franja #visores de /datos. Las dos que «sirvieron en un momento concreto» (el mapa de metástasis y el
 // reservorio) van en su propia lista, HERRAMIENTAS_PASADAS, no en esta: no salen en la banda de la home ni en el pie.
-ok(orden.replace(/\s/g, '') === 'NAV.cellByCell,NAV.cellExplorer,NAV.lesions,NAV.data,NAV.slides', 'herramientas «de ahora» en el orden de la decisión de Miriam del 24-oct (célula, explorador, lesiones, datos, laminillas)')
+ok(orden.replace(/\s/g, '') === 'NAV.cellByCell,NAV.cellExplorer,NAV.liver,NAV.lesions,NAV.data,NAV.slides', 'herramientas «de ahora» en el orden de la decisión de Miriam del 24-oct (célula, explorador, lesiones, datos, laminillas), con el hígado en 3D antes de las lesiones (17-dic)')
 const pasadas = nav.match(/export const HERRAMIENTAS_PASADAS: EnlaceNav\[\] = \[([^\]]*)\]/)?.[1] ?? ''
 ok(pasadas.replace(/\s/g, '') === 'NAV.map,NAV.port', 'y las dos pasadas, en su lista: el mapa de metástasis y el reservorio')
 const ultimo = nav.match(/export const LO_ULTIMO: EnlaceNav = NAV\.(\w+)/)?.[1]
