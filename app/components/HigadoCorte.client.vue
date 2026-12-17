@@ -11,7 +11,7 @@ const { locale } = useI18n()
 const L = (es: string, en: string) => (locale.value === 'en' ? en : es)
 const id = useId()
 
-const c = props.escena.cortes
+const c = props.escena.cortes!   // la página solo lo monta si hay cortes
 const plano = ref<Plano>('axial')
 const planos = computed(() => [
   { valor: 'axial', etiqueta: 'Axial' }, { valor: 'coronal', etiqueta: 'Coronal' }, { valor: 'sagital', etiqueta: L('Sagital', 'Sagittal') }])

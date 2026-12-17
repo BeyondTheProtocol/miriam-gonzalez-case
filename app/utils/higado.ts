@@ -8,11 +8,14 @@ export interface LesionHigado {
   segmento: number | null
   centro: [number, number, number]
   malla?: string
+  /** detectada solo por el modelo; nadie la ha confirmado */
   sin_confirmar?: boolean
+  /** confirmada, pero el tamaño es el que mide el modelo */
+  automatica?: boolean
   posible_diana?: boolean
 }
 export interface CortesHigado { fichero: string; forma: [number, number, number]; paso_mm: [number, number, number]; origen: [number, number, number] }
-export interface EscenaHigado { fecha: string; mallas: Record<string, string>; lesiones: LesionHigado[]; cortes: CortesHigado }
+export interface EscenaHigado { fecha: string; mallas: Record<string, string>; lesiones: LesionHigado[]; cortes?: CortesHigado }
 
 export type Plano = 'axial' | 'coronal' | 'sagital'
 /* Cada plano: el eje que se recorre, el que va de izquierda a derecha y el que va de arriba abajo. Los tres se miran como los mira
@@ -41,7 +44,7 @@ export function corte(vol: Uint8Array, c: CortesHigado, plano: Plano, i: number)
 
 /** Las lesiones que cruza un corte, en milímetros de la imagen: centro y radio del círculo a esa altura. */
 export function cruzadas(e: EscenaHigado, plano: Plano, i: number) {
-  const c = e.cortes, { pasa, col, fila } = EJES[plano]
+  const c = e.cortes!, { pasa, col, fila } = EJES[plano]
   return e.lesiones.flatMap((l) => {
     const v = aVoxel(c, l.centro), d = (v[pasa] - i) * c.paso_mm[pasa], r = l.mm / 2
     // medio paso de margen: una lesión menor que el paso tiene que salir al menos en su corte
