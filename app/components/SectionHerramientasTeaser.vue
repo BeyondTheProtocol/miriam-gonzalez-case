@@ -72,7 +72,14 @@ const medir = (key: string) => trackHerramienta(key, 'home_teaser')
 .teaser-destacada { height: auto; }
 .teaser-filas { list-style: none; margin: var(--sp-24) 0 0; padding: 0; display: grid; gap: var(--sp-12); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 640px) { .teaser-filas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1280px) { .teaser-filas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 640px) and (max-width: 1279.98px) { .teaser-filas > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 1280px) {
+  .teaser-filas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* con cinco, 3 + 2: ninguna tarjeta suelta en una segunda fila */
+  .teaser-filas:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .teaser-filas:has(> :nth-child(5):last-child) > * { grid-column: span 2; }
+  .teaser-filas:has(> :nth-child(5):last-child) > :nth-child(n + 4) { grid-column: span 3; }
+}
 .teaser-filas > li { display: flex; }
 .teaser-filas > li > * { width: 100%; }
 .teaser-todas { margin-top: var(--sp-16); }

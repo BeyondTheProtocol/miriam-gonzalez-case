@@ -224,6 +224,7 @@ export default defineNuxtConfig({
       'colabora': { en: '/collaborate' },
       'marcas': { en: '/brands' },
       'reservorio': { en: '/reservorio' },
+      'higado': { en: '/liver' },
       'gastos': { en: '/expenses' },
       'datos': { en: '/data' },
       'herramientas': { en: '/tools' },

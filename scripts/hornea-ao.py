@@ -155,7 +155,7 @@ def main(carpeta):
     # opacas: todo lo que va dentro de la cápsula y no es tejido difuso (el fibroglandular de la
     # mama es una nube translúcida: ni se hornea ni ocluye)
     nombres = [esc["mallas"][k] for k in ("porta", "vasos", "vci", "vesicula") if esc["mallas"].get(k)]
-    nombres += [L["malla"] for L in esc["lesiones"]]
+    nombres += [L["malla"] for L in esc["lesiones"] if L.get("malla")]
     piezas = {f: lee(os.path.join(carpeta, f)) for f in nombres}
     todos = np.concatenate([V for V, _ in piezas.values()])
     lo = todos.min(0) - 4 * VOX

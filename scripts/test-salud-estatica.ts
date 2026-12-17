@@ -562,8 +562,8 @@ if (existsSync('seed/fundraiser.json')) {
   const t = (locale: 'es' | 'en', clave: string) => clave.split('.').reduce<any>((o, k) => o?.[k], D[locale]) as string
   const etiqueta = (locale: 'es' | 'en', e: EnlaceNav) => t(locale, e.etiqueta ?? `nav.${e.key}`)
   const RUTA: Record<'es' | 'en', Record<string, string>> = {
-    es: { index: '/', ciencia: '/ciencia', 'ciencia-evidencia': '/ciencia/evidencia', timeline: '/timeline', equipo: '/equipo', herramientas: '/herramientas', datos: '/datos', lesiones: '/lesiones', laminillas: '/laminillas', 'celula-a-celula': '/celula-a-celula', 'celula-a-celula-explorar': '/celula-a-celula/explorar', colabora: '/colabora', prensa: '/prensa', gastos: '/gastos', contacto: '/contacto', 'aviso-legal': '/aviso-legal', privacidad: '/privacidad', cookies: '/cookies' },
-    en: { index: '/en', ciencia: '/en/science', 'ciencia-evidencia': '/en/science/evidence', timeline: '/en/timeline', equipo: '/en/team', herramientas: '/en/tools', datos: '/en/data', lesiones: '/en/lesiones', laminillas: '/en/slides', 'celula-a-celula': '/en/cell-by-cell', 'celula-a-celula-explorar': '/en/cell-by-cell/explore', colabora: '/en/collaborate', prensa: '/en/press', gastos: '/en/expenses', contacto: '/en/contact', 'aviso-legal': '/en/legal-notice', privacidad: '/en/privacy', cookies: '/en/cookies-policy' },
+    es: { index: '/', ciencia: '/ciencia', 'ciencia-evidencia': '/ciencia/evidencia', timeline: '/timeline', equipo: '/equipo', herramientas: '/herramientas', datos: '/datos', lesiones: '/lesiones', higado: '/higado', laminillas: '/laminillas', 'celula-a-celula': '/celula-a-celula', 'celula-a-celula-explorar': '/celula-a-celula/explorar', colabora: '/colabora', prensa: '/prensa', gastos: '/gastos', contacto: '/contacto', 'aviso-legal': '/aviso-legal', privacidad: '/privacidad', cookies: '/cookies' },
+    en: { index: '/en', ciencia: '/en/science', 'ciencia-evidencia': '/en/science/evidence', timeline: '/en/timeline', equipo: '/en/team', herramientas: '/en/tools', datos: '/en/data', lesiones: '/en/lesiones', higado: '/en/liver', laminillas: '/en/slides', 'celula-a-celula': '/en/cell-by-cell', 'celula-a-celula-explorar': '/en/cell-by-cell/explore', colabora: '/en/collaborate', prensa: '/en/press', gastos: '/en/expenses', contacto: '/en/contact', 'aviso-legal': '/en/legal-notice', privacidad: '/en/privacy', cookies: '/en/cookies-policy' },
   }
   const abierto = estadoPuerta(manifiestoExplorador as unknown as Manifiesto) === 'real'
   const visible = (e: EnlaceNav) => e.key !== 'cell_explorer' || abierto
@@ -571,14 +571,14 @@ if (existsSync('seed/fundraiser.json')) {
   // — la fuente (navegacion.ts)
   ok(JSON.stringify(MENU_ESCRITORIO.map((e) => e.key)) === JSON.stringify(['science', 'tools', 'timeline', 'team', 'collaborate']), 'menú: La ciencia · Herramientas · Cronología · Equipo · Cómo ayudar (T2a: «Herramientas» vuelve al hueco de «Datos»; la key sigue siendo tools)')
   ok(MENU_MOVIL.length === 6 && MENU_MOVIL[0]!.key === 'home' && MENU_MOVIL.slice(1).every((e, i) => e === MENU_ESCRITORIO[i]), 'menú móvil: Inicio primero y luego los mismos cinco')
-  ok(PIE.flatMap((g) => g.enlaces).length === 14 && JSON.stringify(PIE.map((g) => g.enlaces.length)) === JSON.stringify([4, 6, 4]), 'pie: 14 enlaces de navegación en 3 columnas (4 + 6 + 4)')
+  ok(PIE.flatMap((g) => g.enlaces).length === 15 && JSON.stringify(PIE.map((g) => g.enlaces.length)) === JSON.stringify([4, 7, 4]), 'pie: 15 enlaces de navegación en 3 columnas (4 + 7 + 4)')
   ok(JSON.stringify(PIE.find((g) => g.id === 'herramientas')?.enlaces.map((e) => e.key)) === JSON.stringify(['tools', ...HERRAMIENTAS.map((h) => h.key)]), 'pie: la columna «Herramientas» abre con «Todas las herramientas» y sigue con HERRAMIENTAS, en su orden')
-  ok(!('data' in SECCIONES) && JSON.stringify(SECCIONES.tools) === JSON.stringify(['herramientas', 'datos', 'lesiones', 'laminillas', 'celula-a-celula', 'celula-a-celula-explorar', 'mapa-metastasis', 'reservorio']), 'SECCIONES: «data» desaparece y «tools» recoge el índice y las siete herramientas, con el índice la primera (es la raíz: aria-current="page")')
+  ok(!('data' in SECCIONES) && JSON.stringify(SECCIONES.tools) === JSON.stringify(['herramientas', 'datos', 'lesiones', 'higado', 'laminillas', 'celula-a-celula', 'celula-a-celula-explorar', 'mapa-metastasis', 'reservorio']), 'SECCIONES: «data» desaparece y «tools» recoge el índice y las ocho herramientas, con el índice la primera (es la raíz: aria-current="page")')
   ok(SECCIONES.timeline!.join() === 'timeline,historia', 'SECCIONES: /historia cuelga de la cronología')
   const fuera = ['historia-slug', 'ciencia-slug'].filter((n) => Object.values(SECCIONES).some((l) => l.includes(n)))
   ok(fuera.length === 0, `SECCIONES: la ruta de capítulos de /historia y la de artículos de ciencia siguen sin existir${fuera.length ? ` (siguen: ${fuera.join(', ')})` : ''}`)
   ok(JSON.stringify(HERRAMIENTAS_PASADAS.map((e) => e.key)) === JSON.stringify(['map', 'port']), 'HERRAMIENTAS_PASADAS: el mapa de metástasis y el reservorio')
-  ok(JSON.stringify(SALIDA_HERRAMIENTA) === JSON.stringify(['datos', 'laminillas', 'celula-a-celula', 'celula-a-celula-explorar', 'mapa-metastasis', 'reservorio']), 'SALIDA_HERRAMIENTA: las herramientas menos el índice y /lesiones (que ya tiene su cierre de apoyo)')
+  ok(JSON.stringify(SALIDA_HERRAMIENTA) === JSON.stringify(['datos', 'higado', 'laminillas', 'celula-a-celula', 'celula-a-celula-explorar', 'mapa-metastasis', 'reservorio']), 'SALIDA_HERRAMIENTA: las herramientas menos el índice y /lesiones (que ya tiene su cierre de apoyo)')
   ok(MENU_ESCRITORIO.every((e) => e.key in SECCIONES), 'cada ítem del menú tiene su sección')
   ok(REDES.length === 5 && new Set(REDES.map((r) => r.id)).size === 5 && new Set(REDES.map((r) => r.url)).size === 5 && REDES.every((r) => r.url.startsWith('https://') && r.url.includes('miriamgonp')), 'REDES: 5 redes distintas, https, de @miriamgonp')
 
@@ -692,8 +692,8 @@ if (existsSync('seed/fundraiser.json')) {
     en: { datos: 'en/data.html', lesiones: 'en/lesiones.html', laminillas: 'en/slides.html', celula: 'en/cell-by-cell.html', explorar: 'en/cell-by-cell/explore.html', mapa: 'en/mapa-metastasis.html', reservorio: 'en/reservorio.html', herramientas: 'en/tools.html', historia: 'en/story.html', ciencia: 'en/science.html', prensa: 'en/press.html', timeline: 'en/timeline.html', home: 'en.html', links: 'en/links.html' },
   } as const
   const RUTA = {
-    es: { tools: '/herramientas', lesions: '/lesiones', slides: '/laminillas', cell_by_cell: '/celula-a-celula', cell_explorer: '/celula-a-celula/explorar', data: '/datos', map: '/mapa-metastasis', port: '/reservorio', inicio: '/', prensa: '/prensa', contacto: '/contacto', timeline: '/timeline', ciencia: '/ciencia', prensaVideo: '/prensa#video' },
-    en: { tools: '/en/tools', lesions: '/en/lesiones', slides: '/en/slides', cell_by_cell: '/en/cell-by-cell', cell_explorer: '/en/cell-by-cell/explore', data: '/en/data', map: '/en/mapa-metastasis', port: '/en/reservorio', inicio: '/en', prensa: '/en/press', contacto: '/en/contact', timeline: '/en/timeline', ciencia: '/en/science', prensaVideo: '/en/press#video' },
+    es: { tools: '/herramientas', liver: '/higado', lesions: '/lesiones', slides: '/laminillas', cell_by_cell: '/celula-a-celula', cell_explorer: '/celula-a-celula/explorar', data: '/datos', map: '/mapa-metastasis', port: '/reservorio', inicio: '/', prensa: '/prensa', contacto: '/contacto', timeline: '/timeline', ciencia: '/ciencia', prensaVideo: '/prensa#video' },
+    en: { tools: '/en/tools', liver: '/en/liver', lesions: '/en/lesiones', slides: '/en/slides', cell_by_cell: '/en/cell-by-cell', cell_explorer: '/en/cell-by-cell/explore', data: '/en/data', map: '/en/mapa-metastasis', port: '/en/reservorio', inicio: '/en', prensa: '/en/press', contacto: '/en/contact', timeline: '/en/timeline', ciencia: '/en/science', prensaVideo: '/en/press#video' },
   } as const
   const GOFUNDME = 'https://gofund.me/3e25cae99'
   const XABIERTO = estadoPuerta(manifiestoExplorador as unknown as Manifiesto) === 'real'
@@ -1045,8 +1045,8 @@ if (existsSync('seed/fundraiser.json')) {
       const banda = seccion(/<section[^>]*aria-labelledby="h-herramientas"[\s\S]*?<\/section>/)
       const R = loc === 'es' ? { celula: '/celula-a-celula', todas: '/herramientas' } : { celula: '/en/cell-by-cell', todas: '/en/tools' }
       const RUTAS: Record<string, string> = loc === 'es'
-        ? { cell_by_cell: '/celula-a-celula', cell_explorer: '/celula-a-celula/explorar', lesions: '/lesiones', data: '/datos', slides: '/laminillas' }
-        : { cell_by_cell: '/en/cell-by-cell', cell_explorer: '/en/cell-by-cell/explore', lesions: '/en/lesiones', data: '/en/data', slides: '/en/slides' }
+        ? { cell_by_cell: '/celula-a-celula', cell_explorer: '/celula-a-celula/explorar', liver: '/higado', lesions: '/lesiones', data: '/datos', slides: '/laminillas' }
+        : { cell_by_cell: '/en/cell-by-cell', cell_explorer: '/en/cell-by-cell/explore', liver: '/en/liver', lesions: '/en/lesiones', data: '/en/data', slides: '/en/slides' }
       const visibles = HERRAMIENTAS.filter((h) => h.key !== 'cell_explorer' || estadoPuerta(manifiestoExplorador as unknown as Manifiesto) === 'real')
       const enlaces = [...banda.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({ href: m[1]!, texto: visible(m[2]!), cuerpo: m[0] }))
       ok(visible(banda).startsWith(`${t(loc, 'herramientas.eyebrow')} ${t(loc, 'herramientas.title')} ${t(loc, 'herramientas.apertura')}`), `${pagina}: la banda abre con «${t(loc, 'herramientas.eyebrow')}», «${t(loc, 'herramientas.title')}» y la frase de apertura`)

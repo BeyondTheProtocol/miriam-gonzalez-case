@@ -83,6 +83,7 @@ export function peticionesPublicas(seBusca: readonly PeticionFuente[]): Peticion
 export const TEMAS_HERRAMIENTA: Record<string, readonly TemaPeticion[]> = {
   data: ['ensayo', 'hla'],
   lesions: ['radiologia'],
+  liver: ['radiologia'],
   slides: [],
   cell_by_cell: ['laboratorio'],
   cell_explorer: ['ihc'],
