@@ -25,7 +25,7 @@ export interface CortesHigado { fichero: string; forma: [number, number, number]
   segmentos?: string }
 /** Una lesión a lo largo de los TC, siempre en el hígado del último. `estado` por prueba: `medida` (un radiólogo), `auto` (contorno del
  *  programa, sin milímetros), `estimada` (estaba antes, y el programa no la vio ese día: va a medio camino) o `no`. */
-export interface PistaHigado { n?: number; segmento: number | null; estado: ('medida' | 'auto' | 'estimada' | 'no')[]; mm: (number | null)[]; centros: [number, number, number][] }
+export interface PistaHigado { n: number; segmento: number | null; estado: ('medida' | 'auto' | 'estimada' | 'no')[]; mm: (number | null)[]; centros: [number, number, number][] }
 /** `fichero`: direcciones (float32 ×3), caras y caras de la malla de alambre (uint16 ×3), radios en centésimas de mm (uint16, por pista, prueba
  *  y dirección) y oclusión (uint8, por pista y dirección). Lo escribe evolucion.py, en la Z8. */
 export interface EvolucionHigado { fichero: string; direcciones: number; caras: number; caras_alambre: number; pruebas: { fecha: string; automatica: boolean }[]; pistas: PistaHigado[] }

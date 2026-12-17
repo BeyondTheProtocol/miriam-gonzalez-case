@@ -46,8 +46,7 @@ const camara = new THREE.PerspectiveCamera(26, 1, 1, 5000)
 let radio = 100
 const tinte = { value: new THREE.Color() }  // el segmento de la lesión que se mira, en la piel del hígado
 const apagar = { value: 0 }              // 0 = hígado entero; 1 = con una lesión elegida, la cápsula y los vasos ceden
-const sitio = new Map<THREE.Object3D, LesionHigado>()
-const rotulo = ref<HTMLSpanElement | null>(null)   // «posible diana», pegado a su lesión
+const sitio = new Map<THREE.Object3D, PistaHigado>()
 const diana = props.escena.lesiones.find((l) => l.posible_diana)
 let mallaDiana: THREE.Mesh | null = null
 let elegida: THREE.Mesh | null = null
@@ -84,7 +83,7 @@ const VASOS: Record<string, () => THREE.Material> = {
 const COLOR_LESION = new THREE.Color(0xfda087)      // --hig-lesion; al arrancar se lee de la página
 const lesionMat = () => new THREE.MeshPhysicalMaterial({ ...AO, color: COLOR_LESION, roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.15, emissive: COLOR_LESION, emissiveIntensity: 0.3 })
 /* Todas las lesiones se pintan igual, las haya visto la IA o solo el radiólogo (Miriam, 17-dic-2026: otro color «puede pensar que es
-   por otro motivo más importante»). La posible diana sí lleva su color, antes y ahora, además del rótulo (Miriam, 17-dic-2026); lo pone la página en --hig-diana.
+   por otro motivo más importante»). La posible diana sí lleva su color, antes y ahora, sin cartel encima (Miriam, 17-dic-2026: «molesta»); lo pone la página en --hig-diana.
    Los colores son los de la herramienta de antes: lesiones en coral suave, segmento en violeta, y la que se busca en crema (ΔE2000
    de 20 a 27 con las demás, daltonismo incluido; en coral vivo serían 10 a 14 y en violeta se perdería en la porta). */
 const colorDiana = new THREE.Color()
@@ -102,7 +101,7 @@ let dirs = new Float32Array()
 let vivo = props.momento ?? HOY            // por dónde va la animación; persigue a `momento`
 const fechaVista = ref(Math.round(vivo))
 watch(() => props.verAntes, (v) => { antes.visible = !!v; pinta = true }, { immediate: true })
-/** Lo firme que se dibuja: entera si la midió un radiólogo, traslúcida si el contorno es automático y tenue si ese día no se midió. */
+/** Lo firme que se dibuja: entera si la midió un radiólogo, traslúcida si el contorno es automático y tenue si ese día no se midió. La posible diana, siempre entera: traslúcida perdía su color. */
 const FIRME = { medida: 1, auto: 0.62, estimada: 0.3, no: 1 } as const
 const firmeza = (p: PistaHigado, i: number, otra: number) => FIRME[p.estado[i] === 'no' ? p.estado[otra]! : p.estado[i]!]
 /** Pone una malla en el momento `t`; devuelve su radio mayor (0 = no está). */
@@ -127,7 +126,7 @@ function situa() {
     const ahora = amolda(q.m, q, vivo)
     if (ahora) {
       q.m.geometry.computeVertexNormals()
-      const mat = q.m.material as THREE.MeshPhysicalMaterial, o = THREE.MathUtils.lerp(firmeza(q.p, i, j), firmeza(q.p, j, i), f), solida = o > 0.99
+      const mat = q.m.material as THREE.MeshPhysicalMaterial, suya = !!q.l?.posible_diana, o = suya ? 1 : THREE.MathUtils.lerp(firmeza(q.p, i, j), firmeza(q.p, j, i), f), solida = o > 0.99
       mat.opacity = o; mat.depthWrite = solida
       if (mat.transparent === solida) { mat.transparent = !solida; mat.needsUpdate = true }
     }
@@ -136,7 +135,7 @@ function situa() {
     const era = amolda(q.red, q, u), red = q.red.material as THREE.MeshBasicMaterial, dentro = era < ahora      // si era más pequeña, su malla queda dentro: una trama tenue por encima
     if (w < 0.02) q.red.visible = false
     red.depthTest = !dentro; red.color.copy(dentro ? CLARO : q.l?.posible_diana ? colorDiana : COLOR_LESION)
-    red.opacity = (dentro ? 0.3 * Math.min(1, (ahora - era) / 2) : q.l?.posible_diana ? 0.5 : ALAMBRE) * w
+    red.opacity = (dentro ? (q.l?.posible_diana ? 0.16 : 0.3) * Math.min(1, (ahora - era) / 2) : q.l?.posible_diana ? 0.5 : ALAMBRE) * w
   }
   const d = Math.round(vivo)
   if (d !== fechaVista.value) fechaVista.value = d
@@ -178,13 +177,13 @@ async function traeEvolucion() {
     ;(m.material as THREE.MeshPhysicalMaterial).emissive.copy(c); m.renderOrder = 1; w.renderOrder = 2; hoy.add(m); antes.add(w)
     const q: Pista = { p, l, m, red: w, r: Array.from({ length: T }, (_, t) => radios.subarray((i * T + t) * D, (i * T + t + 1) * D)), c: p.centros.map((x) => new THREE.Vector3(...x).applyMatrix4(RAS_A_THREE)) }
     pistas.push(q); pistaDe.set(m, q); pistaDe.set(w, q)
-    if (l) sitio.set(m, l)
+    sitio.set(m, p)
     if (l?.posible_diana) mallaDiana = m
   })
   hoy.add(antes)
 }
 /** Las que se ven ahora y están en la lista, en su orden. */
-const enLista = () => pistas.filter((q) => q.l && q.m.visible).sort((a, b) => a.l!.n - b.l!.n).map((q) => q.m)
+const enLista = () => pistas.filter((q) => q.m.visible).sort((a, b) => a.p.n - b.p.n).map((q) => q.m)
 async function geometria(url: string) {
   const g = await new PLYLoader().loadAsync(url)
   g.applyMatrix4(RAS_A_THREE); g.computeVertexNormals(); g.computeBoundingSphere(); return g
@@ -288,18 +287,8 @@ function elige(m: THREE.Mesh | null) {
 watch(elegido, (n) => {
   if (cargando.value) return             // aún no hay piezas: init la marca al terminar
   if ((elegida && sitio.get(elegida)?.n) === (n ?? null) || (!elegida && n == null)) return
-  elige(n == null ? null : pistas.find((q) => q.l?.n === n)?.m ?? null)
+  elige(n == null ? null : pistas.find((q) => q.p.n === n)?.m ?? null)
 })
-function rotula() {
-  const el = rotulo.value
-  const suya = mallaDiana
-  if (!el) return
-  if (!suya?.visible) { el.style.visibility = 'hidden'; return }
-  const c = centro(suya).project(camara), w = host.value!.clientWidth, h = host.value!.clientHeight
-  const x = Math.min(w - el.offsetWidth / 2 - 8, Math.max(el.offsetWidth / 2 + 8, (c.x + 1) / 2 * w))
-  el.style.transform = `translate(${x}px, ${Math.max(el.offsetHeight + 4, (1 - c.y) / 2 * h - 14)}px) translate(-50%, -100%)`
-  el.style.visibility = info.value?.o === suya ? 'hidden' : 'visible'      // la ficha ya lo dice
-}
 function coloca() {
   const el = ficha.value, o = info.value?.o as THREE.Mesh | undefined
   if (!el || !o) return
@@ -321,6 +310,14 @@ function mueve(giro: number, inclina: number, escala = 1) {
   vuelo = null; camara.position.setFromSpherical(s).add(controls.target); pinta = true
 }
 
+/* Acercar e inclinar con un toque, para quien no puede pellizcar ni arrastrar (WCAG 2.5.1 y 2.5.7); girar ya va tocando el fondo. */
+const mandos = computed(() => [
+  { t: L('Acercar', 'Zoom in'), d: 'M9 3v12M3 9h12', y: 0, z: 0.8 },
+  { t: L('Alejar', 'Zoom out'), d: 'M3 9h12', y: 0, z: 1.25 },
+  { t: L('Ver más desde arriba', 'Tilt up'), d: 'M4 11l5-5 5 5', y: -0.3, z: 1 },
+  { t: L('Ver más desde abajo', 'Tilt down'), d: 'M4 7l5 5 5-5', y: 0.3, z: 1 },
+])
+
 /* La ficha de una lesión, pegada a ella: al pasar el ratón, o la elegida (así sale también con el dedo y con el teclado). */
 const ficha = ref<HTMLDivElement | null>(null)
 const debajo = shallowRef<THREE.Object3D | null>(null)
@@ -333,11 +330,11 @@ const info = computed(() => {
   const q = pistaDe.get(o), d = fechaVista.value
   if (!q) return null
   const { p: pi, l } = q, seg = pi.segmento ? `${L('segmento', 'segment')} ${ROMANO[pi.segmento]}` : '', est = pi.estado[d]!
-  const titulo = [l?.posible_diana ? L('Posible diana', 'Possible target') : l ? `${L('Lesión', 'Lesion')} ${l.n}` : L('Lesión', 'Lesion'), seg].filter(Boolean).join(' · ')
+  const titulo = [l?.posible_diana ? L('Posible diana', 'Possible target') : `${L('Lesión', 'Lesion')} ${pi.n}`, seg].filter(Boolean).join(' · ')
   // la última medida de un radiólogo antes de esta fecha
   const k = pi.mm.findLastIndex((x, i) => i < d && x != null), previa = k < 0 ? '' : `${num(pi.mm[k]!)} ${L('en', 'in')} ${mes(EV.pruebas[k]!.fecha)}`
   const mm = d === HOY && l ? `${l.sin_confirmar || l.automatica ? '≈ ' : ''}${num(l.mm)} mm` : pi.mm[d] != null ? `${num(pi.mm[d]!)} mm` : ''
-  const datos = [est === 'no' ? L('ya no se ve', 'no longer visible') : est === 'estimada' ? L('sin contorno ese día, tamaño estimado', 'no outline that day, estimated size') : mm || L('contorno automático', 'automatic outline')]
+  const datos = [est === 'no' ? (previa ? L('ya no se ve', 'no longer visible') : L('no se ve', 'not visible')) : est === 'estimada' ? L('sin contorno ese día, tamaño estimado', 'no outline that day, estimated size') : mm || L('contorno automático', 'automatic outline')]
   if (previa) datos[0] += ` (${previa.replace(/^([\d.,]+)/, mm ? '$1' : '$1 mm')})`
   if (d !== HOY || !l) return { o, titulo, datos }
   const p = l.pet, vecino = p?.dudoso ? L(', con un foco más activo al lado', ', with a more active focus beside it') : ''
@@ -442,7 +439,7 @@ async function init() {
   ro = new ResizeObserver(() => { talla(); if (!elegida && el.clientWidth !== ancho) { ancho = el.clientWidth; camara.position.setLength(lejos()) } }); ro.observe(el)
   io = new IntersectionObserver((e) => { enVista = e.some((x) => x.isIntersecting) }); io.observe(el)
   cargando.value = false
-  const ya = pistas.find((q) => q.l && q.l.n === elegido.value)
+  const ya = pistas.find((q) => q.p.n === elegido.value && q.m.visible)
   if (ya) elige(ya.m)
   const tic = () => {
     raf = requestAnimationFrame(tic)
@@ -456,7 +453,7 @@ async function init() {
     }
     avanza()
     if (controls!.update()) pinta = true
-    if (pinta) { pinta = false; renderer!.render(escena, camara); rotula(); coloca() }
+    if (pinta) { pinta = false; renderer!.render(escena, camara); coloca() }
   }
   tic()
 }
@@ -493,9 +490,13 @@ onBeforeUnmount(() => {
     <template v-else>
       <div ref="host" class="hs__lienzo" role="application" tabindex="0" :aria-roledescription="L('modelo 3D', '3D model')" :aria-label="alt" :aria-describedby="idAyuda" @pointerdown="baja" @pointerup="sube" @pointermove="pasa" @pointerleave="sale" @keydown="tecla" />
       <p :id="idAyuda" class="hs__ayuda">{{ L('Flechas: girar. Más y menos: acercar y alejar. Intro: lesión siguiente. Mayúsculas e Intro: lesión anterior. Escape: hígado entero.', 'Arrow keys: rotate. Plus and minus: zoom in and out. Enter: next lesion. Shift and Enter: previous lesion. Escape: whole liver.') }}</p>
-      <span v-if="diana" ref="rotulo" class="hs__rotulo" aria-hidden="true">{{ L('Posible diana', 'Possible target') }}</span>
       <div v-if="info" ref="ficha" class="hs__ficha" aria-hidden="true">
         <b>{{ info.titulo }}</b><span v-for="d in info.datos" :key="d">{{ d }}</span>
+      </div>
+      <div v-if="!cargando" class="hs__mandos">
+        <button v-for="b in mandos" :key="b.d" type="button" :aria-label="b.t" @click="mueve(0, b.y, b.z)">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="b.d" /></svg>
+        </button>
       </div>
       <p class="sr-only" role="status" aria-live="polite">{{ voz }}</p>
     </template>
@@ -512,9 +513,10 @@ onBeforeUnmount(() => {
 .hs__lienzo:focus-visible + .hs__ayuda { opacity: 1; }
 .hs__lienzo:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -4px; }
 .hs__fallo { display: grid; place-items: center; height: 100%; margin: 0; padding: var(--sp-24); text-align: center; }
-.hs__rotulo { position: absolute; left: 0; top: 0; visibility: hidden; padding: var(--sp-4) var(--sp-8); border-radius: var(--radius-btn); background: var(--hig-diana); color: var(--escena-fondo); font: 600 var(--texto-xs) / 1.2 var(--font-body); white-space: nowrap; pointer-events: none; }
-/* el trazo que baja del rótulo a su lesión */
-.hs__rotulo::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 14px; translate: -50% 0; background: var(--hig-diana); }
 .hs__ficha { position: absolute; left: 0; top: 0; visibility: hidden; display: grid; gap: 2px; max-width: 18rem; padding: var(--sp-8) var(--sp-12); border-radius: var(--radius-btn); background: var(--escena-texto); color: var(--escena-fondo); font: 400 var(--texto-xs) / 1.35 var(--font-body); font-variant-numeric: tabular-nums; pointer-events: none; z-index: 2; }
+/* .hs delante: los botones globales de la web llevan su propio fondo */
+.hs .hs__mandos { position: absolute; right: 0; bottom: 0; display: grid; }
+.hs .hs__mandos button { display: grid; place-items: center; width: var(--control-min); height: var(--control-min); padding: 0; border: 0; border-radius: var(--radius-btn); background: transparent; color: var(--escena-texto); cursor: pointer; }
+.hs .hs__mandos button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -2px; }
 .hs__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 </style>

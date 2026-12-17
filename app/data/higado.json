@@ -10,7 +10,7 @@
  "lesiones": [
   {
    "n": 1,
-   "mm": 11.0,
+   "mm": 11,
    "segmento": 4,
    "centro": [
     41.47,
@@ -108,7 +108,7 @@
   },
   {
    "n": 8,
-   "mm": 8.0,
+   "mm": 8,
    "segmento": 8,
    "centro": [
     90.07,
@@ -204,7 +204,7 @@
   },
   {
    "n": 15,
-   "mm": 5.0,
+   "mm": 5,
    "segmento": 2,
    "centro": [
     -101.48,
@@ -215,14 +215,14 @@
   },
   {
    "n": 16,
-   "mm": 5.0,
+   "mm": 5,
    "segmento": 4,
    "centro": [
     14.27,
     12.07,
     28.83
    ],
-   "antes_mm": 13.0
+   "antes_mm": 13
   },
   {
    "n": 17,
@@ -323,14 +323,14 @@
   },
   {
    "n": 25,
-   "mm": 4.0,
+   "mm": 4,
    "segmento": 6,
    "centro": [
     61.97,
     -3.43,
     -13.27
    ],
-   "antes_mm": 8.0
+   "antes_mm": 8
   },
   {
    "n": 26,
@@ -407,9 +407,9 @@
    100
   ],
   "paso_mm": [
-   2.0,
-   2.0,
-   2.0
+   2,
+   2,
+   2
   ],
   "origen": [
    -132.01,
@@ -439,10 +439,6 @@
   "caras_alambre": 320,
   "pruebas": [
    {
-    "fecha": "2026-07-13",
-    "automatica": true
-   },
-   {
     "fecha": "2026-09-08",
     "automatica": false
    },
@@ -460,23 +456,16 @@
     "n": 2,
     "segmento": 2,
     "estado": [
-     "auto",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      20.4,
      null,
      10.4
     ],
     "centros": [
-     [
-      -93.03,
-      14.57,
-      45.63
-     ],
      [
       -90.64,
       13.26,
@@ -498,23 +487,16 @@
     "n": 1,
     "segmento": 4,
     "estado": [
-     "auto",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      18.2,
      null,
-     11.0
+     11
     ],
     "centros": [
-     [
-      41.47,
-      53.07,
-      -3.87
-     ],
      [
       41.9,
       53.35,
@@ -536,23 +518,16 @@
     "n": 3,
     "segmento": 7,
     "estado": [
-     "no",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      17.4,
      null,
      9.4
     ],
     "centros": [
-     [
-      85.12,
-      -26.59,
-      34.61
-     ],
      [
       85.12,
       -26.59,
@@ -574,23 +549,16 @@
     "n": 4,
     "segmento": 4,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "medida"
     ],
     "mm": [
-     null,
      15.3,
      null,
      9.1
     ],
     "centros": [
-     [
-      33.14,
-      51.03,
-      -16.02
-     ],
      [
       33.14,
       51.03,
@@ -612,23 +580,16 @@
     "n": 5,
     "segmento": 5,
     "estado": [
-     "auto",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      14.2,
      null,
      8.7
     ],
     "centros": [
-     [
-      74.87,
-      26.97,
-      -51.77
-     ],
      [
       74.32,
       26.66,
@@ -650,23 +611,16 @@
     "n": 10,
     "segmento": 7,
     "estado": [
-     "auto",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      13.7,
      null,
      7.3
     ],
     "centros": [
-     [
-      77.27,
-      -10.23,
-      43.83
-     ],
      [
       77.16,
       -9.93,
@@ -688,23 +642,16 @@
     "n": 8,
     "segmento": 8,
     "estado": [
-     "auto",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      13.4,
      null,
-     8.0
+     8
     ],
     "centros": [
-     [
-      90.07,
-      18.47,
-      46.43
-     ],
      [
       90.22,
       18.43,
@@ -726,23 +673,16 @@
     "n": 6,
     "segmento": 5,
     "estado": [
-     "auto",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      13.2,
      null,
      8.6
     ],
     "centros": [
-     [
-      56.77,
-      23.77,
-      3.33
-     ],
      [
       56.82,
       23.91,
@@ -764,23 +704,16 @@
     "n": 7,
     "segmento": 1,
     "estado": [
-     "auto",
      "medida",
      "estimada",
      "medida"
     ],
     "mm": [
-     null,
      13.1,
      null,
      8.4
     ],
     "centros": [
-     [
-      18.2,
-      4.75,
-      20.02
-     ],
      [
       18.46,
       2.46,
@@ -802,23 +735,16 @@
     "n": 16,
     "segmento": 4,
     "estado": [
-     "auto",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
+     13,
      null,
-     13.0,
-     null,
-     5.0
+     5
     ],
     "centros": [
-     [
-      14.27,
-      12.07,
-      28.83
-     ],
      [
       14.94,
       10.87,
@@ -840,23 +766,16 @@
     "n": 23,
     "segmento": 6,
     "estado": [
-     "no",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      11.3,
      null,
      4.1
     ],
     "centros": [
-     [
-      62.59,
-      -50.19,
-      -3.65
-     ],
      [
       62.59,
       -50.19,
@@ -878,23 +797,16 @@
     "n": 19,
     "segmento": 3,
     "estado": [
-     "no",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      11.3,
      null,
      4.7
     ],
     "centros": [
-     [
-      -12.34,
-      46.99,
-      7.31
-     ],
      [
       -12.34,
       46.99,
@@ -916,23 +828,16 @@
     "n": 12,
     "segmento": 6,
     "estado": [
-     "auto",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      10.5,
      null,
      6.1
     ],
     "centros": [
-     [
-      89.17,
-      -25.73,
-      -2.87
-     ],
      [
       89.49,
       -25.72,
@@ -954,23 +859,16 @@
     "n": 24,
     "segmento": 4,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "medida"
     ],
     "mm": [
-     null,
      10.4,
      null,
      4.1
     ],
     "centros": [
-     [
-      29.79,
-      52.52,
-      -21.31
-     ],
      [
       29.79,
       52.52,
@@ -992,23 +890,16 @@
     "n": 26,
     "segmento": 3,
     "estado": [
-     "no",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      10.2,
      null,
      3.9
     ],
     "centros": [
-     [
-      0.45,
-      20.72,
-      13.46
-     ],
      [
       0.45,
       20.72,
@@ -1030,23 +921,16 @@
     "n": 14,
     "segmento": 8,
     "estado": [
-     "no",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      10.1,
      null,
      5.2
     ],
     "centros": [
-     [
-      34.49,
-      10.91,
-      71.39
-     ],
      [
       34.49,
       10.91,
@@ -1068,23 +952,16 @@
     "n": 15,
     "segmento": 2,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "medida"
     ],
     "mm": [
-     null,
      10.1,
      null,
-     5.0
+     5
     ],
     "centros": [
-     [
-      -100.86,
-      -4.36,
-      41.46
-     ],
      [
       -100.86,
       -4.36,
@@ -1106,23 +983,16 @@
     "n": 21,
     "segmento": 6,
     "estado": [
-     "no",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      9.2,
      null,
      4.4
     ],
     "centros": [
-     [
-      78.37,
-      4.07,
-      -3.37
-     ],
      [
       78.37,
       4.07,
@@ -1144,23 +1014,16 @@
     "n": 22,
     "segmento": 4,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "medida"
     ],
     "mm": [
-     null,
      9.1,
      null,
      4.1
     ],
     "centros": [
-     [
-      43.07,
-      56.07,
-      8.53
-     ],
      [
       43.07,
       56.07,
@@ -1182,23 +1045,16 @@
     "n": 11,
     "segmento": 6,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "medida"
     ],
     "mm": [
-     null,
      8.3,
      null,
      6.8
     ],
     "centros": [
-     [
-      49.88,
-      -23.32,
-      -10.44
-     ],
      [
       49.88,
       -23.32,
@@ -1220,23 +1076,16 @@
     "n": 25,
     "segmento": 6,
     "estado": [
-     "no",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
+     8,
      null,
-     8.0,
-     null,
-     4.0
+     4
     ],
     "centros": [
-     [
-      61.97,
-      -3.43,
-      -13.27
-     ],
      [
       61.97,
       -3.43,
@@ -1255,25 +1104,19 @@
     ]
    },
    {
+    "n": 32,
     "segmento": 1,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
-     8.0,
+     8,
      null,
      null
     ],
     "centros": [
-     [
-      27.43,
-      -3.16,
-      16.05
-     ],
      [
       27.43,
       -3.16,
@@ -1295,13 +1138,11 @@
     "n": 28,
     "segmento": 4,
     "estado": [
-     "no",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      7.4,
      null,
      3.1
@@ -1321,34 +1162,23 @@
       32.57,
       37.37,
       8.53
-     ],
-     [
-      32.57,
-      37.37,
-      8.53
      ]
     ]
    },
    {
+    "n": 33,
     "segmento": 6,
     "estado": [
-     "no",
      "medida",
      "auto",
      "no"
     ],
     "mm": [
-     null,
      7.3,
      null,
      null
     ],
     "centros": [
-     [
-      78.6,
-      -17.45,
-      3.31
-     ],
      [
       78.6,
       -17.45,
@@ -1370,23 +1200,16 @@
     "n": 17,
     "segmento": 3,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "medida"
     ],
     "mm": [
-     null,
      7.3,
      null,
      4.9
     ],
     "centros": [
-     [
-      1.77,
-      49.07,
-      8.53
-     ],
      [
       1.77,
       49.07,
@@ -1408,23 +1231,16 @@
     "n": 27,
     "segmento": 4,
     "estado": [
-     "no",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      7.2,
      null,
      3.6
     ],
     "centros": [
-     [
-      8.17,
-      9.17,
-      70.83
-     ],
      [
       8.17,
       9.17,
@@ -1446,23 +1262,16 @@
     "n": 29,
     "segmento": 6,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "medida"
     ],
     "mm": [
-     null,
      7.2,
      null,
      2.1
     ],
     "centros": [
-     [
-      75.17,
-      3.77,
-      -6.27
-     ],
      [
       75.17,
       3.77,
@@ -1484,23 +1293,16 @@
     "n": 18,
     "segmento": 7,
     "estado": [
-     "no",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      7.1,
      null,
      4.8
     ],
     "centros": [
-     [
-      65.33,
-      -31.01,
-      16.97
-     ],
      [
       65.33,
       -31.01,
@@ -1519,15 +1321,14 @@
     ]
    },
    {
+    "n": 34,
     "segmento": 8,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      6.5,
      null,
      null
@@ -1547,24 +1348,18 @@
       58.03,
       49.85,
       56.75
-     ],
-     [
-      58.03,
-      49.85,
-      56.75
      ]
     ]
    },
    {
+    "n": 35,
     "segmento": 3,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      6.4,
      null,
      null
@@ -1584,24 +1379,18 @@
       -15.39,
       42.12,
       1.03
-     ],
-     [
-      -15.39,
-      42.12,
-      1.03
      ]
     ]
    },
    {
+    "n": 36,
     "segmento": 2,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      6.2,
      null,
      null
@@ -1621,24 +1410,18 @@
       -31.41,
       58.52,
       44.49
-     ],
-     [
-      -31.41,
-      58.52,
-      44.49
      ]
     ]
    },
    {
+    "n": 37,
     "segmento": 6,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      5.8,
      null,
      null
@@ -1658,24 +1441,18 @@
       76.45,
       -21.03,
       -42.72
-     ],
-     [
-      76.45,
-      -21.03,
-      -42.72
      ]
     ]
    },
    {
+    "n": 38,
     "segmento": 5,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      5.7,
      null,
      null
@@ -1695,61 +1472,49 @@
       57.79,
       11.03,
       -42.29
-     ],
-     [
-      57.79,
-      11.03,
-      -42.29
      ]
     ]
    },
    {
+    "n": 39,
     "segmento": 4,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      5.5,
      null,
      null
     ],
     "centros": [
      [
-      25.0,
+      25,
       47.7,
       -18.85
      ],
      [
-      25.0,
+      25,
       47.7,
       -18.85
      ],
      [
-      25.0,
-      47.7,
-      -18.85
-     ],
-     [
-      25.0,
+      25,
       47.7,
       -18.85
      ]
     ]
    },
    {
+    "n": 40,
     "segmento": 4,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      5.5,
      null,
      null
@@ -1769,34 +1534,23 @@
       19.38,
       57.44,
       5.27
-     ],
-     [
-      19.38,
-      57.44,
-      5.27
      ]
     ]
    },
    {
+    "n": 41,
     "segmento": 6,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      5.3,
      null,
      null
     ],
     "centros": [
-     [
-      41.74,
-      -12.92,
-      1.27
-     ],
      [
       41.74,
       -12.92,
@@ -1818,13 +1572,11 @@
     "n": 30,
     "segmento": 5,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "medida"
     ],
     "mm": [
-     null,
      5.2,
      null,
      2.1
@@ -1844,24 +1596,18 @@
       54.97,
       50.37,
       -28.67
-     ],
-     [
-      54.97,
-      50.37,
-      -28.67
      ]
     ]
    },
    {
+    "n": 42,
     "segmento": 2,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      4.7,
      null,
      null
@@ -1881,24 +1627,18 @@
       -14.61,
       40.31,
       66.15
-     ],
-     [
-      -14.61,
-      40.31,
-      66.15
      ]
     ]
    },
    {
+    "n": 43,
     "segmento": 5,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      4.5,
      null,
      null
@@ -1918,34 +1658,23 @@
       61.41,
       33.33,
       -41.85
-     ],
-     [
-      61.41,
-      33.33,
-      -41.85
      ]
     ]
    },
    {
+    "n": 44,
     "segmento": 4,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      4.4,
      null,
      null
     ],
     "centros": [
-     [
-      50.19,
-      58.79,
-      31.61
-     ],
      [
       50.19,
       58.79,
@@ -1967,13 +1696,11 @@
     "n": 20,
     "segmento": 5,
     "estado": [
-     "no",
      "medida",
      "auto",
      "medida"
     ],
     "mm": [
-     null,
      4.2,
      null,
      4.7
@@ -1985,11 +1712,6 @@
       -36.86
      ],
      [
-      59.5,
-      32.16,
-      -36.86
-     ],
-     [
       60.17,
       32.37,
       -36.57
@@ -2002,15 +1724,14 @@
     ]
    },
    {
+    "n": 45,
     "segmento": 5,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      4.2,
      null,
      null
@@ -2030,24 +1751,18 @@
       55.83,
       33.17,
       -32.64
-     ],
-     [
-      55.83,
-      33.17,
-      -32.64
      ]
     ]
    },
    {
+    "n": 46,
     "segmento": 8,
     "estado": [
-     "no",
      "medida",
      "auto",
      "no"
     ],
     "mm": [
-     null,
      4.2,
      null,
      null
@@ -2067,24 +1782,18 @@
       56.38,
       20.03,
       62.64
-     ],
-     [
-      56.38,
-      20.03,
-      62.64
      ]
     ]
    },
    {
+    "n": 47,
     "segmento": 6,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      4.1,
      null,
      null
@@ -2104,24 +1813,18 @@
       32.98,
       -2.2,
       -6.44
-     ],
-     [
-      32.98,
-      -2.2,
-      -6.44
      ]
     ]
    },
    {
+    "n": 48,
     "segmento": 2,
     "estado": [
-     "no",
      "medida",
      "auto",
      "no"
     ],
     "mm": [
-     null,
      4.1,
      null,
      null
@@ -2141,24 +1844,18 @@
       -52.22,
       41.04,
       43.15
-     ],
-     [
-      -52.22,
-      41.04,
-      43.15
      ]
     ]
    },
    {
+    "n": 49,
     "segmento": 2,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      4.1,
      null,
      null
@@ -2178,24 +1875,18 @@
       -87.16,
       26.38,
       38.02
-     ],
-     [
-      -87.16,
-      26.38,
-      38.02
      ]
     ]
    },
    {
+    "n": 50,
     "segmento": 5,
     "estado": [
-     "no",
      "medida",
      "auto",
      "no"
     ],
     "mm": [
-     null,
      4.1,
      null,
      null
@@ -2215,24 +1906,18 @@
       68.75,
       28.63,
       -41.45
-     ],
-     [
-      68.75,
-      28.63,
-      -41.45
      ]
     ]
    },
    {
+    "n": 51,
     "segmento": 7,
     "estado": [
-     "no",
      "medida",
      "auto",
      "no"
     ],
     "mm": [
-     null,
      3.8,
      null,
      null
@@ -2252,24 +1937,18 @@
       82.13,
       -56.77,
       9.1
-     ],
-     [
-      82.13,
-      -56.77,
-      9.1
      ]
     ]
    },
    {
+    "n": 52,
     "segmento": 6,
     "estado": [
-     "no",
      "medida",
      "auto",
      "no"
     ],
     "mm": [
-     null,
      3.7,
      null,
      null
@@ -2289,24 +1968,18 @@
       84.94,
       9.33,
       -36.12
-     ],
-     [
-      84.94,
-      9.33,
-      -36.12
      ]
     ]
    },
    {
+    "n": 53,
     "segmento": 8,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      3.4,
      null,
      null
@@ -2315,35 +1988,29 @@
      [
       54.48,
       36.12,
-      63.0
+      63
      ],
      [
       54.48,
       36.12,
-      63.0
+      63
      ],
      [
       54.48,
       36.12,
-      63.0
-     ],
-     [
-      54.48,
-      36.12,
-      63.0
+      63
      ]
     ]
    },
    {
+    "n": 54,
     "segmento": 2,
     "estado": [
-     "no",
      "medida",
      "auto",
      "no"
     ],
     "mm": [
-     null,
      3.3,
      null,
      null
@@ -2363,34 +2030,23 @@
       -79.89,
       32.22,
       35.66
-     ],
-     [
-      -79.89,
-      32.22,
-      35.66
      ]
     ]
    },
    {
+    "n": 55,
     "segmento": 4,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      3.2,
      null,
      null
     ],
     "centros": [
-     [
-      12.32,
-      49.06,
-      -12.37
-     ],
      [
       12.32,
       49.06,
@@ -2409,25 +2065,19 @@
     ]
    },
    {
+    "n": 56,
     "segmento": 6,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "no"
     ],
     "mm": [
-     null,
      3.2,
      null,
      null
     ],
     "centros": [
-     [
-      70.45,
-      -45.38,
-      4.76
-     ],
      [
       70.45,
       -45.38,
@@ -2449,13 +2099,11 @@
     "n": 31,
     "segmento": 6,
     "estado": [
-     "no",
      "medida",
      "estimada",
      "medida"
     ],
     "mm": [
-     null,
      3.2,
      null,
      1.7
@@ -2475,34 +2123,23 @@
       59.57,
       4.77,
       -17.47
-     ],
-     [
-      59.57,
-      4.77,
-      -17.47
      ]
     ]
    },
    {
+    "n": 57,
     "segmento": 8,
     "estado": [
-     "no",
      "medida",
      "auto",
      "no"
     ],
     "mm": [
-     null,
      3.1,
      null,
      null
     ],
     "centros": [
-     [
-      72.03,
-      10.99,
-      66.16
-     ],
      [
       72.03,
       10.99,
@@ -2526,21 +2163,14 @@
     "estado": [
      "no",
      "no",
-     "no",
      "auto"
     ],
     "mm": [
      null,
      null,
-     null,
      null
     ],
     "centros": [
-     [
-      79.07,
-      14.27,
-      17.93
-     ],
      [
       79.07,
       14.27,
@@ -2563,22 +2193,15 @@
     "segmento": 8,
     "estado": [
      "no",
-     "no",
      "auto",
      "auto"
     ],
     "mm": [
      null,
      null,
-     null,
      null
     ],
     "centros": [
-     [
-      57.97,
-      45.77,
-      53.93
-     ],
      [
       57.97,
       45.77,
@@ -2597,15 +2220,14 @@
     ]
    },
    {
+    "n": 58,
     "segmento": 1,
     "estado": [
      "no",
-     "no",
      "auto",
      "no"
     ],
     "mm": [
-     null,
      null,
      null,
      null
@@ -2625,34 +2247,23 @@
       24.83,
       -15.43,
       42.15
-     ],
-     [
-      24.83,
-      -15.43,
-      42.15
      ]
     ]
    },
    {
+    "n": 59,
     "segmento": 5,
     "estado": [
      "no",
-     "no",
      "auto",
      "no"
     ],
     "mm": [
      null,
      null,
-     null,
      null
     ],
     "centros": [
-     [
-      82.59,
-      29.78,
-      -21.38
-     ],
      [
       82.59,
       29.78,
@@ -2671,9 +2282,9 @@
     ]
    },
    {
+    "n": 60,
     "segmento": 8,
     "estado": [
-     "no",
      "no",
      "auto",
      "no"
@@ -2681,15 +2292,9 @@
     "mm": [
      null,
      null,
-     null,
      null
     ],
     "centros": [
-     [
-      74.72,
-      43.96,
-      18.38
-     ],
      [
       74.72,
       43.96,

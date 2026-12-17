@@ -5,7 +5,7 @@
  * con los datos que ya enseña /lesiones; el del 1-dic, con cortes, sale de `visor3d web-estudio` (Polaris), sin identificadores.
  */
 import datos from '~/data/higado.json'
-import { ROMANO, type EscenaHigado } from '~/utils/higado'
+import { ROMANO, type EscenaHigado, type LesionHigado } from '~/utils/higado'
 
 const escena = datos as unknown as EscenaHigado
 const BASE = escena.cortes ? '/higado-tc/' : '/lesiones/higado/'
@@ -24,6 +24,9 @@ defineOgImage('Default.takumi', { title: titulo, description: descripcion })
 
 const elegido = ref<number | null>(null)
 const verAntes = ref(true)
+// en el móvil la lista empieza corta; en el ordenador va entera, con su propio desplazamiento
+const CORTA = 10
+const todas = ref(false)
 const diana = escena.lesiones.find((l) => l.posible_diana)
 const mm = (v: number) => v.toLocaleString(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const enFecha = (f: string, o: Intl.DateTimeFormatOptions) => new Date(f + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { ...o, timeZone: 'UTC' })
@@ -47,10 +50,18 @@ function teclaBarra(e: KeyboardEvent) {
 }
 const suDia = computed(() => enFecha(fechas[dia.value]!, { day: 'numeric', month: 'long', year: 'numeric' }))
 const automatica = computed(() => !!escena.evolucion.pruebas[dia.value]?.automatica)
-const medidas = computed(() => new Intl.ListFormat(locale.value).format(escena.evolucion.pruebas.filter((p) => !p.automatica).map((p) => enFecha(p.fecha, { month: 'long' }))))
-const avisoAuto = computed(() => L(`Contornos automáticos; los más tenues, estimados. Medidas una a una por un radiólogo: ${medidas.value}.`, `Automatic outlines; the faintest are estimated. Measured one by one by a radiologist: ${medidas.value}.`))
+const avisoAuto = computed(() => L('Contornos automáticos, no comparables con los medidos; los más tenues, estimados.', 'Automatic outlines, not comparable with the measured ones; the faintest are estimated.'))
 const corta = (i: number) => enFecha(fechas[i]!, { day: 'numeric', month: 'short' })
-const alterna = (n: number) => { momento.value = HOY; elegido.value = elegido.value === n ? null : n }
+const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n }
+// la lista es la de la prueba que marca la barra; cada lesión conserva su número en todas (Miriam, 17-dic-2026)
+const iAntes = fechas.indexOf(escena.antes?.fecha ?? '')
+const filas = computed(() => dia.value === HOY
+  ? escena.lesiones.map((l) => ({ n: l.n, segmento: l.segmento, antes: l.antes_mm, ahora: l.mm as number | undefined, l: l as LesionHigado | undefined }))
+  : escena.evolucion.pistas.filter((p) => p.estado[dia.value] !== 'no').map((p) => {
+    const l = escena.lesiones.find((x) => x.n === p.n)
+    return { n: p.n, segmento: p.segmento, antes: p.mm[iAntes] ?? undefined, ahora: l?.mm, l }
+  }).sort((a, b) => (b.antes ?? 0) - (a.antes ?? 0) || a.n - b.n))
+watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === elegido.value)) elegido.value = null })
 </script>
 
 <template>
@@ -61,7 +72,7 @@ const alterna = (n: number) => { momento.value = HOY; elegido.value = elegido.va
       <!-- el mismo hueco para las dos: nada salta al mover la barra -->
       <div v-if="baja" class="hig__baja">
         <p :class="{ 'hig__baja--no': dia !== HOY }">
-          <b>{{ L(`En torno a un ${baja.volumen} % menos de enfermedad visible en el hígado`, `About ${baja.volumen}% less visible disease in the liver`) }}</b>
+          <b>{{ L(`En torno a un ${baja.volumen} % menos de enfermedad visible en el hígado`, `Visible liver disease down by about ${baja.volumen}%`) }}</b>
           {{ L(`Volumen estimado, de ${mesAntes} a ${mesAhora}`, `Estimated volume, ${mesAntes} to ${mesAhora}`) }}
         </p>
         <p :class="{ 'hig__baja--no': !automatica }">{{ avisoAuto }}</p>
@@ -83,7 +94,7 @@ const alterna = (n: number) => { momento.value = HOY; elegido.value = elegido.va
       <label v-if="dia > 0" class="hig__malla">
         <input v-model="verAntes" type="checkbox">
         <svg width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6.5" /><path d="M1.5 8h13M8 1.5v13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" /></svg>
-        {{ L(`Malla: la prueba anterior, ${corta(dia - 1)}`, `Mesh: the previous scan, ${corta(dia - 1)}`) }}
+        {{ L('Malla', 'Mesh') }}: {{ corta(dia - 1) }}{{ escena.evolucion.pruebas[dia - 1]?.automatica ? L(', contorno automático', ', automatic outline') : '' }}
       </label>
     </div>
     <div v-if="escena.cortes" class="hig__cortes">
@@ -93,27 +104,32 @@ const alterna = (n: number) => { momento.value = HOY; elegido.value = elegido.va
       <div v-if="diana" class="hig__diana">
         <button type="button" class="hig__fila" :aria-pressed="elegido === diana.n" @click="alterna(diana.n)">
           <b><span class="hig__punto" aria-hidden="true" />{{ L('Posible diana de biopsia', 'Possible biopsy target') }}</b>
-          <span>{{ L('Lesión', 'Lesion') }} {{ diana.n }} · {{ L('segmento', 'segment') }} {{ ROMANO[diana.segmento ?? 0] }} · {{ mm(diana.mm) }} mm{{ diana.antes_mm ? L(` (${mm(diana.antes_mm)} en ${mesAntes})`, ` (${mm(diana.antes_mm)} in ${mesAntes})`) : '' }}</span>
+          <span>{{ L('Lesión', 'Lesion') }} {{ diana.n }} · {{ L('segmento', 'segment') }} {{ ROMANO[diana.segmento ?? 0] }} · {{ mm(diana.mm) }} mm {{ L('en', 'in') }} {{ mesAhora }}{{ diana.antes_mm ? L(` (${mm(diana.antes_mm)} en ${mesAntes})`, ` (${mm(diana.antes_mm)} in ${mesAntes})`) : '' }}</span>
         </button>
       </div>
-      <p id="higado-lista" class="hig__rotulo">{{ L('Lesiones, por tamaño', 'Lesions, by size') }}</p>
+      <p id="higado-lista" class="hig__rotulo">{{ automatica ? L(`Lesiones, por tamaño en ${mesAntes}`, `Lesions, by size in ${mesAntes}`) : L(`${filas.length} lesiones, por tamaño`, `${filas.length} lesions, by size`) }}</p>
       <p class="hig__fila--tabla hig__columnas" aria-hidden="true">
         <span>{{ L('N.º', 'No.') }}</span><span>{{ conSegmento ? L('Segmento', 'Segment') : '' }}</span>
-        <span>{{ escena.antes ? L(`${mesCorto(escena.antes.fecha)} y ${mesCorto(escena.fecha)}`, `${mesCorto(escena.antes.fecha)} and ${mesCorto(escena.fecha)}`) : L('Tamaño', 'Size') }}</span>
+        <span><span v-if="escena.antes" class="hig__fue">{{ mesCorto(escena.antes.fecha) }}</span><span class="hig__es">{{ escena.antes ? mesCorto(escena.fecha) : L('Tamaño', 'Size') }}</span></span>
       </p>
       <ol class="hig__filas" aria-labelledby="higado-lista">
-        <li v-for="l in escena.lesiones" :key="l.n">
+        <li v-for="(l, i) in filas" :key="l.n" :class="{ 'hig__resto': i >= CORTA && !todas && elegido !== l.n }">
           <button type="button" class="hig__fila hig__fila--tabla" :aria-pressed="elegido === l.n" @click="alterna(l.n)">
             <span><span class="sr-only">{{ L('Lesión ', 'Lesion ') }}</span>{{ l.n }}</span>
             <span v-if="!conSegmento" />
             <span v-else><span class="sr-only">{{ L('segmento ', 'segment ') }}</span>{{ ROMANO[l.segmento ?? 0] || '—' }}</span>
-            <span><span v-if="l.antes_mm" class="hig__fue"><span class="sr-only">{{ L(`en ${mesAntes}, `, `in ${mesAntes}, `) }}</span>{{ mm(l.antes_mm) }}<span class="sr-only">{{ L(' mm; ahora, ', ' mm; now, ') }}</span></span><span class="hig__es">{{ aprox(l) ? '≈ ' : '' }}{{ mm(l.mm) }} mm</span><span v-if="aprox(l)" class="sr-only">, {{ l.sin_confirmar ? L('sin confirmar', 'unconfirmed') : L('medida automática', 'automatic measurement') }}</span></span>
+            <span>
+              <span v-if="l.antes" class="hig__fue"><span class="sr-only">{{ L(`en ${mesAntes}, `, `in ${mesAntes}, `) }}</span>{{ mm(l.antes) }}<span class="sr-only">{{ L(' mm; ahora, ', ' mm; now, ') }}</span></span><span v-else-if="escena.antes" class="hig__fue" aria-hidden="true">—</span>
+              <span v-if="l.ahora" class="hig__es">{{ l.l && aprox(l.l) ? '≈ ' : '' }}{{ mm(l.ahora) }} mm</span><span v-else class="hig__es"><span aria-hidden="true">—</span><span class="sr-only">{{ L('ya no se ve', 'no longer visible') }}</span></span>
+              <span v-if="l.l && aprox(l.l)" class="sr-only">, {{ l.l.sin_confirmar ? L('sin confirmar', 'unconfirmed') : L('medida automática', 'automatic measurement') }}</span>
+            </span>
           </button>
         </li>
       </ol>
+      <button v-if="!todas && filas.length > CORTA" type="button" class="hig__fila hig__todas" @click="todas = true">{{ L(`Ver las ${filas.length}`, `Show all ${filas.length}`) }}</button>
     </div>
     <p class="hig__pie">
-      {{ L(`Medidas de un radiólogo; ≈, automáticas. Hígado y venas, del TC de ${mesAhora}.`, `Measured by a radiologist; ≈, automatic. Liver and veins from the ${mesAhora} CT.`) }}
+      {{ L(`Medidas de un radiólogo, en lectura informal; ≈, automáticas. Hígado y venas, del TC de ${mesAhora}.`, `Measured by a radiologist, informal reading; ≈, automatic. Liver and veins from the ${mesAhora} CT.`) }}
       <NuxtLink :to="localePath({ name: 'lesiones' })" class="link-inline">{{ L('Mama, hígado y hueso', 'Breast, liver and bone') }}</NuxtLink>
     </p>
   </section>
@@ -121,7 +137,7 @@ const alterna = (n: number) => { momento.value = HOY; elegido.value = elegido.va
 
 <style scoped>
 /* ds-exc: violeta del segmento, el mismo código que la herramienta de biopsia (lo pidió Miriam el 17-dic-2026) */
-.hig { --hig-diana: var(--color-bg); --hig-lesion: color-mix(in srgb, var(--color-cta) 62%, var(--color-bg)); --hig-segmento: var(--color-miriam-claro); display: grid; gap: var(--sp-16); padding: var(--sp-16); border-radius: 0; grid-template-columns: minmax(0, 1fr); }
+.hig { --hig-diana: var(--color-cta); --hig-lesion: color-mix(in srgb, var(--color-cta) 34%, var(--color-bg)); --hig-segmento: var(--color-miriam-claro); display: grid; gap: var(--sp-16); padding: var(--sp-16); border-radius: 0; grid-template-columns: minmax(0, 1fr); }
 .hig p { margin: 0; }
 .hig__cabeza p, .hig__pie { font-size: var(--texto-xs); line-height: 1.5; }
 .hig__modelo { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: calc(84vw + 5.5rem); max-height: 36rem; }
@@ -143,8 +159,8 @@ const alterna = (n: number) => { momento.value = HOY; elegido.value = elegido.va
 .hig__malla svg { color: var(--hig-lesion); }
 label.hig__malla { cursor: pointer; }
 .hig .hig__columnas { display: grid; gap: var(--sp-4); padding: 0 var(--sp-12) var(--sp-4); font-size: var(--texto-xs); }
-.hig__es { display: inline-block; min-width: 4.6em; text-align: right; }
-.hig__fue { display: inline-block; min-width: 3.2em; margin-right: var(--sp-12); text-align: right; }
+.hig__es { display: inline-block; min-width: calc(4.6 * var(--texto-sm)); text-align: right; }
+.hig__fue { display: inline-block; min-width: calc(3.2 * var(--texto-sm)); margin-right: var(--sp-12); text-align: right; }
 .hig__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 .hig__diana { display: grid; gap: var(--sp-8); margin-bottom: var(--sp-16); font-size: var(--texto-sm); }
 .hig .hig__rotulo { margin: 0 0 var(--sp-8); font: 600 var(--texto-sm) / 1.3 var(--font-body); color: inherit; }
@@ -154,6 +170,8 @@ label.hig__malla { cursor: pointer; }
 .hig__fila[aria-pressed="true"] { background: var(--seleccionado-bg); color: var(--seleccionado-text); border-color: currentColor; }
 .hig__fila:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -2px; }
 @media (hover: hover) and (pointer: fine) { .hig__fila:not([aria-pressed="true"]):hover { background: var(--secundario-hover); } }
+.hig .hig__todas { margin-top: var(--sp-8); align-content: center; text-align: center; }
+@media (max-width: 1023.98px) { .hig__resto { display: none; } }
 .hig__pie { max-width: var(--measure); text-wrap: pretty; }
 @media (min-width: 1024px) {
   .hig { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.2fr) minmax(20rem, 1fr) 16rem; gap: var(--sp-16) var(--sp-24); height: max(40rem, calc(100svh - 7rem)); padding: var(--sp-24); }
@@ -161,9 +179,10 @@ label.hig__malla { cursor: pointer; }
   .hig__modelo { grid-area: 2 / 1; height: auto; max-height: none; }
   .hig__cortes { grid-area: 2 / 2; align-self: center; }
   .hig__lista { grid-area: 1 / 3 / 3 / 4; display: flex; flex-direction: column; min-height: 0; }
+  .hig .hig__todas { display: none; }
   .hig__filas { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
   .hig__pie { grid-area: 3 / 1 / 4 / 4; max-width: var(--measure); }
-  .hig__clave { grid-area: 2 / 1; align-self: start; justify-self: start; z-index: 1; }
+  .hig__clave { grid-area: 2 / 1; align-self: start; justify-self: start; z-index: 1; padding-right: var(--sp-12); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 78%, transparent); }
   .hig--sin-cortes .hig__modelo { grid-area: 2 / 1 / 3 / 3; }
 }
 </style>

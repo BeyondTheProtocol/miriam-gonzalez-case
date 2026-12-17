@@ -21,7 +21,8 @@ const en = (p: Plano) => {
   return Math.min(c.forma[k] - 1, Math.max(0, v))
 }
 const donde = reactive<Record<Plano, number>>({ axial: en('axial'), coronal: en('coronal'), sagital: en('sagital') })
-watch(elegido, (n) => { if (n != null) for (const p of PLANOS) donde[p] = en(p) })
+// una lesión que ya no está en este TC no mueve los cortes
+watch(elegido, (n) => { if (props.escena.lesiones.some((l) => l.n === n)) for (const p of PLANOS) donde[p] = en(p) })
 
 const vol = shallowRef<Uint8Array | null>(null)
 const seg = shallowRef<Uint8Array | null>(null)
