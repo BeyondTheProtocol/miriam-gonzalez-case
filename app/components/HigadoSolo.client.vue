@@ -14,7 +14,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
 import type { EscenaHigado, LesionHigado } from '~/utils/higado'
 
-const props = defineProps<{ base: string; escena: EscenaHigado; alt: string }>()
+const props = defineProps<{ base: string; escena: EscenaHigado; alt: string; verAntes?: boolean }>()
 const emit = defineEmits<{ fallo: [] }>()
 const elegido = defineModel<number | null>({ default: null })
 const idAyuda = useId()
@@ -82,6 +82,11 @@ const lesionSinAO = () => { const m = lesionMat(); m.vertexColors = false; retur
    por otro motivo más importante»). Las que solo tienen sitio y tamaño van como esfera, y el pie de la página lo dice. La posible
    diana se señala con un rótulo, no con otro color. */
 
+/* Cómo era cada lesión en el TC anterior: solo su malla de alambre, encima de la de ahora (Miriam, 17-dic-2026: «verlo como estaba antes,
+   superpuesto»). Se ve la reducción sin saltar de una fecha a otra. No se toca ni se elige: es una referencia. */
+const antes = new THREE.Group()
+const alambre = new THREE.MeshBasicMaterial({ color: 0xf5efe6, wireframe: true, transparent: true, opacity: 0.32, depthWrite: false })
+watch(() => props.verAntes, (v) => { antes.visible = !!v; pinta = true }, { immediate: true })
 async function geometria(url: string) {
   const g = await new PLYLoader().loadAsync(url)
   g.applyMatrix4(RAS_A_THREE); g.computeVertexNormals(); g.computeBoundingSphere(); return g
@@ -244,7 +249,13 @@ async function init() {
       tocables[i] = m; sitio.set(m, l)
       if (l.posible_diana) mallaDiana = m
     }),
+    ...(esc.antes?.lesiones ?? []).map(async (l) => {
+      const m = new THREE.Mesh(l.malla ? await geometria(props.base + l.malla) : new THREE.SphereGeometry(l.mm / 2, 14, 10), alambre)
+      if (!l.malla) m.position.set(...l.centro).applyMatrix4(RAS_A_THREE)
+      m.renderOrder = 2; antes.add(m)
+    }),
   ])
+  escena.add(antes)
   limpiaCapsula(gh)
   pon(gh, capsula(THREE.BackSide), 3); pon(gh, capsula(THREE.FrontSide), 4)
   radio = gh.boundingSphere!.radius

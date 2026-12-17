@@ -15,7 +15,9 @@ export interface LesionHigado {
   posible_diana?: boolean
 }
 export interface CortesHigado { fichero: string; forma: [number, number, number]; paso_mm: [number, number, number]; origen: [number, number, number] }
-export interface EscenaHigado { fecha: string; mallas: Record<string, string>; lesiones: LesionHigado[]; cortes?: CortesHigado }
+export interface EscenaHigado { fecha: string; mallas: Record<string, string>; lesiones: LesionHigado[]; cortes?: CortesHigado
+  /** las lesiones de un TC anterior, ya llevadas a su sitio en este (alineación aproximada) */
+  antes?: { fecha: string; lesiones: { mm: number; centro: [number, number, number]; malla?: string; posible_diana?: boolean }[] } }
 
 export type Plano = 'axial' | 'coronal' | 'sagital'
 /* Cada plano: el eje que se recorre, el que va de izquierda a derecha y el que va de arriba abajo. Los tres se miran como los mira

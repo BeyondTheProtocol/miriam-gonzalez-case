@@ -23,9 +23,13 @@ useSeoMeta({
 defineOgImage('Default.takumi', { title: titulo, description: descripcion })
 
 const elegido = ref<number | null>(null)
+const verAntes = ref(true)
+const dianaAntes = escena.antes?.lesiones.find((l) => l.posible_diana)
 const diana = escena.lesiones.find((l) => l.posible_diana)
 const mm = (v: number) => v.toLocaleString(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-const fecha = computed(() => new Date(escena.fecha + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }))
+const enFecha = (f: string, o: Intl.DateTimeFormatOptions) => new Date(f + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { ...o, timeZone: 'UTC' })
+const fecha = computed(() => enFecha(escena.fecha, { day: 'numeric', month: 'long', year: 'numeric' }))
+const mesAntes = computed(() => (escena.antes ? enFecha(escena.antes.fecha, { month: 'long' }) : ''))
 const alt = computed(() => L(`Hígado de Miriam en 3D, desde su TC del ${fecha.value}, con los vasos, la vesícula y las lesiones`,
   `Miriam’s liver in 3D, from her CT of ${fecha.value}, with the vessels, the gallbladder and the lesions`))
 const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n }
@@ -39,9 +43,12 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
     </header>
     <div class="hig__modelo">
       <ClientOnly>
-        <HigadoSolo v-model="elegido" :base="BASE" :escena="escena" :alt="alt" />
+        <HigadoSolo v-model="elegido" :base="BASE" :escena="escena" :alt="alt" :ver-antes="verAntes" />
         <template #fallback><span class="visor__carga anima-esencial hig__carga" aria-hidden="true" /></template>
       </ClientOnly>
+      <Segmentado
+        v-if="escena.antes" class="hig__antes" modo="toggle" :etiqueta="L('Comparar', 'Compare')" :model-value="verAntes ? ['antes'] : []"
+        :opciones="[{ valor: 'antes', etiqueta: L(`Cómo era en ${mesAntes}`, `How it was in ${mesAntes}`) }]" @update:model-value="verAntes = $event.length > 0" />
     </div>
     <div v-if="escena.cortes" class="hig__cortes">
       <ClientOnly><HigadoCorte v-model="elegido" :base="BASE" :escena="escena" /></ClientOnly>
@@ -50,7 +57,7 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
       <div v-if="diana" class="hig__diana">
         <button type="button" class="hig__fila" :aria-pressed="elegido === diana.n" @click="alterna(diana.n)">
           <b>{{ L('Posible diana de biopsia', 'Possible biopsy target') }}</b>
-          <span>{{ L('Lesión', 'Lesion') }} {{ diana.n }} · {{ L('segmento', 'segment') }} {{ ROMANO[diana.segmento ?? 0] }} · {{ mm(diana.mm) }} mm</span>
+          <span>{{ L('Lesión', 'Lesion') }} {{ diana.n }} · {{ L('segmento', 'segment') }} {{ ROMANO[diana.segmento ?? 0] }} · {{ mm(diana.mm) }} mm{{ dianaAntes ? L(` (${mm(dianaAntes.mm)} en ${mesAntes})`, ` (${mm(dianaAntes.mm)} in ${mesAntes})`) : '' }}</span>
         </button>
         <p>{{ L('Según un radiólogo, casi seguro la misma que se biopsió en agosto. La diana la decide el equipo médico.', 'According to a radiologist, almost certainly the one biopsied in August. The medical team decides the target.') }}</p>
       </div>
@@ -71,6 +78,7 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
         'Sizes from the report and from a radiologist’s informal reading; ≈, automatic measurement. The spheres show position and size, not shape. A support tool, not a diagnosis.') }}</template>
       <template v-else>{{ L('Tamaños de la lectura informal de un radiólogo, que no es un informe firmado; ≈, detección automática sin confirmar. Segmentos aproximados. Las esferas dan sitio y tamaño, no forma. Apoyo, no diagnóstico.',
         'Sizes from a radiologist’s informal reading, which is not a signed report; ≈, automatic detection, unconfirmed. Segments are approximate. The spheres show position and size, not shape. A support tool, not a diagnosis.') }}</template>
+      <template v-if="escena.antes">{{ ' ' }}{{ L(`La malla clara es cómo era cada lesión en ${mesAntes}; la superposición es aproximada.`, `The light mesh is how each lesion was in ${mesAntes}; the overlay is approximate.`) }}</template>
       {{ ' ' }}<NuxtLink :to="localePath({ name: 'lesiones' })" class="link-inline">{{ L('Mama, hígado y hueso', 'Breast, liver and bone') }}</NuxtLink>
     </p>
   </section>
@@ -81,6 +89,7 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
 .hig p { margin: 0; }
 .hig__cabeza p, .hig__pie { font-size: var(--texto-xs); line-height: 1.5; }
 .hig__modelo { position: relative; height: 96vw; max-height: 34rem; }
+.hig__antes { position: absolute; left: 0; bottom: 0; }
 .hig__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 .hig__diana { display: grid; gap: var(--sp-8); margin-bottom: var(--sp-16); font-size: var(--texto-sm); }
 .hig .hig__rotulo { margin: 0 0 var(--sp-8); font: 600 var(--texto-sm) / 1.3 var(--font-body); color: inherit; }
