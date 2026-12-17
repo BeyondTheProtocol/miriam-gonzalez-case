@@ -338,7 +338,8 @@ const info = computed(() => {
   if (previa) datos[0] += ` (${mm ? previa : previa.replace(/^[\d.,]+/, (v) => `${v} mm`)})`
   if (d !== HOY || !l) return { o, titulo, datos }
   const p = l.pet, vecino = p?.dudoso ? L(', con un foco más activo al lado', ', with a more active focus beside it') : ''
-  if (p) datos.push((p.suvmax != null ? `SUVmax ${num(p.suvmax)}` : L('SUV: como el del hígado', 'SUV: same as the liver')) + vecino)
+  const suPet = props.escena.pet ? ` (PET, ${new Date(props.escena.pet.fecha + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' })})` : ''
+  if (p) datos.push((p.suvmax != null ? `SUVmax ${num(p.suvmax)}` : L('SUV: como el del hígado', 'SUV: same as the liver')) + suPet + vecino)
   else if (props.escena.pet) datos.push(L('SUV sin medir', 'SUV not measured'))
   return { o, titulo, datos }
 })
@@ -516,7 +517,7 @@ onBeforeUnmount(() => {
 .hs__ficha { position: absolute; left: 0; top: 0; visibility: hidden; display: grid; gap: 2px; max-width: 18rem; padding: var(--sp-8) var(--sp-12); border-radius: var(--radius-btn); background: var(--escena-texto); color: var(--escena-fondo); font: 400 var(--texto-xs) / 1.35 var(--font-body); font-variant-numeric: tabular-nums; pointer-events: none; z-index: 2; }
 /* .hs delante: los botones globales de la web llevan su propio fondo */
 .hs .hs__mandos { position: absolute; right: 0; bottom: 0; display: grid; }
-.hs .hs__mandos button { display: grid; place-items: center; width: var(--control-min); height: var(--control-min); padding: 0; border: 0; border-radius: var(--radius-btn); background: transparent; color: var(--escena-texto); cursor: pointer; }
+.hs .hs__mandos button { display: grid; place-items: center; width: var(--control-min); height: var(--control-min); padding: 0; border: 0; border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 72%, transparent); color: var(--escena-texto); cursor: pointer; }
 .hs .hs__mandos button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -2px; }
 .hs__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 </style>

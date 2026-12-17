@@ -69,7 +69,7 @@ onMounted(async () => {
     <template v-else>
       <div v-for="v in vistas" :key="v.p" class="hc__vista" :class="`hc__vista--${v.p}`">
         <p class="hc__titulo">
-          <b>{{ nombre(v.p) }}<template v-if="v.p === 'axial'"> · {{ dia }}</template></b>
+          <b>{{ nombre(v.p) }} · {{ dia }}</b>
           <span v-if="v.imagen">{{ L(`Serie ${c.imagen!.serie}, imagen ≈ ${v.imagen}`, `Series ${c.imagen!.serie}, image ≈ ${v.imagen}`) }}</span>
         </p>
         <div class="hc__marco">
