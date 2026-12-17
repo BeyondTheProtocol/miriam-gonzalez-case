@@ -38,8 +38,8 @@ const altFija = computed(() => L(
       <h1 id="higado-titulo" class="h3-seccion">{{ titulo() }}</h1>
       <p>
         <template v-if="fallo">{{ L('TC del 8 de septiembre de 2026. Imagen fija: el 3D no ha podido cargarse en este navegador.', 'CT from 8 September 2026. Still image: the 3D could not load in this browser.') }}</template>
-        <template v-else>{{ L('TC del 8 de septiembre de 2026. Bultos crema: lesiones que detectó la IA y revisó un radiólogo. Esferas translúcidas: las que marcó solo el radiólogo; dan sitio y tamaño, no forma. Vasos en azul y violeta; vesícula en verde. Lectura informal, sin informe firmado. Apoyo, no diagnóstico.',
-          'CT from 8 September 2026. Cream lumps: lesions detected by AI and reviewed by a radiologist. See-through spheres: those marked only by the radiologist; they show position and size, not shape. Vessels in blue and violet; gallbladder in green. Informal reading, no signed report. A support tool, not a diagnosis.') }}</template>
+        <template v-else>{{ L('TC del 8 de septiembre de 2026. Lesiones en crema, según la lectura informal de un radiólogo, que no es un informe firmado; las esferas dan sitio y tamaño, no forma. Vasos en azul y violeta; vesícula en verde. Apoyo, no diagnóstico.',
+          'CT from 8 September 2026. Lesions in cream, from a radiologist’s informal reading, which is not a signed report; the spheres show position and size, not shape. Vessels in blue and violet; gallbladder in green. A support tool, not a diagnosis.') }}</template>
         {{ ' ' }}<NuxtLink :to="localePath({ name: 'lesiones' })" class="link-inline">{{ L('Medidas y PET', 'Measurements and PET') }}</NuxtLink>
       </p>
     </div>

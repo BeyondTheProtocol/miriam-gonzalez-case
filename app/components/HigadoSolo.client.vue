@@ -47,8 +47,8 @@ const escena = new THREE.Scene()
 const camara = new THREE.PerspectiveCamera(26, 1, 1, 5000)
 let radio = 100
 const apagar = { value: 0 }              // 0 = hígado entero; 1 = con una lesión elegida, la cápsula y los vasos ceden
-const tocables: THREE.Mesh[] = []        // primero las detectadas por la IA, en el orden de escena.json; después las marcas
-let cuantasIA = 0
+const tocables: THREE.Mesh[] = []        // primero las que tienen forma medida, en el orden de escena.json; después las esferas
+let conForma = 0
 let elegida: THREE.Mesh | null = null
 let vuelo: { de: THREE.Vector3; a: THREE.Vector3; objDe: THREE.Vector3; objA: THREE.Vector3; t0: number; ms: number; apDe: number; apA: number } | null = null
 
@@ -76,12 +76,12 @@ const VASOS: Record<string, () => THREE.Material> = {
   porta: () => vaso(0x6a48cf), vasos: () => vaso(0x3a78e6), vci: () => vaso(0x2350c0),
   vesicula: () => new THREE.MeshPhysicalMaterial({ ...AO, color: 0x6f9a3a, roughness: 0.25, clearcoat: 1, transparent: true, opacity: 0.6, depthWrite: false }),
 }
-// Un solo color para todas las lesiones: sin leyenda al lado, dos colores pedirían una explicación.
 const CREMA = new THREE.Color(0xf0d9ab)
 const lesionMat = () => new THREE.MeshPhysicalMaterial({ ...AO, color: CREMA, roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.15, emissive: 0x7a4e1c, emissiveIntensity: 0.3 })
-/* Las marcas que solo puso el radiólogo: de ellas se conoce el sitio y la medida, no la forma. Van como esfera lisa y
-   translúcida, sin parecer una forma medida. No en alambre: en el visor de evolución el alambre es el tamaño en la fecha anterior. */
-const marcaMat = () => new THREE.MeshPhysicalMaterial({ color: CREMA, roughness: 0.6, transparent: true, opacity: 0.34, depthWrite: false })
+const lesionSinAO = () => { const m = lesionMat(); m.vertexColors = false; return m }   // las esferas no traen color de vértice
+/* Todas las lesiones se pintan igual, las haya visto la IA o solo el radiólogo (Miriam, 17-dic-2026: otro color «puede pensar que es
+   por otro motivo más importante»). Quién vio cada una está en /lesiones. De las 35 que marcó solo el radiólogo se conoce el
+   sitio y el tamaño, no la forma: van como esfera, y el pie de la página lo dice. */
 
 async function geometria(url: string) {
   const g = await new PLYLoader().loadAsync(url)
@@ -145,8 +145,7 @@ function pintaEleccion() {
   for (const m of tocables) {
     const mat = m.material as THREE.MeshPhysicalMaterial
     const suya = !elegida || m === elegida
-    if (!mat.transparent) { mat.color.copy(CREMA).multiplyScalar(suya ? 1 : 0.45); mat.emissiveIntensity = m === elegida ? 0.75 : suya ? 0.3 : 0.05 }
-    else mat.opacity = m === elegida ? 0.85 : suya ? 0.34 : 0.1
+    mat.color.copy(CREMA).multiplyScalar(suya ? 1 : 0.45); mat.emissiveIntensity = m === elegida ? 0.75 : suya ? 0.3 : 0.05
   }
 }
 function elige(m: THREE.Mesh | null) {
@@ -155,8 +154,8 @@ function elige(m: THREE.Mesh | null) {
   elegida = m; pintaEleccion(); pinta = true
   const i = m ? tocables.indexOf(m) : -1
   voz.value = !m ? L('Hígado entero', 'Whole liver')
-    : i < cuantasIA ? L(`Lesión ${i + 1}, detectada por la IA y revisada por un radiólogo`, `Lesion ${i + 1}, detected by AI and reviewed by a radiologist`)
-      : L(`Marca ${i - cuantasIA + 1}, solo del radiólogo`, `Mark ${i - cuantasIA + 1}, radiologist only`)
+    : i < conForma ? L(`Lesión ${i + 1}`, `Lesion ${i + 1}`)
+      : L(`Lesión ${i + 1}, en esfera: sitio y tamaño, no forma`, `Lesion ${i + 1}, shown as a sphere: position and size, not shape`)
   if (m) vuela(centro(m), Math.max(radio * 1.5, m.geometry.boundingSphere!.radius * 9), 1)
   else vuela(new THREE.Vector3(), lejos(), 0)
 }
@@ -228,10 +227,10 @@ async function init() {
     ...Object.keys(VASOS).filter((k) => esc.mallas[k]).map((k) => geometria(props.base + esc.mallas[k]).then((g) => pon(g, VASOS[k]!(), k === 'vesicula' ? 2 : 1))),
     ...esc.lesiones.map((x, i) => geometria(props.base + x.malla).then((g) => { ia[i] = pon(g, lesionMat(), 1) })),
   ])
-  tocables.push(...ia); cuantasIA = ia.length
+  tocables.push(...ia); conForma = ia.length
   for (const m of esc.marcas_radiologo ?? []) {
     const g = new THREE.SphereGeometry(m.radio_mm, 28, 20); g.computeBoundingSphere()
-    const x = pon(g, marcaMat(), 2); x.position.set(...m.centro); tocables.push(x)
+    const x = pon(g, lesionSinAO(), 1); x.position.set(...m.centro); tocables.push(x)
   }
   limpiaCapsula(gh)
   pon(gh, capsula(THREE.BackSide), 3); pon(gh, capsula(THREE.FrontSide), 4)
@@ -285,7 +284,7 @@ onBeforeUnmount(() => {
     <img v-if="fallo" :src="fallback" :alt="fallbackAlt" width="1000" height="1000" class="hs__fija">
     <template v-else>
       <div ref="host" class="hs__lienzo" role="application" tabindex="0" :aria-roledescription="L('modelo 3D', '3D model')" :aria-label="alt" :aria-describedby="idAyuda" @pointerdown="baja" @pointerup="sube" @keydown="tecla" />
-      <p :id="idAyuda" class="sr-only">{{ L('Flechas: girar. Más y menos: acercar y alejar. Intro: lesión siguiente. Mayúsculas e Intro: lesión anterior. Escape: hígado entero.', 'Arrow keys: rotate. Plus and minus: zoom in and out. Enter: next lesion. Shift and Enter: previous lesion. Escape: whole liver.') }}</p>
+      <p :id="idAyuda" class="hs__ayuda">{{ L('Flechas: girar. Más y menos: acercar y alejar. Intro: lesión siguiente. Mayúsculas e Intro: lesión anterior. Escape: hígado entero.', 'Arrow keys: rotate. Plus and minus: zoom in and out. Enter: next lesion. Shift and Enter: previous lesion. Escape: whole liver.') }}</p>
       <p class="sr-only" role="status" aria-live="polite">{{ voz }}</p>
     </template>
     <span v-if="cargando && !fallo" class="visor__carga anima-esencial hs__carga" aria-hidden="true" />
@@ -296,6 +295,9 @@ onBeforeUnmount(() => {
 .hs { position: relative; width: 100%; height: 100%; }
 .hs__lienzo { position: absolute; inset: 0; cursor: grab; }
 .hs__lienzo:active { cursor: grabbing; }
+/* la ayuda de teclado la oye siempre un lector de pantalla y solo se ve al llegar con el tabulador */
+.hs__ayuda { position: absolute; inset: auto 0 var(--sp-12); padding-inline: var(--sp-24); font-size: var(--texto-xs); text-align: center; opacity: 0; pointer-events: none; }
+.hs__lienzo:focus-visible + .hs__ayuda { opacity: 1; }
 .hs__lienzo:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -4px; }
 .hs__fija { display: block; width: auto; height: 100%; max-width: 100%; aspect-ratio: 1; object-fit: contain; margin-inline: auto; clip-path: inset(1px round var(--radius-card)); }
 .hs__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
