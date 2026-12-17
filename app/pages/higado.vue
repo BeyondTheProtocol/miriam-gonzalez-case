@@ -49,6 +49,7 @@ function teclaBarra(e: KeyboardEvent) {
   e.preventDefault(); momento.value = Math.min(HOY, Math.max(0, a))
 }
 const suDia = computed(() => enFecha(fechas[dia.value]!, { day: 'numeric', month: 'long', year: 'numeric' }))
+const mesDia = computed(() => enFecha(fechas[dia.value]!, { month: 'long' }))
 const automatica = computed(() => !!escena.evolucion.pruebas[dia.value]?.automatica)
 const avisoAuto = computed(() => L('Contornos automáticos, no comparables con los medidos; los más tenues, estimados.', 'Automatic outlines, not comparable with the measured ones; the faintest are estimated.'))
 const corta = (i: number) => enFecha(fechas[i]!, { day: 'numeric', month: 'short' })
@@ -68,11 +69,11 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
   <section class="hig visor" :class="{ 'hig--sin-cortes': !escena.cortes }" data-tema="oscuro" data-visor="higado" aria-labelledby="higado-titulo">
     <header class="hig__cabeza">
       <h1 id="higado-titulo" class="h3-seccion">{{ titulo() }}</h1>
-      <p>{{ L(`TC del ${suDia}`, `CT of ${suDia}`) }}</p>
+      <p>{{ dia === HOY ? L(`TC del ${suDia}`, `CT of ${suDia}`) : L(`Lesiones en el TC del ${suDia}`, `Lesions on the CT of ${suDia}`) }}</p>
       <!-- el mismo hueco para las dos: nada salta al mover la barra -->
       <div v-if="baja" class="hig__baja">
         <p :class="{ 'hig__baja--no': dia !== HOY }">
-          <b>{{ L(`En torno a un ${baja.volumen} % menos de enfermedad visible en el hígado`, `Visible liver disease down by about ${baja.volumen}%`) }}</b>
+          <b>{{ L(`Las lesiones visibles del hígado ocupan en torno a un ${baja.volumen} % menos`, `Visible liver lesions take up about ${baja.volumen}% less volume`) }}</b>
           {{ L(`Volumen estimado, de ${mesAntes} a ${mesAhora}`, `Estimated volume, ${mesAntes} to ${mesAhora}`) }}
         </p>
         <p :class="{ 'hig__baja--no': !automatica }">{{ avisoAuto }}</p>
@@ -94,7 +95,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
       <label v-if="dia > 0" class="hig__malla">
         <input v-model="verAntes" type="checkbox">
         <svg width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6.5" /><path d="M1.5 8h13M8 1.5v13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" /></svg>
-        {{ L('Malla', 'Mesh') }}: {{ corta(dia - 1) }}{{ escena.evolucion.pruebas[dia - 1]?.automatica ? L(', contorno automático', ', automatic outline') : '' }}
+        {{ L('Malla: tamaño el', 'Mesh: size on') }} {{ corta(dia - 1) }}{{ escena.evolucion.pruebas[dia - 1]?.automatica ? L(', contorno automático', ', automatic outline') : '' }}
       </label>
     </div>
     <div v-if="escena.cortes" class="hig__cortes">
@@ -107,7 +108,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
           <span>{{ L('Lesión', 'Lesion') }} {{ diana.n }} · {{ L('segmento', 'segment') }} {{ ROMANO[diana.segmento ?? 0] }} · {{ mm(diana.mm) }} mm {{ L('en', 'in') }} {{ mesAhora }}{{ diana.antes_mm ? L(` (${mm(diana.antes_mm)} en ${mesAntes})`, ` (${mm(diana.antes_mm)} in ${mesAntes})`) : '' }}</span>
         </button>
       </div>
-      <p id="higado-lista" class="hig__rotulo">{{ automatica ? L(`Lesiones, por tamaño en ${mesAntes}`, `Lesions, by size in ${mesAntes}`) : L(`${filas.length} lesiones, por tamaño`, `${filas.length} lesions, by size`) }}</p>
+      <p id="higado-lista" class="hig__rotulo">{{ automatica ? L(`Lesiones de ${mesDia}, por su tamaño en ${mesAntes}`, `${mesDia} lesions, by their ${mesAntes} size`) : L(`${filas.length} lesiones en ${mesDia}, por tamaño`, `${filas.length} lesions in ${mesDia}, by size`) }}</p>
       <p class="hig__fila--tabla hig__columnas" aria-hidden="true">
         <span>{{ L('N.º', 'No.') }}</span><span>{{ conSegmento ? L('Segmento', 'Segment') : '' }}</span>
         <span><span v-if="escena.antes" class="hig__fue">{{ mesCorto(escena.antes.fecha) }}</span><span class="hig__es">{{ escena.antes ? mesCorto(escena.fecha) : L('Tamaño', 'Size') }}</span></span>
@@ -120,7 +121,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
             <span v-else><span class="sr-only">{{ L('segmento ', 'segment ') }}</span>{{ ROMANO[l.segmento ?? 0] || '—' }}</span>
             <span>
               <span v-if="l.antes" class="hig__fue"><span class="sr-only">{{ L(`en ${mesAntes}, `, `in ${mesAntes}, `) }}</span>{{ mm(l.antes) }}<span class="sr-only">{{ L(' mm; ahora, ', ' mm; now, ') }}</span></span><span v-else-if="escena.antes" class="hig__fue" aria-hidden="true">—</span>
-              <span v-if="l.ahora" class="hig__es">{{ l.l && aprox(l.l) ? '≈ ' : '' }}{{ mm(l.ahora) }} mm</span><span v-else class="hig__es"><span aria-hidden="true">—</span><span class="sr-only">{{ L('ya no se ve', 'no longer visible') }}</span></span>
+              <span v-if="l.ahora" class="hig__es">{{ l.l && aprox(l.l) ? '≈ ' : '' }}{{ mm(l.ahora) }} mm</span><span v-else class="hig__es">{{ L('no se ve', 'not seen') }}</span>
               <span v-if="l.l && aprox(l.l)" class="sr-only">, {{ l.l.sin_confirmar ? L('sin confirmar', 'unconfirmed') : L('medida automática', 'automatic measurement') }}</span>
             </span>
           </button>
@@ -130,7 +131,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
     </div>
     <p class="hig__pie">
       {{ L(`Medidas de un radiólogo, en lectura informal; ≈, automáticas. Hígado y venas, del TC de ${mesAhora}.`, `Measured by a radiologist, informal reading; ≈, automatic. Liver and veins from the ${mesAhora} CT.`) }}
-      <NuxtLink :to="localePath({ name: 'lesiones' })" class="link-inline">{{ L('Mama, hígado y hueso', 'Breast, liver and bone') }}</NuxtLink>
+      <NuxtLink :to="localePath({ name: 'lesiones' })" class="link-inline">{{ L('Ver también mama, hígado y hueso', 'See also breast, liver and bone') }}</NuxtLink>
     </p>
   </section>
 </template>
