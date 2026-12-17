@@ -75,8 +75,8 @@ onMounted(async () => {
             <canvas :ref="(el) => { lienzos[v.p] = el as HTMLCanvasElement | null }" role="img" :aria-label="L(`Corte ${nombre(v.p).toLowerCase()} ${v.i + 1} de ${v.n} del TC`, `${nombre(v.p)} CT slice ${v.i + 1} of ${v.n}`)" />
             <svg :viewBox="`0 0 ${v.ancho} ${v.alto}`" aria-hidden="true">
               <path v-if="v.borde" class="hc__segmento" :d="v.borde" />
-              <g v-for="m in v.marcas" :key="m.l.n" class="hc__marca" :class="{ 'hc__marca--suya': m.l.n === suya?.n }" @click="elegido = elegido === m.l.n ? null : m.l.n">
-                <circle class="hc__toque" :cx="m.x" :cy="m.y" :r="Math.max(12, m.r + 4)" />
+              <g v-for="m in v.marcas" :key="m.l.n" class="hc__marca" :class="{ 'hc__marca--suya': m.l.n === suya?.n, 'hc__marca--toca': v.p === 'axial' }" @click="v.p !== 'axial' || (elegido = elegido === m.l.n ? null : m.l.n)">
+                <circle v-if="v.p === 'axial'" class="hc__toque" :cx="m.x" :cy="m.y" :r="Math.max(16, m.r + 4)" />
                 <circle class="hc__aro" :cx="m.x" :cy="m.y" :r="m.r + 2" />
               </g>
             </svg>
@@ -94,7 +94,7 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.hc { --hc-alto: 18rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-12) var(--sp-16); align-items: end; }
+.hc { --hc-alto: 18rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-12) var(--sp-16); align-items: start; }
 .hc p { margin: 0; font-size: var(--texto-xs); }
 .hc__vista { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
 .hc__vista--axial, .hc__leyenda, .hc__fallo { grid-column: 1 / -1; }
@@ -104,7 +104,7 @@ onMounted(async () => {
 .hc__imagen { position: relative; width: 100%; }
 .hc__imagen canvas, .hc__imagen svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hc__segmento { fill: none; stroke: var(--escena-texto); stroke-width: 1.5; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; opacity: 0.8; }
-.hc__marca { cursor: pointer; }
+.hc__marca--toca { cursor: pointer; }
 .hc__toque { fill: transparent; }
 .hc__aro { fill: none; stroke: var(--escena-texto); stroke-width: 1; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
 .hc__marca--suya .hc__aro { stroke-width: 2.5; stroke-dasharray: none; }

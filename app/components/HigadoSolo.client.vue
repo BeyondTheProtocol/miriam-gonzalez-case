@@ -326,5 +326,7 @@ onBeforeUnmount(() => {
 .hs__lienzo:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -4px; }
 .hs__fallo { display: grid; place-items: center; height: 100%; margin: 0; padding: var(--sp-24); text-align: center; }
 .hs__rotulo { position: absolute; left: 0; top: 0; visibility: hidden; padding: var(--sp-4) var(--sp-8); border-radius: var(--radius-btn); background: var(--escena-texto); color: var(--escena-fondo); font: 600 var(--texto-xs) / 1.2 var(--font-body); white-space: nowrap; pointer-events: none; }
+/* el trazo que baja del rótulo a su lesión */
+.hs__rotulo::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 14px; translate: -50% 0; background: var(--escena-texto); }
 .hs__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 </style>

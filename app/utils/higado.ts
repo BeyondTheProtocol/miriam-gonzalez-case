@@ -13,6 +13,8 @@ export interface LesionHigado {
   /** confirmada, pero el tamaño es el que mide el modelo */
   automatica?: boolean
   posible_diana?: boolean
+  /** lo que medía su pareja en el TC anterior */
+  antes_mm?: number
 }
 export interface CortesHigado { fichero: string; forma: [number, number, number]; paso_mm: [number, number, number]; origen: [number, number, number]
   /** para buscar un corte axial en el TC original: imagen = por_mm · z + en_cero */

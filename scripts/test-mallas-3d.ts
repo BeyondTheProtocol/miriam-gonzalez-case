@@ -63,7 +63,7 @@ for (const l of tc.lesiones as { n: number; mm: number; centro: number[]; malla?
     if (!l.centro.every((v, i) => v >= k.min[i]! - MARGEN && v <= k.max[i]! + MARGEN)) { fallos++; console.log(`  ❌ /higado: la lesión ${l.n} cae fuera del hígado`) }
   }
 }
-const permitidas = new Set(['n', 'mm', 'segmento', 'centro', 'malla', 'sin_confirmar', 'automatica', 'posible_diana'])
+const permitidas = new Set(['n', 'mm', 'segmento', 'centro', 'malla', 'sin_confirmar', 'automatica', 'posible_diana', 'antes_mm'])
 for (const [que, ok] of [
   ['los datos son los de un TC real y conocido', tc.fecha === (tc.cortes ? '2026-12-01' : '2026-09-08')],
   ['solo claves previstas', Object.keys(tc).filter((k) => k !== 'cortes' && k !== 'antes').sort().join() === 'fecha,lesiones,mallas' && tc.lesiones.every((l: object) => Object.keys(l).every((k) => permitidas.has(k)))],

@@ -28,7 +28,9 @@ const dianaAntes = escena.antes?.lesiones.find((l) => l.posible_diana)
 const diana = escena.lesiones.find((l) => l.posible_diana)
 const mm = (v: number) => v.toLocaleString(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const enFecha = (f: string, o: Intl.DateTimeFormatOptions) => new Date(f + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { ...o, timeZone: 'UTC' })
+const mesCorto = (f: string) => enFecha(f, { month: 'short' })
 const fecha = computed(() => enFecha(escena.fecha, { day: 'numeric', month: 'long', year: 'numeric' }))
+const mesAhora = computed(() => enFecha(escena.fecha, { month: 'long' }))
 const mesAntes = computed(() => (escena.antes ? enFecha(escena.antes.fecha, { month: 'long' }) : ''))
 const alt = computed(() => L(`Hígado de Miriam en 3D, desde su TC del ${fecha.value}, con los vasos, la vesícula y las lesiones`,
   `Miriam’s liver in 3D, from her CT of ${fecha.value}, with the vessels, the gallbladder and the lesions`))
@@ -50,6 +52,13 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
         v-if="escena.antes" class="hig__antes" modo="toggle" :etiqueta="L('Comparar', 'Compare')" :model-value="verAntes ? ['antes'] : []"
         :opciones="[{ valor: 'antes', etiqueta: L(`Cómo era en ${mesAntes}`, `How it was in ${mesAntes}`) }]" @update:model-value="verAntes = $event.length > 0" />
     </div>
+    <div v-if="escena.antes" class="hig__clave">
+      <p class="hig__leyenda">
+        <span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="currentColor" /></svg>{{ L(`Maciza: ${mesAhora}`, `Solid: ${mesAhora}`) }}</span>
+        <span><svg width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6.5" /><path d="M1.5 8h13M8 1.5v13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" /></svg>{{ L(`Malla: ${mesAntes}`, `Mesh: ${mesAntes}`) }}</span>
+      </p>
+      <p class="hig__breve">{{ L('≈, sin confirmar. Apoyo, no diagnóstico.', '≈, unconfirmed. A support tool, not a diagnosis.') }}</p>
+    </div>
     <div v-if="escena.cortes" class="hig__cortes">
       <ClientOnly><HigadoCorte v-model="elegido" :base="BASE" :escena="escena" /></ClientOnly>
     </div>
@@ -62,13 +71,17 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
         <p>{{ L('Según un radiólogo, casi seguro la misma que se biopsió en agosto. La diana la decide el equipo médico.', 'According to a radiologist, almost certainly the one biopsied in August. The medical team decides the target.') }}</p>
       </div>
       <p id="higado-lista" class="hig__rotulo">{{ L('Lesiones, por tamaño', 'Lesions, by size') }}</p>
+      <p class="hig__fila--tabla hig__columnas" aria-hidden="true">
+        <span>{{ L('N.º', 'No.') }}</span><span>{{ conSegmento ? L('Segmento', 'Segment') : '' }}</span>
+        <span>{{ escena.antes ? L(`${mesCorto(escena.antes.fecha)} y ${mesCorto(escena.fecha)}`, `${mesCorto(escena.antes.fecha)} and ${mesCorto(escena.fecha)}`) : L('Tamaño', 'Size') }}</span>
+      </p>
       <ol class="hig__filas" aria-labelledby="higado-lista">
         <li v-for="l in escena.lesiones" :key="l.n">
           <button type="button" class="hig__fila hig__fila--tabla" :aria-pressed="elegido === l.n" @click="alterna(l.n)">
             <span><span class="sr-only">{{ L('Lesión ', 'Lesion ') }}</span>{{ l.n }}</span>
             <span v-if="!conSegmento" />
             <span v-else><span class="sr-only">{{ L('segmento ', 'segment ') }}</span>{{ ROMANO[l.segmento ?? 0] || '—' }}</span>
-            <span>{{ aprox(l) ? '≈ ' : '' }}{{ mm(l.mm) }} mm<span v-if="aprox(l)" class="sr-only">, {{ l.sin_confirmar ? L('sin confirmar', 'unconfirmed') : L('medida automática', 'automatic measurement') }}</span></span>
+            <span><span v-if="l.antes_mm" class="hig__fue"><span class="sr-only">{{ L(`en ${mesAntes}, `, `in ${mesAntes}, `) }}</span>{{ mm(l.antes_mm) }}<span class="sr-only">{{ L(' mm; ahora, ', ' mm; now, ') }}</span></span><span class="hig__es">{{ aprox(l) ? '≈ ' : '' }}{{ mm(l.mm) }} mm</span><span v-if="aprox(l)" class="sr-only">, {{ l.sin_confirmar ? L('sin confirmar', 'unconfirmed') : L('medida automática', 'automatic measurement') }}</span></span>
           </button>
         </li>
       </ol>
@@ -90,6 +103,12 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
 .hig__cabeza p, .hig__pie { font-size: var(--texto-xs); line-height: 1.5; }
 .hig__modelo { position: relative; height: 96vw; max-height: 34rem; }
 .hig__antes { position: absolute; left: 0; bottom: 0; }
+.hig__clave { display: grid; gap: var(--sp-4); font-size: var(--texto-xs); }
+.hig__leyenda { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-16); }
+.hig__leyenda span { display: inline-flex; align-items: center; gap: var(--sp-8); }
+.hig .hig__columnas { display: grid; gap: var(--sp-4); padding: 0 var(--sp-12) var(--sp-4); font-size: var(--texto-xs); }
+.hig__es { display: inline-block; min-width: 4.6em; text-align: right; }
+.hig__fue { display: inline-block; min-width: 3.2em; margin-right: var(--sp-12); text-align: right; }
 .hig__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 .hig__diana { display: grid; gap: var(--sp-8); margin-bottom: var(--sp-16); font-size: var(--texto-sm); }
 .hig .hig__rotulo { margin: 0 0 var(--sp-8); font: 600 var(--texto-sm) / 1.3 var(--font-body); color: inherit; }
@@ -107,7 +126,9 @@ const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n 
   .hig__cortes { grid-area: 2 / 2; align-self: center; }
   .hig__lista { grid-area: 1 / 3 / 3 / 4; display: flex; flex-direction: column; min-height: 0; }
   .hig__filas { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-  .hig__pie { grid-area: 3 / 1 / 4 / 4; max-width: none; }
+  .hig__pie { grid-area: 3 / 1 / 4 / 4; max-width: var(--measure); }
+  .hig__breve { display: none; }
+  .hig__clave { grid-area: 2 / 1; align-self: start; justify-self: start; z-index: 1; }
   .hig--sin-cortes .hig__modelo { grid-area: 2 / 1 / 3 / 3; }
 }
 </style>
