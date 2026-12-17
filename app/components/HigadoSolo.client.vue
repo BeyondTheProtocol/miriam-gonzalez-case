@@ -1,30 +1,26 @@
 <script setup lang="ts">
 /**
- * HigadoSolo — el hígado de Miriam en 3D y nada más (Miriam, 17-dic-2026: «que cogieras el visor del hígado, no todos los
- * botones e interfaz; solo mejorar el 3D»). Sin lentes, rótulos, leyendas ni tabla: eso vive en LiverView (/lesiones).
+ * HigadoSolo — el hígado de Miriam en 3D (Miriam, 17-dic-2026). El modelo y nada más: la lista y los cortes van fuera, en HigadoCorte
+ * y en la página, y las tres piezas comparten la lesión elegida (`v-model`, el número de la lista).
  *
- * Mismas mallas públicas que LiverView (public/lesiones/higado/, TC del 8-sep-2026): aquí no entra ningún dato nuevo.
  * Se gira arrastrando, se acerca con pellizco o Ctrl/⌘ + rueda y, al tocar una lesión, la cámara va a ella y las demás se
  * apagan; tocar fuera, o Escape, vuelve al hígado entero. Sin arrastrar: tocar el fondo lo gira 45° hacia ese lado. Con teclado:
- * flechas giran, + y - acercan, Intro recorre las lesiones. No gira solo: lo mueve quien mira (Miriam, 17-dic-2026).
+ * flechas giran, + y - acercan, Intro recorre las lesiones. No gira solo: lo mueve quien mira.
  */
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
-const props = defineProps<{ base: string; fallback: string; fallbackAlt: string; alt: string }>()
+import type { EscenaHigado, LesionHigado } from '~/utils/higado'
+
+const props = defineProps<{ base: string; escena: EscenaHigado; alt: string }>()
 const emit = defineEmits<{ fallo: [] }>()
+const elegido = defineModel<number | null>({ default: null })
 const idAyuda = useId()
 const voz = ref('')                       // lo que oye un lector de pantalla al elegir una lesión
 const { locale } = useI18n()
 const L = (es: string, en: string) => (locale.value === 'en' ? en : es)
-
-interface Escena {
-  mallas: Record<string, string>
-  lesiones: { malla: string }[]
-  marcas_radiologo?: { centro: [number, number, number]; radio_mm: number }[]
-}
 
 const host = ref<HTMLDivElement | null>(null)
 const cargando = ref(true)
@@ -47,8 +43,11 @@ const escena = new THREE.Scene()
 const camara = new THREE.PerspectiveCamera(26, 1, 1, 5000)
 let radio = 100
 const apagar = { value: 0 }              // 0 = hígado entero; 1 = con una lesión elegida, la cápsula y los vasos ceden
-const tocables: THREE.Mesh[] = []        // primero las que tienen forma medida, en el orden de escena.json; después las esferas
-let conForma = 0
+const tocables: THREE.Mesh[] = []        // en el orden de la lista
+const sitio = new Map<THREE.Object3D, LesionHigado>()
+const rotulo = ref<HTMLSpanElement | null>(null)   // «posible diana», pegado a su lesión
+const diana = props.escena.lesiones.find((l) => l.posible_diana)
+let mallaDiana: THREE.Mesh | null = null
 let elegida: THREE.Mesh | null = null
 let vuelo: { de: THREE.Vector3; a: THREE.Vector3; objDe: THREE.Vector3; objA: THREE.Vector3; t0: number; ms: number; apDe: number; apA: number } | null = null
 
@@ -80,8 +79,8 @@ const CREMA = new THREE.Color(0xf0d9ab)
 const lesionMat = () => new THREE.MeshPhysicalMaterial({ ...AO, color: CREMA, roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.15, emissive: 0x7a4e1c, emissiveIntensity: 0.3 })
 const lesionSinAO = () => { const m = lesionMat(); m.vertexColors = false; return m }   // las esferas no traen color de vértice
 /* Todas las lesiones se pintan igual, las haya visto la IA o solo el radiólogo (Miriam, 17-dic-2026: otro color «puede pensar que es
-   por otro motivo más importante»). Quién vio cada una está en /lesiones. De las 35 que marcó solo el radiólogo se conoce el
-   sitio y el tamaño, no la forma: van como esfera, y el pie de la página lo dice. */
+   por otro motivo más importante»). Las que solo tienen sitio y tamaño van como esfera, y el pie de la página lo dice. La posible
+   diana se señala con un rótulo, no con otro color. */
 
 async function geometria(url: string) {
   const g = await new PLYLoader().loadAsync(url)
@@ -152,12 +151,25 @@ function elige(m: THREE.Mesh | null) {
   if (m === elegida) m = null            // tocar otra vez la misma vuelve al hígado entero
   if (!m && !elegida) return
   elegida = m; pintaEleccion(); pinta = true
-  const i = m ? tocables.indexOf(m) : -1
-  voz.value = !m ? L('Hígado entero', 'Whole liver')
-    : i < conForma ? L(`Lesión ${i + 1}`, `Lesion ${i + 1}`)
-      : L(`Lesión ${i + 1}, en esfera: sitio y tamaño, no forma`, `Lesion ${i + 1}, shown as a sphere: position and size, not shape`)
+  const l = m ? sitio.get(m) : null
+  elegido.value = l?.n ?? null
+  voz.value = !l ? L('Hígado entero', 'Whole liver')
+    : `${L('Lesión', 'Lesion')} ${l.n}, ${l.posible_diana ? L('posible diana', 'possible target') + ', ' : ''}${l.mm.toLocaleString(locale.value)} mm`
   if (m) vuela(centro(m), Math.max(radio * 1.5, m.geometry.boundingSphere!.radius * 9), 1)
   else vuela(new THREE.Vector3(), lejos(), 0)
+}
+// la elección que llega de la lista o del corte
+watch(elegido, (n) => {
+  if ((elegida && sitio.get(elegida)?.n) === (n ?? null) || (!elegida && n == null)) return
+  elige(n == null ? null : tocables.find((m) => sitio.get(m)!.n === n) ?? null)
+})
+function rotula() {
+  const el = rotulo.value
+  if (!el || !mallaDiana) return
+  const c = centro(mallaDiana).project(camara), w = host.value!.clientWidth, h = host.value!.clientHeight
+  const x = Math.min(w - el.offsetWidth / 2 - 8, Math.max(el.offsetWidth / 2 + 8, (c.x + 1) / 2 * w))
+  el.style.transform = `translate(${x}px, ${Math.max(el.offsetHeight + 4, (1 - c.y) / 2 * h - 14)}px) translate(-50%, -100%)`
+  el.style.visibility = 'visible'
 }
 
 /* Lleva la cámara alrededor de lo que se mira: giro e inclinación en radianes, y `escala` para acercar (<1) o alejar (>1). */
@@ -217,21 +229,22 @@ async function init() {
   controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE
   controls.addEventListener('start', () => { vuelo = null })
 
-  const r = await fetch(props.base + 'escena.json')
-  if (!r.ok) throw new Error('escena.json: ' + r.status)
-  const esc: Escena = await r.json()
-  // Si una pieza no llega, no hay 3D: un hígado al que le falta una lesión sin decirlo engaña más que la imagen fija.
-  const ia: THREE.Mesh[] = []
+  const esc = props.escena
+  // Si una pieza no llega, no hay 3D: un hígado al que le falta una lesión sin decirlo engaña más que un aviso.
   const [gh] = await Promise.all([
     geometria(props.base + esc.mallas.higado),
     ...Object.keys(VASOS).filter((k) => esc.mallas[k]).map((k) => geometria(props.base + esc.mallas[k]).then((g) => pon(g, VASOS[k]!(), k === 'vesicula' ? 2 : 1))),
-    ...esc.lesiones.map((x, i) => geometria(props.base + x.malla).then((g) => { ia[i] = pon(g, lesionMat(), 1) })),
+    ...esc.lesiones.map(async (l, i) => {
+      let m: THREE.Mesh
+      if (l.malla) m = pon(await geometria(props.base + l.malla), lesionMat(), 1)
+      else {
+        const g = new THREE.SphereGeometry(l.mm / 2, 28, 20); g.computeBoundingSphere()
+        m = pon(g, lesionSinAO(), 1); m.position.set(...l.centro).applyMatrix4(RAS_A_THREE)
+      }
+      tocables[i] = m; sitio.set(m, l)
+      if (l.posible_diana) mallaDiana = m
+    }),
   ])
-  tocables.push(...ia); conForma = ia.length
-  for (const m of esc.marcas_radiologo ?? []) {
-    const g = new THREE.SphereGeometry(m.radio_mm, 28, 20); g.computeBoundingSphere()
-    const x = pon(g, lesionSinAO(), 1); x.position.set(...m.centro); tocables.push(x)
-  }
   limpiaCapsula(gh)
   pon(gh, capsula(THREE.BackSide), 3); pon(gh, capsula(THREE.FrontSide), 4)
   radio = gh.boundingSphere!.radius
@@ -253,7 +266,7 @@ async function init() {
       pinta = true
     }
     if (controls!.update()) pinta = true
-    if (pinta) { pinta = false; renderer!.render(escena, camara) }
+    if (pinta) { pinta = false; renderer!.render(escena, camara); rotula() }
   }
   tic()
 }
@@ -281,10 +294,11 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="hs">
-    <img v-if="fallo" :src="fallback" :alt="fallbackAlt" width="1000" height="1000" class="hs__fija">
+    <p v-if="fallo" class="hs__fallo">{{ L('El 3D no ha podido cargarse en este navegador. Los cortes y la lista siguen aquí.', 'The 3D could not load in this browser. The slices and the list are still here.') }}</p>
     <template v-else>
       <div ref="host" class="hs__lienzo" role="application" tabindex="0" :aria-roledescription="L('modelo 3D', '3D model')" :aria-label="alt" :aria-describedby="idAyuda" @pointerdown="baja" @pointerup="sube" @keydown="tecla" />
       <p :id="idAyuda" class="hs__ayuda">{{ L('Flechas: girar. Más y menos: acercar y alejar. Intro: lesión siguiente. Mayúsculas e Intro: lesión anterior. Escape: hígado entero.', 'Arrow keys: rotate. Plus and minus: zoom in and out. Enter: next lesion. Shift and Enter: previous lesion. Escape: whole liver.') }}</p>
+      <span v-if="diana" ref="rotulo" class="hs__rotulo" aria-hidden="true">{{ L('Posible diana', 'Possible target') }}</span>
       <p class="sr-only" role="status" aria-live="polite">{{ voz }}</p>
     </template>
     <span v-if="cargando && !fallo" class="visor__carga anima-esencial hs__carga" aria-hidden="true" />
@@ -299,6 +313,7 @@ onBeforeUnmount(() => {
 .hs__ayuda { position: absolute; inset: auto 0 var(--sp-12); padding-inline: var(--sp-24); font-size: var(--texto-xs); text-align: center; opacity: 0; pointer-events: none; }
 .hs__lienzo:focus-visible + .hs__ayuda { opacity: 1; }
 .hs__lienzo:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -4px; }
-.hs__fija { display: block; width: auto; height: 100%; max-width: 100%; aspect-ratio: 1; object-fit: contain; margin-inline: auto; clip-path: inset(1px round var(--radius-card)); }
+.hs__fallo { display: grid; place-items: center; height: 100%; margin: 0; padding: var(--sp-24); text-align: center; }
+.hs__rotulo { position: absolute; left: 0; top: 0; visibility: hidden; padding: var(--sp-4) var(--sp-8); border-radius: var(--radius-btn); background: var(--escena-texto); color: var(--escena-fondo); font: 600 var(--texto-xs) / 1.2 var(--font-body); white-space: nowrap; pointer-events: none; }
 .hs__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 </style>

@@ -51,6 +51,26 @@ const H = 'public/lesiones/higado/'
 for (const les of JSON.parse(readFileSync(H + 'escena.json', 'utf-8')).lesiones as { malla: string }[])
   dentro(H + les.malla, H + 'higado.ply')
 
+// /higado (17-dic-2026): el TC del 1-dic-2026 con sus cortes. Además de que todo caiga dentro, lo que se publica son los datos de
+// ese día (no un hígado inventado de pruebas) y solo las claves previstas: ni serie, ni imagen, ni nada que identifique el estudio.
+const T = 'public/higado-tc/'
+const tc = JSON.parse(readFileSync('app/data/higado.json', 'utf-8'))
+for (const l of tc.lesiones as { n: number; mm: number; centro: number[]; malla?: string }[]) {
+  if (l.malla) dentro(T + l.malla, T + 'higado.ply')
+  else {
+    total++
+    const k = caja(T + 'higado.ply')
+    if (!l.centro.every((v, i) => v >= k.min[i]! - MARGEN && v <= k.max[i]! + MARGEN)) { fallos++; console.log(`  ❌ /higado: la lesión ${l.n} cae fuera del hígado`) }
+  }
+}
+const permitidas = new Set(['n', 'mm', 'segmento', 'centro', 'malla', 'sin_confirmar', 'posible_diana'])
+for (const [que, ok] of [
+  ['los datos son los del TC del 1-dic-2026', tc.fecha === '2026-12-01'],
+  ['solo claves previstas', Object.keys(tc).sort().join() === 'cortes,fecha,lesiones,mallas' && tc.lesiones.every((l: object) => Object.keys(l).every((k) => permitidas.has(k)))],
+  ['una posible diana, y solo una', tc.lesiones.filter((l: { posible_diana?: boolean }) => l.posible_diana).length === 1],
+  ['los cortes miden lo que dicen', readFileSync(T + 'cortes.bin').length === tc.cortes.forma.reduce((a: number, b: number) => a * b, 1)],
+] as [string, boolean][]) { total++; if (!ok) { fallos++; console.log(`  ❌ /higado: ${que}`) } }
+
 const M = 'public/lesiones/mama/'
 for (const f of ['fgt.ply', 'foco.ply', 'vasos.ply']) if (existsSync(M + f)) dentro(M + f, M + 'mama.ply')
 
