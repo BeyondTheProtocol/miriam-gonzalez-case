@@ -286,6 +286,7 @@ function elige(m: THREE.Mesh | null) {
 }
 // la elección que llega de la lista o del corte
 watch(elegido, (n) => {
+  if (cargando.value) return             // aún no hay piezas: init la marca al terminar
   if ((elegida && sitio.get(elegida)?.n) === (n ?? null) || (!elegida && n == null)) return
   elige(n == null ? null : pistas.find((q) => q.l?.n === n)?.m ?? null)
 })
@@ -364,6 +365,7 @@ let gesto = { x: 0, y: 0, t: 0 }
 const rayo = new THREE.Raycaster()
 function baja(e: PointerEvent) { gesto = { x: e.clientX, y: e.clientY, t: performance.now() } }
 function sube(e: PointerEvent) {
+  if (cargando.value) return
   if (Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) > 6 || performance.now() - gesto.t > 400) return
   const r = host.value!.getBoundingClientRect()
   apunta(e)
@@ -376,7 +378,7 @@ function sube(e: PointerEvent) {
   else elige(tocada)
 }
 function tecla(e: KeyboardEvent) {
-  if (e.ctrlKey || e.metaKey || e.altKey) return
+  if (cargando.value || e.ctrlKey || e.metaKey || e.altKey) return
   const paso = ({ ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15], '+': [0, 0, 0.85], '=': [0, 0, 0.85], '-': [0, 0, 1.18] } as Record<string, [number, number, number?]>)[e.key]
   if (e.key === 'Escape') elige(null)
   else if (e.key === 'Enter' && enLista().length) {
@@ -426,8 +428,11 @@ async function init() {
     ...Object.keys(VASOS).filter((k) => esc.mallas[k]).map((k) => geometria(props.base + esc.mallas[k]).then((g) => pon(g, VASOS[k]!(), k === 'vesicula' ? 2 : 1))),
     traeEvolucion(),
   ])
+  if (ido) { suelta(); return }
   pintaEleccion(); situa()
-  limpiaCapsula(gh); await segmentos(gh); tine()
+  limpiaCapsula(gh); await segmentos(gh)
+  if (ido) { suelta(); return }
+  tine()
   pon(gh, capsula(THREE.BackSide), 3); pon(gh, capsula(THREE.FrontSide), 4)
   radio = gh.boundingSphere!.radius
   controls.minDistance = radio * 0.9; controls.maxDistance = radio * 9
@@ -437,6 +442,8 @@ async function init() {
   ro = new ResizeObserver(() => { talla(); if (!elegida && el.clientWidth !== ancho) { ancho = el.clientWidth; camara.position.setLength(lejos()) } }); ro.observe(el)
   io = new IntersectionObserver((e) => { enVista = e.some((x) => x.isIntersecting) }); io.observe(el)
   cargando.value = false
+  const ya = pistas.find((q) => q.l && q.l.n === elegido.value)
+  if (ya) elige(ya.m)
   const tic = () => {
     raf = requestAnimationFrame(tic)
     if (!enVista) return                 // fuera de pantalla no se pinta (batería)
@@ -463,15 +470,20 @@ onMounted(() => {
       falla(); return
     }
     sueltaCarga = cargaCercana(host.value, () => {
-      init().catch((e) => { console.error('[HigadoSolo]', e); falla() })
+      init().catch((e) => { if (ido) return; console.error('[HigadoSolo]', e); falla() })
     })
   }
   arranca()
 })
-onBeforeUnmount(() => {
-  sueltaRueda(); sueltaCarga(); cancelAnimationFrame(raf); ro?.disconnect(); io?.disconnect()
+let ido = false            // se ha salido de la página: lo que llegue tarde se suelta y no arranca nada
+function suelta() {
   escena.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose() } })
   controls?.dispose(); pmrem?.dispose(); renderer?.dispose()
+}
+onBeforeUnmount(() => {
+  ido = true
+  sueltaRueda(); sueltaCarga(); cancelAnimationFrame(raf); ro?.disconnect(); io?.disconnect()
+  suelta()
 })
 </script>
 
