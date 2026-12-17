@@ -5,14 +5,18 @@
  *
  * Mismas mallas públicas que LiverView (public/lesiones/higado/, TC del 8-sep-2026): aquí no entra ningún dato nuevo.
  * Se gira arrastrando, se acerca con pellizco o Ctrl/⌘ + rueda y, al tocar una lesión, la cámara va a ella y las demás se
- * apagan; tocar fuera, o Escape, vuelve al hígado entero. No gira solo: lo mueve quien mira (Miriam, 17-dic-2026).
+ * apagan; tocar fuera, o Escape, vuelve al hígado entero. Sin arrastrar: tocar el fondo lo gira 45° hacia ese lado. Con teclado:
+ * flechas giran, + y - acercan, Intro recorre las lesiones. No gira solo: lo mueve quien mira (Miriam, 17-dic-2026).
  */
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
-const props = defineProps<{ base: string; fallback: string; alt: string }>()
+const props = defineProps<{ base: string; fallback: string; fallbackAlt: string; alt: string }>()
+const emit = defineEmits<{ fallo: [] }>()
+const idAyuda = useId()
+const voz = ref('')                       // lo que oye un lector de pantalla al elegir una lesión
 const { locale } = useI18n()
 const L = (es: string, en: string) => (locale.value === 'en' ? en : es)
 
@@ -26,7 +30,6 @@ const host = ref<HTMLDivElement | null>(null)
 const cargando = ref(true)
 const fallo = ref(false)
 
-const FONDO = 0x1c1126
 const RAS_A_THREE = new THREE.Matrix4().set(-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1)
 const AO = { vertexColors: true }   // oclusión horneada en el color de vértice (scripts/hornea-ao.py)
 
@@ -37,13 +40,15 @@ let ro: ResizeObserver | null = null
 let io: IntersectionObserver | null = null
 let raf = 0
 let enVista = true
+let pinta = true                         // solo se dibuja si algo ha cambiado (batería)
 let sueltaCarga: () => void = () => {}
 let sueltaRueda: () => void = () => {}
 const escena = new THREE.Scene()
 const camara = new THREE.PerspectiveCamera(26, 1, 1, 5000)
 let radio = 100
 const apagar = { value: 0 }              // 0 = hígado entero; 1 = con una lesión elegida, la cápsula y los vasos ceden
-const tocables: THREE.Mesh[] = []
+const tocables: THREE.Mesh[] = []        // primero las detectadas por la IA, en el orden de escena.json; después las marcas
+let cuantasIA = 0
 let elegida: THREE.Mesh | null = null
 let vuelo: { de: THREE.Vector3; a: THREE.Vector3; objDe: THREE.Vector3; objA: THREE.Vector3; t0: number; ms: number; apDe: number; apA: number } | null = null
 
@@ -123,7 +128,7 @@ function talla() {
   const el = host.value
   if (!el || !renderer) return
   const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight)
-  renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix()
+  renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix(); pinta = true
 }
 // en vertical manda el ancho, y el hígado girado lo llena: ahí hace falta la esfera entera
 const lejos = () => (radio * (camara.aspect < 1 ? 1.08 : 0.9)) / Math.sin(THREE.MathUtils.degToRad(camara.fov / 2)) / Math.min(1, camara.aspect)
@@ -132,7 +137,9 @@ function vuela(objetivo: THREE.Vector3, distancia: number, ap: number) {
   const dir = camara.position.clone().sub(controls!.target).normalize()
   const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   vuelo = { de: camara.position.clone(), a: objetivo.clone().addScaledVector(dir, distancia), objDe: controls!.target.clone(), objA: objetivo.clone(),
-    t0: performance.now(), ms: quieto ? 1 : 900, apDe: apagar.value, apA: ap }
+    t0: performance.now(), ms: quieto ? 1 : 600, apDe: apagar.value, apA: ap }
+  // con movimiento reducido no hay vuelo: cambia de vista con un fundido corto
+  if (quieto) renderer?.domElement.animate([{ opacity: 0.2 }, { opacity: 1 }], 200)
 }
 function pintaEleccion() {
   for (const m of tocables) {
@@ -145,9 +152,22 @@ function pintaEleccion() {
 function elige(m: THREE.Mesh | null) {
   if (m === elegida) m = null            // tocar otra vez la misma vuelve al hígado entero
   if (!m && !elegida) return
-  elegida = m; pintaEleccion()
+  elegida = m; pintaEleccion(); pinta = true
+  const i = m ? tocables.indexOf(m) : -1
+  voz.value = !m ? L('Hígado entero', 'Whole liver')
+    : i < cuantasIA ? L(`Lesión ${i + 1}, detectada por la IA y revisada por un radiólogo`, `Lesion ${i + 1}, detected by AI and reviewed by a radiologist`)
+      : L(`Marca ${i - cuantasIA + 1}, solo del radiólogo`, `Mark ${i - cuantasIA + 1}, radiologist only`)
   if (m) vuela(centro(m), Math.max(radio * 1.5, m.geometry.boundingSphere!.radius * 9), 1)
   else vuela(new THREE.Vector3(), lejos(), 0)
+}
+
+/* Lleva la cámara alrededor de lo que se mira: giro e inclinación en radianes, y `escala` para acercar (<1) o alejar (>1). */
+function mueve(giro: number, inclina: number, escala = 1) {
+  if (!controls) return
+  const s = new THREE.Spherical().setFromVector3(camara.position.clone().sub(controls.target))
+  s.theta += giro; s.phi = Math.min(Math.PI - 0.1, Math.max(0.1, s.phi + inclina))
+  s.radius = Math.min(controls.maxDistance, Math.max(controls.minDistance, s.radius * escala))
+  vuelo = null; camara.position.setFromSpherical(s).add(controls.target); pinta = true
 }
 
 let gesto = { x: 0, y: 0, t: 0 }
@@ -157,22 +177,26 @@ function sube(e: PointerEvent) {
   if (Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) > 6 || performance.now() - gesto.t > 400) return
   const r = host.value!.getBoundingClientRect()
   rayo.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camara)
-  elige((rayo.intersectObjects(tocables, false)[0]?.object as THREE.Mesh) ?? null)
+  const tocada = (rayo.intersectObjects(tocables, false)[0]?.object as THREE.Mesh) ?? null
+  // Girar sin arrastrar (WCAG 2.5.7): con el hígado entero, tocar el fondo lo gira hacia ese lado.
+  if (!tocada && !elegida) mueve(e.clientX < r.left + r.width / 2 ? Math.PI / 4 : -Math.PI / 4, 0)
+  else elige(tocada)
 }
 function tecla(e: KeyboardEvent) {
-  if (e.key === 'Escape') { elige(null); return }
-  const paso = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15] }[e.key]
-  if (!paso || !controls) return
-  e.preventDefault(); vuelo = null
-  const s = new THREE.Spherical().setFromVector3(camara.position.clone().sub(controls.target))
-  s.theta += paso[0]!; s.phi = Math.min(Math.PI - 0.1, Math.max(0.1, s.phi + paso[1]!))
-  camara.position.setFromSpherical(s).add(controls.target)
+  if (e.ctrlKey || e.metaKey || e.altKey) return
+  const paso = ({ ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15], '+': [0, 0, 0.85], '=': [0, 0, 0.85], '-': [0, 0, 1.18] } as Record<string, [number, number, number?]>)[e.key]
+  if (e.key === 'Escape') elige(null)
+  else if (e.key === 'Enter' && tocables.length) {
+    e.preventDefault()
+    const n = tocables.length, i = elegida ? tocables.indexOf(elegida) : e.shiftKey ? n : -1
+    elige(tocables[(i + (e.shiftKey ? n - 1 : 1)) % n]!)
+  } else if (paso) { e.preventDefault(); mueve(...paso) }
 }
 
 async function init() {
   const el = host.value!
-  escena.background = new THREE.Color(FONDO)
-  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+  // lienzo transparente: el fondo es el de .visor (--escena-fondo), sin repetir el color aquí
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -188,20 +212,23 @@ async function init() {
   }
   escena.add(camara)
   controls = new OrbitControls(camara, c)
-  c.style.touchAction = 'pan-y'         // el dedo en vertical baja por la página; en horizontal gira; con dos, acerca
+  c.style.touchAction = 'pan-y'         // el dedo en vertical baja por la página; en horizontal gira; con dos, acerca e inclina
   sueltaRueda = ruedaConModificador(el, () => L('Ctrl o ⌘ + rueda para acercar', 'Ctrl or ⌘ + scroll to zoom'))
   controls.enableDamping = true; controls.dampingFactor = 0.06; controls.enablePan = false; controls.rotateSpeed = 0.85
+  controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE
   controls.addEventListener('start', () => { vuelo = null })
 
   const r = await fetch(props.base + 'escena.json')
   if (!r.ok) throw new Error('escena.json: ' + r.status)
   const esc: Escena = await r.json()
   // Si una pieza no llega, no hay 3D: un hígado al que le falta una lesión sin decirlo engaña más que la imagen fija.
+  const ia: THREE.Mesh[] = []
   const [gh] = await Promise.all([
     geometria(props.base + esc.mallas.higado),
     ...Object.keys(VASOS).filter((k) => esc.mallas[k]).map((k) => geometria(props.base + esc.mallas[k]).then((g) => pon(g, VASOS[k]!(), k === 'vesicula' ? 2 : 1))),
-    ...esc.lesiones.map((x) => geometria(props.base + x.malla).then((g) => { tocables.push(pon(g, lesionMat(), 1)) })),
+    ...esc.lesiones.map((x, i) => geometria(props.base + x.malla).then((g) => { ia[i] = pon(g, lesionMat(), 1) })),
   ])
+  tocables.push(...ia); cuantasIA = ia.length
   for (const m of esc.marcas_radiologo ?? []) {
     const g = new THREE.SphereGeometry(m.radio_mm, 28, 20); g.computeBoundingSphere()
     const x = pon(g, marcaMat(), 2); x.position.set(...m.centro); tocables.push(x)
@@ -220,25 +247,28 @@ async function init() {
     raf = requestAnimationFrame(tic)
     if (!enVista) return                 // fuera de pantalla no se pinta (batería)
     if (vuelo) {
-      const t = Math.min(1, Math.max(0, (performance.now() - vuelo.t0) / vuelo.ms)), f = t * t * (3 - 2 * t)
+      const t = Math.min(1, Math.max(0, (performance.now() - vuelo.t0) / vuelo.ms)), f = 1 - (1 - t) ** 3
       camara.position.lerpVectors(vuelo.de, vuelo.a, f); controls!.target.lerpVectors(vuelo.objDe, vuelo.objA, f)
       apagar.value = vuelo.apDe + (vuelo.apA - vuelo.apDe) * f
       if (t >= 1) vuelo = null
+      pinta = true
     }
-    controls!.update(); renderer!.render(escena, camara)
+    if (controls!.update()) pinta = true
+    if (pinta) { pinta = false; renderer!.render(escena, camara) }
   }
   tic()
 }
 
+function falla() { fallo.value = true; cargando.value = false; emit('fallo') }
 onMounted(() => {
   let intentos = 0
   const arranca = () => {
     if (!host.value) {
       if (intentos++ < 30) { requestAnimationFrame(arranca); return }
-      fallo.value = true; cargando.value = false; return
+      falla(); return
     }
     sueltaCarga = cargaCercana(host.value, () => {
-      init().catch((e) => { console.error('[HigadoSolo]', e); fallo.value = true; cargando.value = false })
+      init().catch((e) => { console.error('[HigadoSolo]', e); falla() })
     })
   }
   arranca()
@@ -252,8 +282,12 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="hs">
-    <img v-if="fallo" :src="fallback" :alt="alt" width="1000" height="1000" class="hs__fija">
-    <div v-else ref="host" class="hs__lienzo" role="img" tabindex="0" :aria-label="alt" @pointerdown="baja" @pointerup="sube" @keydown="tecla" />
+    <img v-if="fallo" :src="fallback" :alt="fallbackAlt" width="1000" height="1000" class="hs__fija">
+    <template v-else>
+      <div ref="host" class="hs__lienzo" role="application" tabindex="0" :aria-roledescription="L('modelo 3D', '3D model')" :aria-label="alt" :aria-describedby="idAyuda" @pointerdown="baja" @pointerup="sube" @keydown="tecla" />
+      <p :id="idAyuda" class="sr-only">{{ L('Flechas: girar. Más y menos: acercar y alejar. Intro: lesión siguiente. Mayúsculas e Intro: lesión anterior. Escape: hígado entero.', 'Arrow keys: rotate. Plus and minus: zoom in and out. Enter: next lesion. Shift and Enter: previous lesion. Escape: whole liver.') }}</p>
+      <p class="sr-only" role="status" aria-live="polite">{{ voz }}</p>
+    </template>
     <span v-if="cargando && !fallo" class="visor__carga anima-esencial hs__carga" aria-hidden="true" />
   </div>
 </template>
@@ -263,6 +297,6 @@ onBeforeUnmount(() => {
 .hs__lienzo { position: absolute; inset: 0; cursor: grab; }
 .hs__lienzo:active { cursor: grabbing; }
 .hs__lienzo:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -4px; }
-.hs__fija { width: 100%; height: 100%; object-fit: contain; }
+.hs__fija { display: block; width: auto; height: 100%; max-width: 100%; aspect-ratio: 1; object-fit: contain; margin-inline: auto; clip-path: inset(1px round var(--radius-card)); }
 .hs__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 </style>
