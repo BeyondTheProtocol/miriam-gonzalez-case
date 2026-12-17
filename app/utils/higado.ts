@@ -82,7 +82,7 @@ export function bordeSegmento(seg: Uint8Array, c: CortesHigado, plano: Plano, i:
   const p = (k: number) => [(k % W) * px, Math.floor(k / W) * py] as const
   const medio = (a: number, b: number) => `${(p(a)[0] + p(b)[0]) / 2} ${(p(a)[1] + p(b)[1]) / 2}`
   let d = ''
-  for (const ini of [...sigue.keys()]) while (sigue.get(ini)?.length) {
+  for (const ini of sigue.keys()) while (sigue.get(ini)?.length) {
     const v = [ini]
     for (let k = sigue.get(ini)!.pop()!; k !== ini; k = sigue.get(k)!.pop()!) v.push(k)
     d += `M${medio(v[0]!, v[1]!)}`

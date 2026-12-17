@@ -410,7 +410,7 @@ onBeforeUnmount(() => {
 .hs__lienzo { position: absolute; inset: 0; cursor: grab; }
 .hs__lienzo:active { cursor: grabbing; }
 /* la ayuda de teclado la oye siempre un lector de pantalla y solo se ve al llegar con el tabulador */
-.hs__ayuda { position: absolute; inset: auto 0 var(--sp-12); padding-inline: var(--sp-24); font-size: var(--texto-xs); text-align: center; opacity: 0; pointer-events: none; }
+.hs__ayuda { position: absolute; inset: auto 0 calc(var(--control-min) + var(--sp-16)); padding-inline: var(--sp-24); font-size: var(--texto-xs); text-align: center; opacity: 0; pointer-events: none; }
 .hs__lienzo:focus-visible + .hs__ayuda { opacity: 1; }
 .hs__lienzo:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -4px; }
 .hs__fallo { display: grid; place-items: center; height: 100%; margin: 0; padding: var(--sp-24); text-align: center; }
