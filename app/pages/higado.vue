@@ -85,9 +85,9 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
           <dd class="hig__kpi-nota">{{ automatica ? L('contorno automático, sin recuento', 'automatic outline, no count') : cuentaAntes }}</dd>
         </div>
         <div v-if="dianas">
-          <dt>{{ L('Dianas del ensayo, hígado', 'Trial target lesions, liver') }}</dt>
+          <dt>{{ L('Dianas del ensayo en el hígado', 'Trial target lesions in the liver') }}</dt>
           <dd>{{ dia === HOY ? `−${Math.round((1 - dianas.ahora_mm / dianas.antes_mm) * 100)} %` : '—' }}</dd>
-          <dd class="hig__kpi-nota">{{ dia === HOY ? L(`de ${dianas.antes_mm} a ${dianas.ahora_mm} mm, ${mesDianas} a ${mesAhora}, según los informes de los TC`, `from ${dianas.antes_mm} to ${dianas.ahora_mm} mm, ${mesDianas} to ${mesAhora}, per the CT reports`) : L(`se compara ${mesDianas} con ${mesAhora}`, `compares ${mesDianas} with ${mesAhora}`) }}</dd>
+          <dd class="hig__kpi-nota">{{ dia === HOY ? L(`suma de diámetros: de ${dianas.antes_mm} a ${dianas.ahora_mm} mm, de ${mesDianas} a ${mesAhora}`, `sum of diameters: ${dianas.antes_mm} to ${dianas.ahora_mm} mm, ${mesDianas} to ${mesAhora}`) : L(`se compara ${mesDianas} con ${mesAhora}`, `compares ${mesDianas} with ${mesAhora}`) }}</dd>
         </div>
         <div v-if="dia === HOY">
           <dt>{{ L('Respuesta en el ensayo', 'Response in the trial') }}</dt>
