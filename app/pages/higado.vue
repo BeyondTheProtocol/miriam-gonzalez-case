@@ -31,7 +31,6 @@ const diana = escena.lesiones.find((l) => l.posible_diana)
 const mm = (v: number) => v.toLocaleString(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const enFecha = (f: string, o: Intl.DateTimeFormatOptions) => new Date(f + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { ...o, timeZone: 'UTC' })
 const baja = escena.antes?.baja
-const mesCorto = (f: string) => enFecha(f, { month: 'short' })
 const fecha = computed(() => enFecha(escena.fecha, { day: 'numeric', month: 'long', year: 'numeric' }))
 const mesAhora = computed(() => enFecha(escena.fecha, { month: 'long' }))
 const mesAntes = computed(() => (escena.antes ? enFecha(escena.antes.fecha, { month: 'long' }) : ''))
@@ -111,7 +110,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
       <p id="higado-lista" class="hig__rotulo">{{ automatica ? L(`Lesiones de ${mesDia}, por su tamaño en ${mesAntes}`, `${mesDia} lesions, by their ${mesAntes} size`) : L(`${filas.length} lesiones en ${mesDia}, por tamaño`, `${filas.length} lesions in ${mesDia}, by size`) }}</p>
       <p class="hig__fila--tabla hig__columnas" aria-hidden="true">
         <span>{{ L('N.º', 'No.') }}</span><span>{{ conSegmento ? L('Segmento', 'Segment') : '' }}</span>
-        <span><span v-if="escena.antes" class="hig__fue">{{ mesCorto(escena.antes.fecha) }}</span><span class="hig__es">{{ escena.antes ? mesCorto(escena.fecha) : L('Tamaño', 'Size') }}</span></span>
+        <span class="hig__es">{{ L('Tamaño', 'Size') }}</span>
       </p>
       <ol class="hig__filas" aria-labelledby="higado-lista">
         <li v-for="(l, i) in filas" :key="l.n" :class="{ 'hig__resto': i >= CORTA && !todas && elegido !== l.n }">
@@ -120,7 +119,6 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
             <span v-if="!conSegmento" />
             <span v-else><span class="sr-only">{{ L('segmento ', 'segment ') }}</span>{{ ROMANO[l.segmento ?? 0] || '—' }}</span>
             <span>
-              <span v-if="l.antes" class="hig__fue"><span class="sr-only">{{ L(`en ${mesAntes}, `, `in ${mesAntes}, `) }}</span>{{ mm(l.antes) }}<span class="sr-only">{{ L(' mm; ahora, ', ' mm; now, ') }}</span></span><span v-else-if="escena.antes" class="hig__fue" aria-hidden="true">—</span>
               <span v-if="l.ahora" class="hig__es">{{ l.l && aprox(l.l) ? '≈ ' : '' }}{{ mm(l.ahora) }} mm</span><span v-else class="hig__es">{{ L('no se ve', 'not seen') }}</span>
               <span v-if="l.l && aprox(l.l)" class="sr-only">, {{ l.l.sin_confirmar ? L('sin confirmar', 'unconfirmed') : L('medida automática', 'automatic measurement') }}</span>
             </span>
@@ -129,10 +127,6 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
       </ol>
       <button v-if="!todas && filas.length > CORTA" type="button" class="hig__fila hig__todas" @click="todas = true">{{ L(`Ver las ${filas.length}`, `Show all ${filas.length}`) }}</button>
     </div>
-    <p class="hig__pie">
-      {{ L(`Medidas de un radiólogo, en lectura informal; ≈, automáticas. Hígado y venas, del TC de ${mesAhora}.`, `Measured by a radiologist, informal reading; ≈, automatic. Liver and veins from the ${mesAhora} CT.`) }}
-      <NuxtLink :to="localePath({ name: 'lesiones' })" class="link-inline">{{ L('Ver también mama, hígado y hueso', 'See also breast, liver and bone') }}</NuxtLink>
-    </p>
   </section>
 </template>
 
@@ -140,7 +134,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
 /* ds-exc: violeta del segmento, el mismo código que la herramienta de biopsia (lo pidió Miriam el 17-dic-2026) */
 .hig { --hig-diana: var(--color-cta); --hig-lesion: color-mix(in srgb, var(--color-cta) 34%, var(--color-bg)); --hig-segmento: var(--color-miriam-claro); display: grid; gap: var(--sp-16); padding: var(--sp-16); border-radius: 0; grid-template-columns: minmax(0, 1fr); }
 .hig p { margin: 0; }
-.hig__cabeza p, .hig__pie { font-size: var(--texto-xs); line-height: 1.5; }
+.hig__cabeza p { font-size: var(--texto-xs); line-height: 1.5; }
 .hig__modelo { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: calc(84vw + 5.5rem); max-height: 36rem; }
 .hig__tiempo { --n: v-bind('fechas.length'); max-width: 34rem; width: 100%; margin-inline: auto; }
 /* el mando de la barra cae justo encima de su fecha: se mete medio botón por cada lado */
@@ -161,7 +155,6 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
 label.hig__malla { cursor: pointer; }
 .hig .hig__columnas { display: grid; gap: var(--sp-4); padding: 0 var(--sp-12) var(--sp-4); font-size: var(--texto-xs); }
 .hig__es { display: inline-block; min-width: calc(4.6 * var(--texto-sm)); text-align: right; }
-.hig__fue { display: inline-block; min-width: calc(3.2 * var(--texto-sm)); margin-right: var(--sp-12); text-align: right; }
 .hig__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 .hig__diana { display: grid; gap: var(--sp-8); margin-bottom: var(--sp-16); font-size: var(--texto-sm); }
 .hig .hig__rotulo { margin: 0 0 var(--sp-8); font: 600 var(--texto-sm) / 1.3 var(--font-body); color: inherit; }
@@ -173,7 +166,6 @@ label.hig__malla { cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .hig__fila:not([aria-pressed="true"]):hover { background: var(--secundario-hover); } }
 .hig .hig__todas { margin-top: var(--sp-8); align-content: center; text-align: center; }
 @media (max-width: 1023.98px) { .hig__resto { display: none; } }
-.hig__pie { max-width: var(--measure); text-wrap: pretty; }
 @media (min-width: 1024px) {
   .hig { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.2fr) minmax(20rem, 1fr) 16rem; gap: var(--sp-16) var(--sp-24); height: max(40rem, calc(100svh - 7rem)); padding: var(--sp-24); }
   .hig__cabeza { grid-area: 1 / 1 / 2 / 3; }
@@ -182,7 +174,6 @@ label.hig__malla { cursor: pointer; }
   .hig__lista { grid-area: 1 / 3 / 3 / 4; display: flex; flex-direction: column; min-height: 0; }
   .hig .hig__todas { display: none; }
   .hig__filas { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-  .hig__pie { grid-area: 3 / 1 / 4 / 4; max-width: var(--measure); }
   .hig__clave { grid-area: 2 / 1; align-self: start; justify-self: start; z-index: 1; padding-right: var(--sp-12); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 78%, transparent); }
   .hig--sin-cortes .hig__modelo { grid-area: 2 / 1 / 3 / 3; }
 }
