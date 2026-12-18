@@ -423,6 +423,11 @@
   },
   "segmentos": "segmentos.bin"
  },
+ "dianas": {
+  "fecha": "2026-10-02",
+  "antes_mm": 45,
+  "ahora_mm": 23
+ },
  "antes": {
   "fecha": "2026-09-08",
   "baja": {

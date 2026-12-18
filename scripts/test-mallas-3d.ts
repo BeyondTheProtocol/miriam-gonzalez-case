@@ -74,7 +74,7 @@ function casanSegmentos() {
 const permitidas = new Set(['n', 'mm', 'segmento', 'centro', 'malla', 'sin_confirmar', 'automatica', 'posible_diana', 'antes_mm', 'pet'])
 for (const [que, ok] of [
   ['los datos son los de un TC real y conocido', tc.fecha === (tc.cortes ? '2026-12-01' : '2026-09-08')],
-  ['solo claves previstas', Object.keys(tc).filter((k) => k !== 'cortes' && k !== 'antes' && k !== 'pet' && k !== 'evolucion').sort().join() === 'fecha,lesiones,mallas' && tc.lesiones.every((l: object) => Object.keys(l).every((k) => permitidas.has(k)))],
+  ['solo claves previstas', Object.keys(tc).filter((k) => k !== 'cortes' && k !== 'antes' && k !== 'pet' && k !== 'evolucion' && k !== 'dianas').sort().join() === 'fecha,lesiones,mallas' && tc.lesiones.every((l: object) => Object.keys(l).every((k) => permitidas.has(k)))],
   ['una posible diana, y solo una', tc.lesiones.filter((l: { posible_diana?: boolean }) => l.posible_diana).length === 1],
   ['los cortes miden lo que dicen', !tc.cortes || readFileSync(T + 'cortes.bin').length === tc.cortes.forma.reduce((a: number, b: number) => a * b, 1)],
   ['el mapa de segmentos va en la misma rejilla y casa con cada lesión', !tc.cortes?.segmentos || casanSegmentos()],

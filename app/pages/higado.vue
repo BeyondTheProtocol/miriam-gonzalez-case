@@ -30,7 +30,8 @@ const todas = ref(false)
 const diana = escena.lesiones.find((l) => l.posible_diana)
 const mm = (v: number) => v.toLocaleString(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const enFecha = (f: string, o: Intl.DateTimeFormatOptions) => new Date(f + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { ...o, timeZone: 'UTC' })
-const baja = escena.antes?.baja
+const dianas = (escena as { dianas?: { fecha: string, antes_mm: number, ahora_mm: number } }).dianas
+const mesDianas = computed(() => (dianas ? enFecha(dianas.fecha, { month: 'long' }) : ''))
 const fecha = computed(() => enFecha(escena.fecha, { day: 'numeric', month: 'long', year: 'numeric' }))
 const mesAhora = computed(() => enFecha(escena.fecha, { month: 'long' }))
 const mesAntes = computed(() => (escena.antes ? enFecha(escena.antes.fecha, { month: 'long' }) : ''))
@@ -83,10 +84,10 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
           <dd>{{ automatica ? '—' : filas.length }}</dd>
           <dd class="hig__kpi-nota">{{ automatica ? L('contorno automático, sin recuento', 'automatic outline, no count') : cuentaAntes }}</dd>
         </div>
-        <div v-if="baja">
-          <dt>{{ L('Volumen de las lesiones', 'Lesion volume') }}</dt>
-          <dd>{{ dia === HOY ? `−${baja.volumen} %` : '—' }}</dd>
-          <dd class="hig__kpi-nota">{{ dia === HOY ? L(`estimado, de ${mesAntes} a ${mesAhora}`, `estimated, ${mesAntes} to ${mesAhora}`) : L(`se compara ${mesAntes} con ${mesAhora}`, `compares ${mesAntes} with ${mesAhora}`) }}</dd>
+        <div v-if="dianas">
+          <dt>{{ L('Dianas del ensayo, hígado', 'Trial target lesions, liver') }}</dt>
+          <dd>{{ dia === HOY ? `−${Math.round((1 - dianas.ahora_mm / dianas.antes_mm) * 100)} %` : '—' }}</dd>
+          <dd class="hig__kpi-nota">{{ dia === HOY ? L(`de ${dianas.antes_mm} a ${dianas.ahora_mm} mm, ${mesDianas} a ${mesAhora}, según los informes de los TC`, `from ${dianas.antes_mm} to ${dianas.ahora_mm} mm, ${mesDianas} to ${mesAhora}, per the CT reports`) : L(`se compara ${mesDianas} con ${mesAhora}`, `compares ${mesDianas} with ${mesAhora}`) }}</dd>
         </div>
         <div v-if="dia === HOY">
           <dt>{{ L('Respuesta en el ensayo', 'Response in the trial') }}</dt>
