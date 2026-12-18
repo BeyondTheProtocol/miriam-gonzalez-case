@@ -86,7 +86,12 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
         <div v-if="baja">
           <dt>{{ L('Volumen de las lesiones', 'Lesion volume') }}</dt>
           <dd>{{ dia === HOY ? `−${baja.volumen} %` : '—' }}</dd>
-          <dd class="hig__kpi-nota">{{ dia === HOY ? L(`estimado, de ${mesAntes} a ${mesAhora}. Respuesta parcial, según su equipo médico`, `estimated, ${mesAntes} to ${mesAhora}. Partial response, per her medical team`) : L(`se compara ${mesAntes} con ${mesAhora}`, `compares ${mesAntes} with ${mesAhora}`) }}</dd>
+          <dd class="hig__kpi-nota">{{ dia === HOY ? L(`estimado, de ${mesAntes} a ${mesAhora}`, `estimated, ${mesAntes} to ${mesAhora}`) : L(`se compara ${mesAntes} con ${mesAhora}`, `compares ${mesAntes} with ${mesAhora}`) }}</dd>
+        </div>
+        <div v-if="dia === HOY">
+          <dt>{{ L('Respuesta en el ensayo', 'Response in the trial') }}</dt>
+          <dd>{{ L('Parcial', 'Partial') }}</dd>
+          <dd class="hig__kpi-nota">{{ L('según su equipo médico, frente a octubre', 'per her medical team, against October') }}</dd>
         </div>
       </dl>
     </header>
@@ -147,11 +152,11 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
 .hig { --hig-diana: var(--color-cta); --hig-lesion: color-mix(in srgb, var(--color-cta) 34%, var(--color-bg)); --hig-segmento: var(--color-miriam-claro); display: grid; gap: var(--sp-16); padding: var(--sp-16); border-radius: 0; grid-template-columns: minmax(0, 1fr); }
 .hig p { margin: 0; }
 .hig__cabeza p { font-size: var(--texto-xs); line-height: 1.5; }
-.hig__kpis { display: grid; grid-template-columns: auto minmax(0, 16rem); gap: var(--sp-12) var(--sp-24); justify-content: start; margin: var(--sp-12) 0 0; }
+.hig__kpis { display: flex; flex-wrap: wrap; gap: var(--sp-12) var(--sp-24); margin: var(--sp-12) 0 0; }
 .hig__kpis div { min-width: 6rem; }
 .hig__kpis dt { font-size: var(--texto-xs); }
 .hig__kpis dd { margin: 0; font: 600 var(--texto-xl) / 1.15 var(--font-body); font-variant-numeric: tabular-nums; }
-.hig__kpis .hig__kpi-nota { min-height: 3em; font: 400 var(--texto-xs) / 1.5 var(--font-body); }
+.hig__kpis .hig__kpi-nota { max-width: 11rem; min-height: 3em; font: 400 var(--texto-xs) / 1.5 var(--font-body); }
 .hig__modelo { position: relative; display: grid; height: 84vw; max-height: 32rem; }
 .hig__tiempo { --n: v-bind('fechas.length'); max-width: 34rem; width: 100%; margin-inline: auto; }
 /* la barra manda sobre el 3D, la lista y los cortes: sale del 3D y va arriba, en el centro (comité de diseño, 18-dic-2026) */
@@ -181,7 +186,7 @@ label.hig__malla { cursor: pointer; }
 .hig .hig__todas { margin-top: var(--sp-8); align-content: center; text-align: center; }
 @media (max-width: 1023.98px) { .hig__resto { display: none; } }
 @media (min-width: 1024px) {
-  .hig { grid-template: auto minmax(0, 1fr) / minmax(0, 1.2fr) minmax(20rem, 1fr) 16rem; gap: var(--sp-16) var(--sp-24); height: max(40rem, calc(100svh - 7rem)); padding: var(--sp-24); }
+  .hig { grid-template: auto minmax(0, 1fr) / minmax(0, 1.2fr) minmax(20rem, 1fr) 16rem; gap: var(--sp-16) var(--sp-24); height: max(47rem, calc(100svh - 7rem)); padding: var(--sp-24); }
   .hig__cabeza { grid-area: 1 / 1; }
   .hig__diana { grid-area: 1 / 3; align-self: end; }
   .hig__tiempo { grid-area: 1 / 2; align-self: start; }
