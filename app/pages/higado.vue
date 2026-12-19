@@ -70,6 +70,7 @@ const dianaTexto = computed(() => {
 const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n }
 // la lista es la de la prueba que marca la barra; cada lesión conserva su número en todas (Miriam, 17-dic-2026)
 const iAntes = fechas.indexOf(escena.antes?.fecha ?? '')
+const sinContorno = L('sin contorno', 'no outline')
 // cuánto hígado ocupan las lesiones medidas ese día: esferas de su diámetro sobre el volumen de la malla del hígado (la del último TC)
 const higadoMl = (escena as { higado_ml?: number }).higado_ml
 function ocupado(k: number) {
@@ -109,7 +110,7 @@ const filas = computed(() => dia.value === HOY
   ? escena.lesiones.map((l) => ({ n: l.n, segmento: l.segmento, antes: l.antes_mm, ahora: l.mm as number | undefined, l: l as LesionHigado | undefined }))
   : escena.evolucion.pistas.filter((p) => p.estado[dia.value] !== 'no').map((p) => {
     // en una fecha anterior la fila dice el tamaño de ESA fecha, o qué hubo si nadie lo midió
-    return { n: p.n, segmento: p.segmento, antes: p.mm[iAntes] ?? undefined, ahora: p.mm[dia.value] ?? undefined, l: undefined as LesionHigado | undefined, sin: p.estado[dia.value] === 'auto' ? L('solo contorno', 'outline only') : L('sin contorno', 'no outline') }
+    return { n: p.n, segmento: p.segmento, antes: p.mm[iAntes] ?? undefined, ahora: p.mm[dia.value] ?? undefined, l: undefined as LesionHigado | undefined, sin: p.estado[dia.value] === 'auto' ? L('solo contorno', 'outline only') : sinContorno }
   }).sort((a, b) => (b.ahora ?? b.antes ?? 0) - (a.ahora ?? a.antes ?? 0) || a.n - b.n))
 watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === elegido.value)) elegido.value = null })
 </script>
@@ -166,10 +167,10 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
       </label>
     </div>
     <div class="hig__lista">
-      <p id="higado-lista" class="hig__rotulo">{{ automatica ? L(`Lesiones de ${mesDia}, por su tamaño en ${mesAntes}`, `${mesDia} lesions, by their ${mesAntes} size`) : L(`${filas.length} lesiones en ${mesDia}, por tamaño`, `${filas.length} lesions in ${mesDia}, by size`) }}</p>
+      <p id="higado-lista" class="hig__rotulo">{{ automatica ? L(`En ${mesDia} solo hay contornos: tamaños de ${mesAntes}`, `${mesDia} only has outlines: ${mesAntes} sizes`) : L(`${filas.length} lesiones en ${mesDia}, por tamaño`, `${filas.length} lesions in ${mesDia}, by size`) }}</p>
       <p class="hig__fila--tabla hig__columnas" aria-hidden="true">
         <span>{{ L('N.º', 'No.') }}</span><span>{{ conSegmento ? L('Segmento', 'Segment') : '' }}</span>
-        <span class="hig__es">{{ L('Tamaño', 'Size') }}</span>
+        <span class="hig__es">{{ automatica ? L(`En ${mesAntes}`, `In ${mesAntes}`) : L('Tamaño', 'Size') }}</span>
       </p>
       <ol class="hig__filas" aria-labelledby="higado-lista">
         <li v-for="(l, i) in filas" :key="l.n" :class="{ 'hig__resto': i >= CORTA && !todas && elegido !== l.n }">
@@ -178,7 +179,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
             <span v-if="!conSegmento" />
             <span v-else><span class="sr-only">{{ L('segmento ', 'segment ') }}</span>{{ ROMANO[l.segmento ?? 0] || '—' }}</span>
             <span>
-              <span v-if="l.ahora" class="hig__es">{{ l.l && aprox(l.l) ? '≈ ' : '' }}{{ mm(l.ahora) }} mm</span><span v-else class="hig__es">{{ 'sin' in l ? l.sin : L('no se ve', 'not seen') }}</span>
+              <span v-if="l.ahora" class="hig__es">{{ l.l && aprox(l.l) ? '≈ ' : '' }}{{ mm(l.ahora) }} mm</span><span v-else-if="automatica && l.antes" class="hig__es">{{ mm(l.antes) }} mm{{ 'sin' in l && l.sin === sinContorno ? ` · ${sinContorno}` : '' }}</span><span v-else class="hig__es">{{ 'sin' in l ? l.sin : L('no se ve', 'not seen') }}</span>
               <span v-if="l.l && aprox(l.l)" class="sr-only">, {{ l.l.sin_confirmar ? L('sin confirmar', 'unconfirmed') : L('medida automática', 'automatic measurement') }}</span>
             </span>
           </button>
@@ -245,7 +246,8 @@ label.hig__malla { cursor: pointer; }
 @media (max-width: 63.99rem) {
   .hig__resto { display: none; }
   /* la fecha de cada capa va encima del 3D, sin empujarlo hacia abajo */
-  .hig:has(.hig__diana) :is(.hig__modelo, .hig__clave) { grid-area: 4 / 1; }
+  .hig:has(.hig__diana) :is(.hig__modelo, .hig__clave) { grid-area: 3 / 1; }
+  .hig:has(.hig__diana) .hig__diana { grid-area: 4 / 1; }
   .hig:has(.hig__diana) .hig__clave { align-self: start; justify-self: start; z-index: 1; border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 78%, transparent); }
 }
 @media (min-width: 64rem) {
