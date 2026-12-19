@@ -66,9 +66,9 @@ const iAntes = fechas.indexOf(escena.antes?.fecha ?? '')
 const filas = computed(() => dia.value === HOY
   ? escena.lesiones.map((l) => ({ n: l.n, segmento: l.segmento, antes: l.antes_mm, ahora: l.mm as number | undefined, l: l as LesionHigado | undefined }))
   : escena.evolucion.pistas.filter((p) => p.estado[dia.value] !== 'no').map((p) => {
-    const l = escena.lesiones.find((x) => x.n === p.n)
-    return { n: p.n, segmento: p.segmento, antes: p.mm[iAntes] ?? undefined, ahora: l?.mm, l }
-  }).sort((a, b) => (b.antes ?? 0) - (a.antes ?? 0) || a.n - b.n))
+    // en una fecha anterior la fila dice el tamaño de ESA fecha, o qué hubo si nadie lo midió
+    return { n: p.n, segmento: p.segmento, antes: p.mm[iAntes] ?? undefined, ahora: p.mm[dia.value] ?? undefined, l: undefined as LesionHigado | undefined, sin: p.estado[dia.value] === 'auto' ? L('automático', 'automatic') : L('sin contorno', 'no outline') }
+  }).sort((a, b) => (b.ahora ?? b.antes ?? 0) - (a.ahora ?? a.antes ?? 0) || a.n - b.n))
 watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === elegido.value)) elegido.value = null })
 </script>
 
@@ -89,10 +89,10 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
           <dd>{{ dia === HOY ? `−${Math.round((1 - dianas.ahora_mm / dianas.antes_mm) * 100)} %` : '—' }}</dd>
           <dd class="hig__kpi-nota">{{ dia === HOY ? L(`suma de diámetros: de ${dianas.antes_mm} a ${dianas.ahora_mm} mm, de ${mesDianas} a ${mesAhora}`, `sum of diameters: ${dianas.antes_mm} to ${dianas.ahora_mm} mm, ${mesDianas} to ${mesAhora}`) : L(`se compara ${mesDianas} con ${mesAhora}`, `compares ${mesDianas} with ${mesAhora}`) }}</dd>
         </div>
-        <div v-if="dia === HOY">
+        <div v-if="dia === HOY && dianas">
           <dt>{{ L('Respuesta en el ensayo', 'Response in the trial') }}</dt>
           <dd>{{ L('Parcial', 'Partial') }}</dd>
-          <dd class="hig__kpi-nota">{{ L('según su equipo médico, frente a octubre', 'per her medical team, against October') }}</dd>
+          <dd class="hig__kpi-nota">{{ L(`según su equipo médico, frente a ${mesDianas}`, `per her medical team, against ${mesDianas}`) }}</dd>
         </div>
       </dl>
     </header>
@@ -134,7 +134,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
             <span v-if="!conSegmento" />
             <span v-else><span class="sr-only">{{ L('segmento ', 'segment ') }}</span>{{ ROMANO[l.segmento ?? 0] || '—' }}</span>
             <span>
-              <span v-if="l.ahora" class="hig__es">{{ l.l && aprox(l.l) ? '≈ ' : '' }}{{ mm(l.ahora) }} mm</span><span v-else class="hig__es">{{ L('no se ve', 'not seen') }}</span>
+              <span v-if="l.ahora" class="hig__es">{{ l.l && aprox(l.l) ? '≈ ' : '' }}{{ mm(l.ahora) }} mm</span><span v-else class="hig__es">{{ 'sin' in l ? l.sin : L('no se ve', 'not seen') }}</span>
               <span v-if="l.l && aprox(l.l)" class="sr-only">, {{ l.l.sin_confirmar ? L('sin confirmar', 'unconfirmed') : L('medida automática', 'automatic measurement') }}</span>
             </span>
           </button>
