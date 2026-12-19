@@ -75,7 +75,7 @@ function capsula(lado: THREE.Side) {
   }
   return m
 }
-const vaso = (c: number) => new THREE.MeshPhysicalMaterial({ ...AO, color: c, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.12 })
+const vaso = (c: number) => new THREE.MeshPhysicalMaterial({ ...AO, color: c, roughness: 0.6, clearcoat: 0.15, clearcoatRoughness: 0.5 })
 const VASOS: Record<string, () => THREE.Material> = {
   porta: () => vaso(0x6a48cf), vasos: () => vaso(0x3a78e6), vci: () => vaso(0x2350c0),
   vesicula: () => new THREE.MeshPhysicalMaterial({ ...AO, color: 0x6f9a3a, roughness: 0.25, clearcoat: 1, transparent: true, opacity: 0.6, depthWrite: false }),
@@ -332,13 +332,20 @@ const info = computed(() => {
   const { p: pi, l } = q, seg = pi.segmento ? `${L('segmento', 'segment')} ${ROMANO[pi.segmento]}` : '', est = pi.estado[d]!
   const titulo = [l?.posible_diana ? L('Posible diana', 'Possible target') : `${L('Lesión', 'Lesion')} ${pi.n}`, seg].filter(Boolean).join(' · ')
   // la última medida de un radiólogo antes de esta fecha
-  const k = pi.mm.findLastIndex((x, i) => i < d && x != null), previa = k < 0 ? '' : `${num(pi.mm[k]!)} ${L('en', 'in')} ${mes(EV.pruebas[k]!.fecha)}`
+  const val = (i: number) => pi.mm[i] ?? null
+  const k = pi.mm.findLastIndex((x, i) => i < d && x != null)
+  // si la prueba de justo antes no dejó cifra, se dice qué hubo ese día
+  // la malla es la prueba de justo antes; si esa no dejó cifra, se dice en su propia línea qué enseña la malla
+  const hueco = d > 0 && k < d - 1 && pi.estado[d - 1] !== 'no' ? `${L('Malla', 'Mesh')}: ${mes(EV.pruebas[d - 1]!.fecha)}, ${pi.estado[d - 1] === 'auto' ? L('contorno automático, sin medida', 'automatic outline, not measured') : L('tamaño estimado', 'estimated size')}` : ''
+  const previa = k < 0 ? '' : `${num(val(k)!)} ${L('en', 'in')} ${mes(EV.pruebas[k]!.fecha)}`
   const mm = d === HOY && l ? `${l.sin_confirmar || l.automatica ? '≈ ' : ''}${num(l.mm)} mm` : pi.mm[d] != null ? `${num(pi.mm[d]!)} mm` : ''
   const datos = [est === 'no' ? (previa ? L('ya no se ve', 'no longer visible') : L('no se ve', 'not visible')) : est === 'estimada' ? L('sin contorno ese día, tamaño estimado', 'no outline that day, estimated size') : mm || L('contorno automático', 'automatic outline')]
   if (previa) datos[0] += ` (${mm ? previa : previa.replace(/^[\d.,]+/, (v) => `${v} mm`)})`
+  if (hueco) datos.push(hueco)
   if (d !== HOY || !l) return { o, titulo, datos }
   const p = l.pet, vecino = p?.dudoso ? L(', con un foco más activo al lado', ', with a more active focus beside it') : ''
-  if (p) datos.push((p.suvmax != null ? `SUVmax ${num(p.suvmax)}` : L('SUV: como el del hígado', 'SUV: same as the liver')) + vecino)
+  const suPet = props.escena.pet ? ` (PET, ${new Date(props.escena.pet.fecha + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' })})` : ''
+  if (p) datos.push((p.suvmax != null ? `SUVmax ${num(p.suvmax)}` : L('SUV: como el del hígado', 'SUV: same as the liver')) + suPet + vecino)
   else if (props.escena.pet) datos.push(L('SUV sin medir', 'SUV not measured'))
   return { o, titulo, datos }
 })
@@ -515,8 +522,8 @@ onBeforeUnmount(() => {
 .hs__fallo { display: grid; place-items: center; height: 100%; margin: 0; padding: var(--sp-24); text-align: center; }
 .hs__ficha { position: absolute; left: 0; top: 0; visibility: hidden; display: grid; gap: 2px; max-width: 18rem; padding: var(--sp-8) var(--sp-12); border-radius: var(--radius-btn); background: var(--escena-texto); color: var(--escena-fondo); font: 400 var(--texto-xs) / 1.35 var(--font-body); font-variant-numeric: tabular-nums; pointer-events: none; z-index: 2; }
 /* .hs delante: los botones globales de la web llevan su propio fondo */
-.hs .hs__mandos { position: absolute; right: 0; bottom: 0; display: grid; }
-.hs .hs__mandos button { display: grid; place-items: center; width: var(--control-min); height: var(--control-min); padding: 0; border: 0; border-radius: var(--radius-btn); background: transparent; color: var(--escena-texto); cursor: pointer; }
+.hs .hs__mandos { position: absolute; right: var(--sp-8); bottom: var(--sp-8); display: grid; gap: 2px; }
+.hs .hs__mandos button { display: grid; place-items: center; width: var(--control-min); height: var(--control-min); padding: 0; border: 0; border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 72%, transparent); color: var(--escena-texto); cursor: pointer; }
 .hs .hs__mandos button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -2px; }
 .hs__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 </style>
