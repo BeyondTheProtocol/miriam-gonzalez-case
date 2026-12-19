@@ -100,8 +100,8 @@ const cifras = computed(() => {
     { rotulo: L('Lesiones medidas', 'Lesions measured'), valor: auto ? '—' : String(n), s: !auto && nAntes != null ? sentido(n - nAntes) : null,
       nota: [porConfirmar.value ? L(`+${porConfirmar.value} por confirmar (${n + porConfirmar.value} en total)`, `+${porConfirmar.value} unconfirmed (${n + porConfirmar.value} in all)`) : '', nAntes != null ? `${nAntes} ${el}` : L('primera prueba medida', 'first measured scan')].filter(Boolean) },
     { rotulo: L('Suma de diámetros', 'Sum of diameters'), valor: cambio.value ? `${signo(cambio.value.pct)} %` : '—', s: cambio.value ? sentido(cambio.value.pct) : null,
-      nota: [cambio.value ? L(`todas las medidas, desde ${el}`, `all measured, since ${corta(k)}`) : L('sin prueba anterior', 'no earlier scan')] },
-    { rotulo: L('Hígado ocupado', 'Liver occupied'), valor: o != null ? `≈ ${mm(o)} %` : '—', s: o != null && oAntes != null ? sentido(o - oAntes) : null,
+      nota: cambio.value ? [L(`de ${cambio.value.antes} a ${cambio.value.ahora} mm`, `${cambio.value.antes} to ${cambio.value.ahora} mm`), L(`las ${cambio.value.n} medidas ${el}`, `the ${cambio.value.n} measured on ${corta(k)}`)] : [L('sin prueba anterior', 'no earlier scan')] },
+    { rotulo: L('Hígado ocupado', 'Liver occupied'), valor: o != null ? `≈ ${mm(o)} %` : '—', s: null,
       nota: [o != null && oAntes != null ? `≈ ${mm(oAntes)} % ${el}` : L('estimado', 'estimate')] },
   ]
 })
@@ -109,7 +109,7 @@ const filas = computed(() => dia.value === HOY
   ? escena.lesiones.map((l) => ({ n: l.n, segmento: l.segmento, antes: l.antes_mm, ahora: l.mm as number | undefined, l: l as LesionHigado | undefined }))
   : escena.evolucion.pistas.filter((p) => p.estado[dia.value] !== 'no').map((p) => {
     // en una fecha anterior la fila dice el tamaño de ESA fecha, o qué hubo si nadie lo midió
-    return { n: p.n, segmento: p.segmento, antes: p.mm[iAntes] ?? undefined, ahora: p.mm[dia.value] ?? undefined, l: undefined as LesionHigado | undefined, sin: p.estado[dia.value] === 'auto' ? L('automático', 'automatic') : L('sin contorno', 'no outline') }
+    return { n: p.n, segmento: p.segmento, antes: p.mm[iAntes] ?? undefined, ahora: p.mm[dia.value] ?? undefined, l: undefined as LesionHigado | undefined, sin: p.estado[dia.value] === 'auto' ? L('solo contorno', 'outline only') : L('sin contorno', 'no outline') }
   }).sort((a, b) => (b.ahora ?? b.antes ?? 0) - (a.ahora ?? a.antes ?? 0) || a.n - b.n))
 watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === elegido.value)) elegido.value = null })
 </script>
@@ -119,7 +119,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
     <header class="hig__cabeza">
       <h1 id="higado-titulo" class="h3-seccion">{{ titulo() }}</h1>
       <!-- el ensayo compara siempre con su referencia fija: va aparte de las cifras que siguen a la barra -->
-      <p v-if="dianas">{{ L(`Ensayo: sus 2 lesiones del hígado, ${pctDianas} % (de ${dianas.antes_mm} a ${dianas.ahora_mm} mm, de ${mesDianas} a ${mesAhora}); mide 3 en total · Respuesta parcial`, `Trial: its 2 liver lesions, ${pctDianas} % (${dianas.antes_mm} to ${dianas.ahora_mm} mm, ${mesDianas} to ${mesAhora}); it measures 3 in total · Partial response`) }}</p>
+      <p v-if="dianas">{{ L(`Ensayo, con sus medidas: 2 lesiones diana del hígado, ${pctDianas} % (de ${dianas.antes_mm} a ${dianas.ahora_mm} mm, de ${mesDianas} a ${mesAhora}) · Respuesta parcial`, `Trial, by its own measurements: 2 target lesions in the liver, ${pctDianas} % (${dianas.antes_mm} to ${dianas.ahora_mm} mm, ${mesDianas} to ${mesAhora}) · Partial response`) }}</p>
     </header>
     <!-- la fecha y las cifras que cambian con ella van juntas en una banda -->
     <div class="hig__banda">
@@ -158,10 +158,11 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
       </ClientOnly>
     </div>
     <div class="hig__clave">
+      <p v-if="dia !== HOY" class="hig__capas">{{ L(`Lesiones: ${corta(dia)}. Hígado y vasos: TC del ${corta(HOY)}`, `Lesions: ${corta(dia)}. Liver and vessels: ${corta(HOY)} CT`) }}</p>
       <label v-if="dia > 0" class="hig__malla">
         <input v-model="verAntes" type="checkbox">
         <svg width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6.5" /><path d="M1.5 8h13M8 1.5v13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" /></svg>
-        {{ L('Malla: tamaño el', 'Mesh: size on') }} {{ corta(dia - 1) }}{{ escena.evolucion.pruebas[dia - 1]?.automatica ? L(', contorno automático', ', automatic outline') : '' }}
+        {{ escena.evolucion.pruebas[dia - 1]?.automatica ? L('Malla: contorno automático del', 'Mesh: automatic outline from') : L('Malla: tamaño el', 'Mesh: size on') }} {{ corta(dia - 1) }}
       </label>
     </div>
     <div class="hig__lista">
@@ -208,7 +209,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
 .hig__flecha { margin-left: 0.3em; font-weight: 400; }
 .hig__kpi-nota span { display: block; }
 .hig__kpis .hig__kpi-nota { min-height: 1.5em; font: 400 var(--texto-xs) / 1.5 var(--font-body); white-space: normal; }
-.hig .hig__sin, .hig__como, .hig .hig__cortes-nota { font-size: var(--texto-xs); line-height: 1.5; }
+.hig .hig__sin, .hig__como, .hig .hig__capas, .hig .hig__cortes-nota { font-size: var(--texto-xs); line-height: 1.5; }
 .hig .hig__sin, .hig__como { min-height: var(--control-min); margin-top: var(--sp-4); }
 .hig__como summary { display: inline-flex; align-items: center; min-height: var(--control-min); cursor: pointer; text-decoration: underline; text-underline-offset: 0.25em; }
 .hig__como summary:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
