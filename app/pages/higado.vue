@@ -60,6 +60,15 @@ const cuentaAntes = computed(() => {
   const n = escena.evolucion.pistas.filter((p) => p.estado[k] !== 'no').length
   return L(`${n} el ${corta(k)}`, `${n} on ${corta(k)}`)
 })
+// la tarjeta dice primero el tamaño de la fecha que marca la barra
+const dianaTexto = computed(() => {
+  const d = diana
+  if (!d) return ''
+  const hoy = `${mm(d.mm)} mm ${L('en', 'in')} ${mesAhora.value}`
+  if (dia.value === HOY) return hoy + (d.antes_mm ? ` (${mm(d.antes_mm)} ${L('en', 'in')} ${mesAntes.value})` : '')
+  const x = escena.evolucion.pistas.find((p) => p.n === d.n)?.mm[dia.value]
+  return `${x != null ? `${mm(x)} mm` : L('sin medida', 'not measured')} ${L('en', 'in')} ${mesDia.value} (${hoy})`
+})
 const alterna = (n: number) => { elegido.value = elegido.value === n ? null : n }
 // la lista es la de la prueba que marca la barra; cada lesión conserva su número en todas (Miriam, 17-dic-2026)
 const iAntes = fechas.indexOf(escena.antes?.fecha ?? '')
@@ -76,7 +85,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
   <section class="hig visor" :class="{ 'hig--sin-cortes': !escena.cortes }" data-tema="oscuro" data-visor="higado" aria-labelledby="higado-titulo">
     <header class="hig__cabeza">
       <h1 id="higado-titulo" class="h3-seccion">{{ titulo() }}</h1>
-      <p>{{ dia === HOY ? L(`TC del ${suDia}`, `CT of ${suDia}`) : L(`Lesiones en el TC del ${suDia}`, `Lesions on the CT of ${suDia}`) }}</p>
+      <p>{{ dia === HOY ? L(`TC del ${suDia}`, `CT of ${suDia}`) : L(`Lesiones del ${suDia}. Hígado, vasos y cortes: TC de ${mesAhora}`, `Lesions from ${suDia}. Liver, vessels and slices: ${mesAhora} CT`) }}</p>
       <!-- tres cifras que siguen a la barra; cada casilla guarda su hueco para que nada salte -->
       <dl class="hig__kpis">
         <div>
@@ -85,9 +94,9 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
           <dd class="hig__kpi-nota">{{ automatica ? L('contorno automático, sin recuento', 'automatic outline, no count') : cuentaAntes }}</dd>
         </div>
         <div v-if="dianas">
-          <dt>{{ L('Dianas del ensayo en el hígado', 'Trial target lesions in the liver') }}</dt>
+          <dt>{{ L('Las 2 lesiones que mide el ensayo', 'The 2 lesions the trial measures') }}</dt>
           <dd>{{ dia === HOY ? `−${Math.round((1 - dianas.ahora_mm / dianas.antes_mm) * 100)} %` : '—' }}</dd>
-          <dd class="hig__kpi-nota">{{ dia === HOY ? L(`suma de diámetros: de ${dianas.antes_mm} a ${dianas.ahora_mm} mm, de ${mesDianas} a ${mesAhora}`, `sum of diameters: ${dianas.antes_mm} to ${dianas.ahora_mm} mm, ${mesDianas} to ${mesAhora}`) : L(`se compara ${mesDianas} con ${mesAhora}`, `compares ${mesDianas} with ${mesAhora}`) }}</dd>
+          <dd class="hig__kpi-nota">{{ dia === HOY ? L(`en el hígado; sus diámetros suman de ${dianas.antes_mm} a ${dianas.ahora_mm} mm, de ${mesDianas} a ${mesAhora}`, `in the liver; their diameters add up from ${dianas.antes_mm} to ${dianas.ahora_mm} mm, ${mesDianas} to ${mesAhora}`) : L(`se compara ${mesDianas} con ${mesAhora}`, `compares ${mesDianas} with ${mesAhora}`) }}</dd>
         </div>
         <div v-if="dia === HOY && dianas">
           <dt>{{ L('Respuesta en el ensayo', 'Response in the trial') }}</dt>
@@ -99,7 +108,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
     <div v-if="diana" class="hig__diana">
       <button type="button" class="hig__fila" :aria-pressed="elegido === diana.n" @click="alterna(diana.n)">
         <b><span class="hig__punto" aria-hidden="true" />{{ L('Posible diana de biopsia', 'Possible biopsy target') }}</b>
-        <span>{{ L('Lesión', 'Lesion') }} {{ diana.n }} · {{ L('segmento', 'segment') }} {{ ROMANO[diana.segmento ?? 0] }} · {{ mm(diana.mm) }} mm {{ L('en', 'in') }} {{ mesAhora }}{{ diana.antes_mm ? L(` (${mm(diana.antes_mm)} en ${mesAntes})`, ` (${mm(diana.antes_mm)} in ${mesAntes})`) : '' }}</span>
+        <span>{{ L('Lesión', 'Lesion') }} {{ diana.n }} · {{ L('segmento', 'segment') }} {{ ROMANO[diana.segmento ?? 0] }} · {{ dianaTexto }}</span>
       </button>
     </div>
     <div class="hig__modelo">

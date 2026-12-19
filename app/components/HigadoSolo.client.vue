@@ -75,7 +75,7 @@ function capsula(lado: THREE.Side) {
   }
   return m
 }
-const vaso = (c: number) => new THREE.MeshPhysicalMaterial({ ...AO, color: c, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.12 })
+const vaso = (c: number) => new THREE.MeshPhysicalMaterial({ ...AO, color: c, roughness: 0.6, clearcoat: 0.15, clearcoatRoughness: 0.5 })
 const VASOS: Record<string, () => THREE.Material> = {
   porta: () => vaso(0x6a48cf), vasos: () => vaso(0x3a78e6), vci: () => vaso(0x2350c0),
   vesicula: () => new THREE.MeshPhysicalMaterial({ ...AO, color: 0x6f9a3a, roughness: 0.25, clearcoat: 1, transparent: true, opacity: 0.6, depthWrite: false }),
@@ -335,11 +335,13 @@ const info = computed(() => {
   const val = (i: number) => pi.mm[i] ?? null
   const k = pi.mm.findLastIndex((x, i) => i < d && x != null)
   // si la prueba de justo antes no dejó cifra, se dice qué hubo ese día
-  const hueco = d > 0 && k < d - 1 && pi.estado[d - 1] !== 'no' ? `; ${mes(EV.pruebas[d - 1]!.fecha)}, ${pi.estado[d - 1] === 'auto' ? L('contorno automático', 'automatic outline') : L('sin contorno', 'no outline')}` : ''
-  const previa = k < 0 ? '' : `${num(val(k)!)} ${L('en', 'in')} ${mes(EV.pruebas[k]!.fecha)}${hueco}`
+  // la malla es la prueba de justo antes; si esa no dejó cifra, se dice en su propia línea qué enseña la malla
+  const hueco = d > 0 && k < d - 1 && pi.estado[d - 1] !== 'no' ? `${L('Malla', 'Mesh')}: ${mes(EV.pruebas[d - 1]!.fecha)}, ${pi.estado[d - 1] === 'auto' ? L('contorno automático, sin medida', 'automatic outline, not measured') : L('tamaño estimado', 'estimated size')}` : ''
+  const previa = k < 0 ? '' : `${num(val(k)!)} ${L('en', 'in')} ${mes(EV.pruebas[k]!.fecha)}`
   const mm = d === HOY && l ? `${l.sin_confirmar || l.automatica ? '≈ ' : ''}${num(l.mm)} mm` : pi.mm[d] != null ? `${num(pi.mm[d]!)} mm` : ''
   const datos = [est === 'no' ? (previa ? L('ya no se ve', 'no longer visible') : L('no se ve', 'not visible')) : est === 'estimada' ? L('sin contorno ese día, tamaño estimado', 'no outline that day, estimated size') : mm || L('contorno automático', 'automatic outline')]
   if (previa) datos[0] += ` (${mm ? previa : previa.replace(/^[\d.,]+/, (v) => `${v} mm`)})`
+  if (hueco) datos.push(hueco)
   if (d !== HOY || !l) return { o, titulo, datos }
   const p = l.pet, vecino = p?.dudoso ? L(', con un foco más activo al lado', ', with a more active focus beside it') : ''
   const suPet = props.escena.pet ? ` (PET, ${new Date(props.escena.pet.fecha + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' })})` : ''
