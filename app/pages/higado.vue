@@ -53,13 +53,10 @@ const mesDia = computed(() => enFecha(fechas[dia.value]!, { month: 'long' }))
 const automatica = computed(() => !!escena.evolucion.pruebas[dia.value]?.automatica)
 const avisoAuto = computed(() => L('Contornos automáticos, no comparables con los medidos; los más tenues, estimados.', 'Automatic outlines, not comparable with the measured ones; the faintest are estimated.'))
 const corta = (i: number) => enFecha(fechas[i]!, { day: 'numeric', month: 'short' })
-// cuántas lesiones había en la última prueba medida anterior a la de la barra
-const cuentaAntes = computed(() => {
-  const k = escena.evolucion.pruebas.findLastIndex((p, i) => i < dia.value && !p.automatica)
-  if (k < 0) return ''
-  const n = escena.evolucion.pistas.filter((p) => p.estado[k] !== 'no').length
-  return L(`${n} el ${corta(k)}`, `${n} on ${corta(k)}`)
-})
+// las cifras se comparan con la última prueba MEDIDA anterior a la de la barra, y dicen su fecha (comité de diseño, 19-dic-2026)
+const kRef = computed(() => escena.evolucion.pruebas.findLastIndex((p, i) => i < dia.value && !p.automatica))
+const medidas = (k: number) => escena.evolucion.pistas.filter((p) => p.mm[k] != null).length
+const porConfirmar = computed(() => (automatica.value ? 0 : escena.evolucion.pistas.filter((p) => p.estado[dia.value] === 'auto').length))
 // la tarjeta dice primero el tamaño de la fecha que marca la barra
 const dianaTexto = computed(() => {
   const d = diana
@@ -79,16 +76,34 @@ function ocupado(k: number) {
   const ml = escena.evolucion.pistas.reduce((t, p) => t + (p.mm[k] != null ? Math.PI / 6 * p.mm[k]! ** 3 : 0), 0) / 1000
   return ml > 0 ? ml / higadoMl * 100 : null
 }
-// todas las lesiones medidas en la prueba de referencia de la lista: suma de diámetros entonces y hoy (la que ya no se ve suma 0;
-// la que hoy solo tiene contorno automático no entra, porque no hay cifra que comparar)
-const todasSuma = (() => {
-  const ps = escena.evolucion.pistas.filter((p) => p.mm[iAntes] != null && p.estado[HOY] !== 'auto' && p.estado[HOY] !== 'estimada')
+// suma de diámetros de las lesiones medidas en la prueba de referencia, entonces y el día de la barra (la que no se ve suma 0;
+// la que ese día solo tiene contorno automático no entra, porque no hay cifra que comparar)
+const cambio = computed(() => {
+  const k = kRef.value, d = dia.value
+  if (k < 0 || automatica.value) return null
+  const ps = escena.evolucion.pistas.filter((p) => p.mm[k] != null && p.estado[d] !== 'auto' && p.estado[d] !== 'estimada')
   // se suma en décimas enteras: en coma flotante 433,5 salía 433,49999 y se pintaba 433
-  const suma = (k: number) => Math.round(ps.reduce((t, p) => t + Math.round((p.mm[k] ?? 0) * 10), 0) / 10)
-  const antes = suma(iAntes)
-  return iAntes >= 0 && iAntes < HOY && antes > 0 ? { n: ps.length, antes, ahora: suma(HOY), fuera: ps.filter((p) => p.mm[HOY] == null).length } : null
-})()
+  const suma = (x: number) => Math.round(ps.reduce((t, p) => t + Math.round((p.mm[x] ?? 0) * 10), 0) / 10)
+  const antes = suma(k), ahora = suma(d)
+  return antes > 0 ? { n: ps.length, antes, ahora, fuera: ps.filter((p) => p.mm[d] == null).length, pct: Math.round((ahora / antes - 1) * 100) } : null
+})
 const signo = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0')
+// la flecha dice el sentido, sin color: no juzga si es bueno o malo
+const sentido = (v: number) => (v < 0 ? { f: '↓', t: L('baja', 'down') } : v > 0 ? { f: '↑', t: L('sube', 'up') } : null)
+const cifras = computed(() => {
+  const d = dia.value, k = kRef.value, auto = automatica.value
+  const el = k >= 0 ? L(`el ${corta(k)}`, `on ${corta(k)}`) : ''
+  const o = ocupado(d), oAntes = k >= 0 ? ocupado(k) : null
+  const n = medidas(d), nAntes = k >= 0 ? medidas(k) : null
+  return [
+    { rotulo: L('Lesiones medidas', 'Lesions measured'), valor: auto ? '—' : String(n), s: !auto && nAntes != null ? sentido(n - nAntes) : null,
+      nota: auto ? '' : [porConfirmar.value ? L(`+${porConfirmar.value} por confirmar`, `+${porConfirmar.value} unconfirmed`) : '', nAntes != null ? `${nAntes} ${el}` : L('primera prueba medida', 'first measured scan')].filter(Boolean).join(' · ') },
+    { rotulo: L('Suma de diámetros', 'Sum of diameters'), valor: cambio.value ? `${signo(cambio.value.pct)} %` : '—', s: cambio.value ? sentido(cambio.value.pct) : null,
+      nota: cambio.value ? L(`desde ${el}`, `since ${corta(k)}`) : '' },
+    { rotulo: L('Hígado ocupado', 'Liver occupied'), valor: o != null ? `≈ ${mm(o)} %` : '—', s: o != null && oAntes != null ? sentido(o - oAntes) : null,
+      nota: o != null && oAntes != null ? `≈ ${mm(oAntes)} % ${el}` : o != null ? L('estimado', 'estimate') : '' },
+  ]
+})
 const filas = computed(() => dia.value === HOY
   ? escena.lesiones.map((l) => ({ n: l.n, segmento: l.segmento, antes: l.antes_mm, ahora: l.mm as number | undefined, l: l as LesionHigado | undefined }))
   : escena.evolucion.pistas.filter((p) => p.estado[dia.value] !== 'no').map((p) => {
@@ -102,35 +117,33 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
   <section class="hig visor" :class="{ 'hig--sin-cortes': !escena.cortes }" data-tema="oscuro" data-visor="higado" aria-labelledby="higado-titulo">
     <header class="hig__cabeza">
       <h1 id="higado-titulo" class="h3-seccion">{{ titulo() }}</h1>
-      <p>{{ dia === HOY ? L(`TC del ${suDia}`, `CT of ${suDia}`) : L(`Lesiones del ${suDia}. Hígado, vasos y cortes: TC de ${mesAhora}`, `Lesions from ${suDia}. Liver, vessels and slices: ${mesAhora} CT`) }}</p>
-      <!-- tres cifras que siguen a la barra; cada casilla guarda su hueco para que nada salte -->
-      <dl class="hig__kpis">
-        <div>
-          <dt>{{ L('Lesiones', 'Lesions') }}</dt>
-          <dd>{{ automatica ? '—' : filas.length }}</dd>
-          <dd class="hig__kpi-nota">{{ automatica ? L('contorno automático, sin recuento', 'automatic outline, no count') : cuentaAntes }}</dd>
-        </div>
-        <div v-if="dia === HOY && todasSuma">
-          <dt>{{ L(`Las ${todasSuma.n} lesiones de ${mesAntes}`, `The ${todasSuma.n} ${mesAntes} lesions`) }}</dt>
-          <dd>{{ signo(Math.round((todasSuma.ahora / todasSuma.antes - 1) * 100)) }} %</dd>
-          <dd class="hig__kpi-nota">{{ L(`sus diámetros suman de ${todasSuma.antes} a ${todasSuma.ahora} mm en ${mesAhora}; ${todasSuma.fuera} ya no se ven`, `their diameters add up from ${todasSuma.antes} to ${todasSuma.ahora} mm in ${mesAhora}; ${todasSuma.fuera} no longer visible`) }}</dd>
-        </div>
-        <div v-if="dianas">
-          <dt>{{ L('Las 2 lesiones que mide el ensayo', 'The 2 lesions the trial measures') }}</dt>
-          <dd>{{ dia === HOY ? `−${Math.round((1 - dianas.ahora_mm / dianas.antes_mm) * 100)} %` : '—' }}</dd>
-          <dd class="hig__kpi-nota">{{ dia === HOY ? L(`en el hígado; sus diámetros suman de ${dianas.antes_mm} a ${dianas.ahora_mm} mm, de ${mesDianas} a ${mesAhora}`, `in the liver; their diameters add up from ${dianas.antes_mm} to ${dianas.ahora_mm} mm, ${mesDianas} to ${mesAhora}`) : L(`se compara ${mesDianas} con ${mesAhora}`, `compares ${mesDianas} with ${mesAhora}`) }}</dd>
-        </div>
-        <div v-if="ocupado(dia) != null">
-          <dt>{{ L('Hígado ocupado', 'Liver occupied') }}</dt>
-          <dd>≈ {{ mm(ocupado(dia)!) }} %</dd>
-          <dd class="hig__kpi-nota">{{ L(`estimado: esferas del diámetro mayor, sobre el hígado de ${mesAhora}`, `estimate: spheres of the longest diameter, over the ${mesAhora} liver`) }}{{ dia === HOY && ocupado(iAntes) != null ? L(`; ≈ ${mm(ocupado(iAntes)!)} % en ${mesAntes}`, `; ≈ ${mm(ocupado(iAntes)!)} % in ${mesAntes}`) : '' }}</dd>
-        </div>
-        <div v-if="dia === HOY && dianas">
-          <dt>{{ L('Respuesta en el ensayo', 'Response in the trial') }}</dt>
-          <dd>{{ L('Parcial', 'Partial') }}</dd>
-        </div>
-      </dl>
+      <!-- el ensayo compara siempre con su referencia fija: va aparte de las cifras que siguen a la barra -->
+      <p v-if="dianas">{{ L(`Ensayo: ${signo(Math.round((dianas.ahora_mm / dianas.antes_mm - 1) * 100))} % en las 2 lesiones del hígado, de las 3 que mide (de ${dianas.antes_mm} a ${dianas.ahora_mm} mm, de ${mesDianas} a ${mesAhora}) · Respuesta: parcial`, `Trial: ${signo(Math.round((dianas.ahora_mm / dianas.antes_mm - 1) * 100))} % in the 2 liver lesions, of the 3 it measures (${dianas.antes_mm} to ${dianas.ahora_mm} mm, ${mesDianas} to ${mesAhora}) · Response: partial`) }}</p>
     </header>
+    <!-- la fecha y las cifras que cambian con ella van juntas en una banda -->
+    <div class="hig__banda">
+      <div v-if="fechas.length > 1" class="hig__tiempo">
+        <p class="hig__prueba">{{ L('Prueba del', 'Scan of') }} <b>{{ suDia }}</b></p>
+        <input v-model.number="momento" type="range" min="0" :max="HOY" step="0.01" @change="encaja" @keydown="teclaBarra" :aria-label="L('Fecha del TC', 'CT date')" :aria-valuetext="automatica ? `${suDia}. ${avisoAuto}` : suDia">
+        <div class="hig__fechas" aria-hidden="true">
+          <button v-for="(f, i) in fechas" :key="f" type="button" tabindex="-1" :class="{ 'hig__fecha--suya': i === dia }" @click="momento = i">{{ corta(i) }}</button>
+        </div>
+      </div>
+      <div class="hig__cifras">
+        <dl class="hig__kpis">
+          <div v-for="c in cifras" :key="c.rotulo">
+            <dt>{{ c.rotulo }}</dt>
+            <dd>{{ c.valor }}<template v-if="c.s"><span class="hig__flecha" aria-hidden="true">{{ c.s.f }}</span><span class="sr-only">, {{ c.s.t }}</span></template></dd>
+            <dd class="hig__kpi-nota">{{ c.nota }}</dd>
+          </div>
+        </dl>
+        <p v-if="automatica" class="hig__sin">{{ L('Contornos automáticos: sin medidas de radiólogo este día.', 'Automatic outlines: no radiologist measurements on this day.') }}</p>
+        <details v-else class="hig__como">
+          <summary>{{ L('Cómo se calcula', 'How it is calculated') }}</summary>
+          <p><template v-if="cambio">{{ L(`Diámetros: las ${cambio.n} lesiones medidas el ${corta(kRef)} sumaban ${cambio.antes} mm y esas mismas suman ${cambio.ahora} mm el ${corta(dia)}; ${cambio.fuera} no se ven en este TC y cuentan 0. `, `Diameters: the ${cambio.n} lesions measured on ${corta(kRef)} added up to ${cambio.antes} mm and the same ones add up to ${cambio.ahora} mm on ${corta(dia)}; ${cambio.fuera} are not seen on this CT and count as 0. `) }}</template>{{ L(`Hígado ocupado: estimado con una esfera del diámetro mayor de cada lesión, sobre el volumen del hígado de ${mesAhora}.`, `Liver occupied: estimated with a sphere of each lesion’s longest diameter, over the ${mesAhora} liver volume.`) }}</p>
+        </details>
+      </div>
+    </div>
     <div v-if="diana" class="hig__diana">
       <button type="button" class="hig__fila" :aria-pressed="elegido === diana.n" @click="alterna(diana.n)">
         <b><span class="hig__punto" aria-hidden="true" />{{ L('Posible diana de biopsia', 'Possible biopsy target') }}</b>
@@ -149,12 +162,6 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
         <svg width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6.5" /><path d="M1.5 8h13M8 1.5v13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" /></svg>
         {{ L('Malla: tamaño el', 'Mesh: size on') }} {{ corta(dia - 1) }}{{ escena.evolucion.pruebas[dia - 1]?.automatica ? L(', contorno automático', ', automatic outline') : '' }}
       </label>
-    </div>
-    <div v-if="fechas.length > 1" class="hig__tiempo">
-      <input v-model.number="momento" type="range" min="0" :max="HOY" step="0.01" @change="encaja" @keydown="teclaBarra" :aria-label="L('Fecha del TC', 'CT date')" :aria-valuetext="automatica ? `${suDia}. ${avisoAuto}` : suDia">
-      <div class="hig__fechas" aria-hidden="true">
-        <button v-for="(f, i) in fechas" :key="f" type="button" tabindex="-1" :class="{ 'hig__fecha--suya': i === dia }" @click="momento = i">{{ corta(i) }}</button>
-      </div>
     </div>
     <div class="hig__lista">
       <p id="higado-lista" class="hig__rotulo">{{ automatica ? L(`Lesiones de ${mesDia}, por su tamaño en ${mesAntes}`, `${mesDia} lesions, by their ${mesAntes} size`) : L(`${filas.length} lesiones en ${mesDia}, por tamaño`, `${filas.length} lesions in ${mesDia}, by size`) }}</p>
@@ -178,6 +185,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
       <button v-if="!todas && filas.length > CORTA" type="button" class="hig__fila hig__todas" @click="todas = true">{{ L(`Ver las ${filas.length}`, `Show all ${filas.length}`) }}</button>
     </div>
     <div v-if="escena.cortes" class="hig__cortes">
+      <p class="hig__cortes-nota">{{ L(`Cortes del TC del ${corta(HOY)}`, `Slices from the ${corta(HOY)} CT`) }}{{ dia === HOY ? '' : L('; no cambian con la fecha', '; they do not change with the date') }}</p>
       <ClientOnly><HigadoCorte v-model="elegido" :base="BASE" :escena="escena" /></ClientOnly>
     </div>
   </section>
@@ -188,13 +196,24 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
 .hig { --hig-diana: var(--color-cta); --hig-lesion: color-mix(in srgb, var(--color-cta) 34%, var(--color-bg)); --hig-segmento: var(--color-miriam-claro); display: grid; gap: var(--sp-16); padding: var(--sp-16); border-radius: 0; grid-template-columns: minmax(0, 1fr); }
 .hig p { margin: 0; }
 .hig__cabeza p { font-size: var(--texto-xs); line-height: 1.5; }
-.hig__kpis { display: flex; flex-wrap: wrap; gap: var(--sp-12) var(--sp-24); margin: var(--sp-12) 0 0; }
-.hig__kpis div { min-width: 6rem; }
+.hig__banda { display: grid; gap: var(--sp-12); padding: var(--sp-12) var(--sp-16); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); }
+.hig .hig__prueba { font-size: var(--texto-sm); }
+.hig__kpis { display: grid; grid-template: auto auto auto / repeat(3, minmax(0, 1fr)); gap: 0 var(--sp-12); margin: 0; }
+/* rótulo, cifra y nota comparten filas entre las tres casillas: un rótulo de dos líneas no descuadra los números */
+.hig__kpis div { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+.hig__kpis dt { align-self: end; }
 .hig__kpis dt { font-size: var(--texto-xs); }
-.hig__kpis dd { margin: 0; font: 600 var(--texto-xl) / 1.15 var(--font-body); font-variant-numeric: tabular-nums; }
-.hig__kpis .hig__kpi-nota { max-width: 11rem; min-height: 3em; font: 400 var(--texto-xs) / 1.5 var(--font-body); }
+.hig__kpis dd { margin: 0; font: 600 var(--texto-xl) / 1.15 var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hig__flecha { margin-left: 0.3em; font-weight: 400; }
+.hig__kpis .hig__kpi-nota { min-height: 1.5em; font: 400 var(--texto-xs) / 1.5 var(--font-body); white-space: normal; }
+.hig .hig__sin, .hig__como, .hig .hig__cortes-nota { font-size: var(--texto-xs); line-height: 1.5; }
+.hig .hig__sin, .hig__como { min-height: var(--control-min); margin-top: var(--sp-4); }
+.hig__como summary { display: inline-flex; align-items: center; min-height: var(--control-min); cursor: pointer; text-decoration: underline; text-underline-offset: 0.25em; }
+.hig__como summary:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
+.hig__como p { max-width: 44rem; padding-bottom: var(--sp-8); }
+.hig .hig__cortes-nota { margin-bottom: var(--sp-8); }
 .hig__modelo { position: relative; display: grid; height: 84vw; max-height: 32rem; }
-.hig__tiempo { --n: v-bind('fechas.length'); max-width: 34rem; width: 100%; margin-inline: auto; }
+.hig__tiempo { --n: v-bind('fechas.length'); max-width: 30rem; width: 100%; }
 /* la barra manda sobre el 3D, la lista y los cortes: sale del 3D y va arriba, en el centro (comité de diseño, 18-dic-2026) */
 /* el mando de la barra cae justo encima de su fecha: se mete medio botón por cada lado */
 .hig__tiempo input { display: block; width: calc(100% - 100% / var(--n) + 1rem); min-height: var(--control-min); margin: 0 auto; accent-color: var(--escena-texto); cursor: pointer; }
@@ -222,19 +241,28 @@ label.hig__malla { cursor: pointer; }
 .hig .hig__todas { margin-top: var(--sp-8); align-content: center; text-align: center; }
 @media (max-width: 1023.98px) { .hig__resto { display: none; } }
 @media (min-width: 1024px) {
-  .hig { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1.2fr) minmax(20rem, 1fr) 16rem; gap: var(--sp-16) var(--sp-24); height: max(47rem, calc(100svh - 7rem)); padding: var(--sp-24); }
+  /* tableta ancha: 3D y lista arriba, cortes a lo ancho debajo */
+  .hig { grid-template: auto auto 32rem auto / minmax(0, 1.6fr) 17rem; gap: var(--sp-16) var(--sp-24); padding: var(--sp-24); }
   .hig__cabeza { grid-area: 1 / 1 / 2 / 3; }
-  .hig__diana { grid-area: 1 / 3; align-self: end; }
-  .hig__tiempo { grid-area: 2 / 2; align-self: start; }
-  .hig__modelo { grid-area: 2 / 1 / 4 / 2; height: auto; max-height: none; }
-  .hig__cortes { grid-area: 3 / 2; align-self: start; }
-  /* los cortes caben en su fila a cualquier alto de pantalla: antes se salían por arriba y por abajo */
-  .hig__cortes :deep(.hc) { --hc-alto: clamp(11rem, calc((100svh - 36rem) * 0.6), 18rem); }
-  .hig__cortes :deep(.hc__vista:not(.hc__vista--axial)) { --hc-alto: clamp(7.5rem, calc((100svh - 36rem) * 0.38), 11rem); }
-  .hig__lista { grid-area: 2 / 3 / 4 / 4; display: flex; flex-direction: column; min-height: 0; }
+  .hig__banda { grid-area: 2 / 1; align-items: start; }
+  .hig__diana { grid-area: 2 / 2; align-self: start; }
+  .hig__modelo { grid-area: 3 / 1; height: auto; max-height: none; }
+  .hig__clave { grid-area: 3 / 1; align-self: start; justify-self: start; z-index: 1; padding-right: var(--sp-12); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 78%, transparent); }
+  .hig__lista { grid-area: 3 / 2; display: flex; flex-direction: column; min-height: 0; }
+  .hig__cortes { grid-area: 4 / 1 / 5 / 3; }
   .hig .hig__todas { display: none; }
   .hig__filas { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-  .hig__clave { grid-area: 2 / 1; align-self: start; justify-self: start; z-index: 1; padding-right: var(--sp-12); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 78%, transparent); }
-  .hig--sin-cortes .hig__modelo { grid-area: 2 / 1 / 4 / 3; }
+}
+@media (min-width: 1280px) {
+  /* escritorio: el 3D manda; los cortes, con su fecha fija, entre el 3D y la lista */
+  .hig { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1.6fr) minmax(20rem, 1fr) 17rem; height: max(47rem, calc(100svh - 7rem)); }
+  .hig__banda { grid-area: 2 / 1 / 3 / 3; grid-template-columns: minmax(16rem, 24rem) minmax(0, 1fr); gap: var(--sp-24); }
+  .hig__diana { grid-area: 2 / 3; }
+  .hig__cortes { grid-area: 3 / 2; align-self: start; }
+  .hig__lista { grid-area: 3 / 3; }
+  /* los cortes caben en su fila a cualquier alto de pantalla */
+  .hig__cortes :deep(.hc) { --hc-alto: clamp(11rem, calc((100svh - 34rem) * 0.6), 19rem); }
+  .hig__cortes :deep(.hc__vista:not(.hc__vista--axial)) { --hc-alto: clamp(7.5rem, calc((100svh - 34rem) * 0.38), 11rem); }
+  .hig--sin-cortes .hig__modelo { grid-area: 3 / 1 / 4 / 3; }
 }
 </style>
