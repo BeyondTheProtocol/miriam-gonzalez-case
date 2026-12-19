@@ -138,7 +138,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
             <dd class="hig__kpi-nota"><span v-for="t in c.nota" :key="t">{{ t }}</span></dd>
           </div>
         </dl>
-        <p v-if="automatica" class="hig__sin">{{ L('Este TC no tiene medidas lesión a lesión: los contornos son automáticos.', 'This CT has no lesion-by-lesion measurements: the outlines are automatic.') }}</p>
+        <p v-if="automatica" class="hig__sin">{{ L('De este TC solo hay las medidas del ensayo, de sus 2 lesiones diana; el resto son contornos automáticos.', 'This CT only has the trial measurements, of its 2 target lesions; the rest are automatic outlines.') }}</p>
         <details v-else class="hig__como">
           <summary>{{ L('Cómo se calcula', 'How it is calculated') }}</summary>
           <p><template v-if="cambio">{{ L(`Diámetros: las ${cambio.n} lesiones medidas el ${corta(kRef)} sumaban ${cambio.antes} mm y esas mismas suman ${cambio.ahora} mm el ${corta(dia)}; ${cambio.fuera} no se ven en este TC y cuentan 0. `, `Diameters: the ${cambio.n} lesions measured on ${corta(kRef)} added up to ${cambio.antes} mm and the same ones add up to ${cambio.ahora} mm on ${corta(dia)}; ${cambio.fuera} are not seen on this CT and count as 0. `) }}</template>{{ L(`Hígado ocupado: estimado con una esfera del diámetro mayor de cada lesión, sobre el volumen del hígado de ${mesAhora}.`, `Liver occupied: estimated with a sphere of each lesion’s longest diameter, over the ${mesAhora} liver volume.`) }}</p>
@@ -242,7 +242,12 @@ label.hig__malla { cursor: pointer; }
 .hig__fila:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -2px; }
 @media (hover: hover) and (pointer: fine) { .hig__fila:not([aria-pressed="true"]):hover { background: var(--secundario-hover); } }
 .hig .hig__todas { margin-top: var(--sp-8); align-content: center; text-align: center; }
-@media (max-width: 63.99rem) { .hig__resto { display: none; } }
+@media (max-width: 63.99rem) {
+  .hig__resto { display: none; }
+  /* la fecha de cada capa va encima del 3D, sin empujarlo hacia abajo */
+  .hig:has(.hig__diana) :is(.hig__modelo, .hig__clave) { grid-area: 4 / 1; }
+  .hig:has(.hig__diana) .hig__clave { align-self: start; justify-self: start; z-index: 1; border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 78%, transparent); }
+}
 @media (min-width: 64rem) {
   /* tableta ancha: 3D y lista arriba, cortes a lo ancho debajo */
   .hig { grid-template: auto auto 32rem auto / minmax(0, 1.6fr) 17rem; gap: var(--sp-16) var(--sp-24); padding: var(--sp-24); }
@@ -264,11 +269,11 @@ label.hig__malla { cursor: pointer; }
   .hig__diana { grid-area: 2 / 3; align-self: start; }
   /* los mandos del 3D, lejos de los cortes: junto a ellos parecían suyos */
   .hig__modelo :deep(.hs__mandos) { right: auto; left: var(--sp-8); }
-  .hig__cortes { grid-area: 3 / 2; align-self: start; }
+  .hig__cortes { grid-area: 3 / 2; min-height: 0; overflow-y: auto; }
   .hig__lista { grid-area: 3 / 3; }
   /* los cortes caben en su fila a cualquier alto de pantalla */
-  .hig__cortes :deep(.hc) { --hc-alto: clamp(11rem, calc((100svh - 34rem) * 0.6), 19rem); }
-  .hig__cortes :deep(.hc__vista:not(.hc__vista--axial)) { --hc-alto: clamp(7.5rem, calc((100svh - 34rem) * 0.38), 11rem); }
+  .hig__cortes :deep(.hc) { --hc-alto: clamp(8rem, calc((100svh - 46rem) * 0.6), 19rem); }
+  .hig__cortes :deep(.hc__vista:not(.hc__vista--axial)) { --hc-alto: clamp(5.5rem, calc((100svh - 46rem) * 0.38), 11rem); }
   .hig--sin-cortes .hig__modelo { grid-area: 3 / 1 / 4 / 3; }
 }
 </style>
