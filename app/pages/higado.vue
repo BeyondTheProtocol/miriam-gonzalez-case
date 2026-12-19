@@ -83,9 +83,12 @@ function ocupado(k: number) {
 // la que hoy solo tiene contorno automático no entra, porque no hay cifra que comparar)
 const todasSuma = (() => {
   const ps = escena.evolucion.pistas.filter((p) => p.mm[iAntes] != null && p.estado[HOY] !== 'auto' && p.estado[HOY] !== 'estimada')
-  const antes = ps.reduce((t, p) => t + (p.mm[iAntes] ?? 0), 0)
-  return iAntes >= 0 && iAntes < HOY && antes > 0 ? { antes, ahora: ps.reduce((t, p) => t + (p.mm[HOY] ?? 0), 0) } : null
+  // se suma en décimas enteras: en coma flotante 433,5 salía 433,49999 y se pintaba 433
+  const suma = (k: number) => Math.round(ps.reduce((t, p) => t + Math.round((p.mm[k] ?? 0) * 10), 0) / 10)
+  const antes = suma(iAntes)
+  return iAntes >= 0 && iAntes < HOY && antes > 0 ? { n: ps.length, antes, ahora: suma(HOY), fuera: ps.filter((p) => p.mm[HOY] == null).length } : null
 })()
+const signo = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0')
 const filas = computed(() => dia.value === HOY
   ? escena.lesiones.map((l) => ({ n: l.n, segmento: l.segmento, antes: l.antes_mm, ahora: l.mm as number | undefined, l: l as LesionHigado | undefined }))
   : escena.evolucion.pistas.filter((p) => p.estado[dia.value] !== 'no').map((p) => {
@@ -108,9 +111,9 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
           <dd class="hig__kpi-nota">{{ automatica ? L('contorno automático, sin recuento', 'automatic outline, no count') : cuentaAntes }}</dd>
         </div>
         <div v-if="dia === HOY && todasSuma">
-          <dt>{{ L('Todas las lesiones', 'All lesions') }}</dt>
-          <dd>−{{ Math.round((1 - todasSuma.ahora / todasSuma.antes) * 100) }} %</dd>
-          <dd class="hig__kpi-nota">{{ L(`sus diámetros suman de ${Math.round(todasSuma.antes)} a ${Math.round(todasSuma.ahora)} mm, de ${mesAntes} a ${mesAhora}`, `their diameters add up from ${Math.round(todasSuma.antes)} to ${Math.round(todasSuma.ahora)} mm, ${mesAntes} to ${mesAhora}`) }}</dd>
+          <dt>{{ L(`Las ${todasSuma.n} lesiones de ${mesAntes}`, `The ${todasSuma.n} ${mesAntes} lesions`) }}</dt>
+          <dd>{{ signo(Math.round((todasSuma.ahora / todasSuma.antes - 1) * 100)) }} %</dd>
+          <dd class="hig__kpi-nota">{{ L(`sus diámetros suman de ${todasSuma.antes} a ${todasSuma.ahora} mm en ${mesAhora}; ${todasSuma.fuera} ya no se ven`, `their diameters add up from ${todasSuma.antes} to ${todasSuma.ahora} mm in ${mesAhora}; ${todasSuma.fuera} no longer visible`) }}</dd>
         </div>
         <div v-if="dianas">
           <dt>{{ L('Las 2 lesiones que mide el ensayo', 'The 2 lesions the trial measures') }}</dt>
@@ -120,7 +123,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
         <div v-if="ocupado(dia) != null">
           <dt>{{ L('Hígado ocupado', 'Liver occupied') }}</dt>
           <dd>≈ {{ mm(ocupado(dia)!) }} %</dd>
-          <dd class="hig__kpi-nota">{{ L('estimado: cada lesión, una esfera de su diámetro', 'estimate: each lesion as a sphere of its diameter') }}{{ dia === HOY && ocupado(iAntes) != null ? L(`; ≈ ${mm(ocupado(iAntes)!)} % en ${mesAntes}`, `; ≈ ${mm(ocupado(iAntes)!)} % in ${mesAntes}`) : '' }}</dd>
+          <dd class="hig__kpi-nota">{{ L(`estimado: esferas del diámetro mayor, sobre el hígado de ${mesAhora}`, `estimate: spheres of the longest diameter, over the ${mesAhora} liver`) }}{{ dia === HOY && ocupado(iAntes) != null ? L(`; ≈ ${mm(ocupado(iAntes)!)} % en ${mesAntes}`, `; ≈ ${mm(ocupado(iAntes)!)} % in ${mesAntes}`) : '' }}</dd>
         </div>
         <div v-if="dia === HOY && dianas">
           <dt>{{ L('Respuesta en el ensayo', 'Response in the trial') }}</dt>
