@@ -193,7 +193,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
               <span v-if="l.l && aprox(l.l)" class="sr-only">, {{ l.l.sin_confirmar ? L('sin confirmar', 'unconfirmed') : L('medida automática', 'automatic measurement') }}</span>
             </span>
             <span v-else class="hig__hist">
-              <span v-for="(x, k) in l.h" :key="k" :class="{ 'hig__suya': k === dia }"><span class="sr-only">{{ corta(k) }}: </span>{{ x == null ? '—' : `${k === HOY && l.l && aprox(l.l) ? '≈ ' : ''}${mm(x)}` }}<span v-if="x != null" class="sr-only"> mm{{ k === HOY && l.l && aprox(l.l) ? `, ${l.l.sin_confirmar ? L('sin confirmar', 'unconfirmed') : L('medida automática', 'automatic measurement')}` : '' }}</span><span v-else class="sr-only">{{ L('sin cifra', 'no figure') }}</span>, </span>
+              <span v-for="(x, k) in l.h" :key="k" :class="{ 'hig__suya': k === dia }"><span class="sr-only">{{ corta(k) }}: </span>{{ x == null ? '—' : `${k === HOY && l.l && aprox(l.l) ? '≈ ' : ''}${mm(x)}` }}<span v-if="x != null" class="sr-only"> mm{{ k === HOY && l.l && aprox(l.l) ? `, ${l.l.sin_confirmar ? L('sin confirmar', 'unconfirmed') : L('medida automática', 'automatic measurement')}` : '' }},</span><span v-else class="sr-only">{{ L('sin cifra', 'no figure') }},</span></span>
             </span>
           </button>
         </li>
