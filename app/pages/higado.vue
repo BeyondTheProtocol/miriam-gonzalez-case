@@ -246,7 +246,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
 .hig__malla svg { color: var(--hig-lesion); }
 label.hig__malla { cursor: pointer; }
 .hig .hig__columnas { display: grid; gap: var(--sp-4); padding: 0 var(--sp-12) var(--sp-4); font-size: var(--texto-xs); }
-.hig__hist { display: grid; grid-template-columns: repeat(3, 3.1rem); text-align: right; }
+.hig__hist { display: grid; grid-template-columns: repeat(3, minmax(0, 3.1rem)); text-align: right; }
 .hig__hist .hig__suya { font-weight: 700; }
 .hig__es { display: inline-block; min-width: calc(4.6 * var(--texto-sm)); text-align: right; }
 .hig__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
@@ -254,7 +254,7 @@ label.hig__malla { cursor: pointer; }
 .hig .hig__rotulo { margin: 0 0 var(--sp-8); font: 600 var(--texto-sm) / 1.3 var(--font-body); color: inherit; }
 .hig__filas { list-style: none; margin: 0; padding: 0; }
 .hig__fila { display: grid; gap: var(--sp-4); width: 100%; min-height: var(--control-min); padding: var(--sp-8) var(--sp-12); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); background: transparent; color: inherit; font: 400 var(--texto-sm) / 1.3 var(--font-body); text-align: start; cursor: pointer; }
-.hig__fila--tabla { grid-template-columns: 2rem 1fr auto; align-items: center; border-color: transparent; font-variant-numeric: tabular-nums; }
+.hig__fila--tabla { grid-template-columns: 2rem minmax(0, 1fr) minmax(0, auto); align-items: center; border-color: transparent; font-variant-numeric: tabular-nums; }
 .hig__fila[aria-pressed="true"] { background: var(--seleccionado-bg); color: var(--seleccionado-text); border-color: currentColor; }
 .hig__fila:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -2px; }
 @media (hover: hover) and (pointer: fine) { .hig__fila:not([aria-pressed="true"]):hover { background: var(--secundario-hover); } }
@@ -282,7 +282,7 @@ label.hig__malla { cursor: pointer; }
 }
 @media (min-width: 80rem) {
   /* escritorio: el 3D manda; los cortes, con su fecha fija, entre el 3D y la lista */
-  .hig { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1.6fr) minmax(20rem, 1fr) 17rem; height: max(47rem, calc(100svh - 7rem)); }
+  .hig { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1.6fr) minmax(20rem, 1fr) 17rem; height: max(50rem, calc(100svh - 7rem)); }
   .hig__cabeza { grid-area: 1 / 1 / 2 / 3; }
   .hig__diana { grid-area: 2 / 3; align-self: start; }
   /* los mandos del 3D, lejos de los cortes: junto a ellos parecían suyos */
