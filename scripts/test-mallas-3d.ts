@@ -139,8 +139,9 @@ function revisa(piel: string, grupos: [string, Suelta[]][]) {
     })
     revisa('higado.ply', [[f ? `entre ${ev.pruebas[a].fecha} y ${ev.pruebas[z].fecha}` : ev.pruebas[a].fecha, ls]])
   }
-  // lo que no midió un radiólogo no lleva milímetros, y las de hoy están todas
-  const mal = ev.pistas.some((p: { estado: string[]; mm: (number | null)[] }) => p.estado.some((e, k) => (e === 'medida') !== (p.mm[k] != null)))
+  // llevan milímetros las medidas y, desde el 20-dic-2026 (decisión de Miriam), el contorno automático: su diámetro axial mayor.
+  // Lo estimado y lo que no se ve, nunca; y las de hoy están todas
+  const mal = ev.pistas.some((p: { estado: string[]; mm: (number | null)[] }) => p.estado.some((e, k) => (p.mm[k] != null ? e !== 'medida' && e !== 'auto' : e === 'medida')))
   const faltan = tc.lesiones.filter((l: { n: number }) => !ev.pistas.some((p: { n?: number; estado: string[] }) => p.n === l.n && p.estado[K - 1] !== 'no'))
   if (mal || faltan.length) { fallos++; console.log(`  ❌ /higado: milímetros donde no hay medida (${mal}) o lesiones de hoy sin dibujar (${faltan.length})`) }
 }
