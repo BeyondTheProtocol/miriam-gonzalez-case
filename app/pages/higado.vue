@@ -109,11 +109,17 @@ const cifras = computed(() => {
       nota: [o != null && oAntes != null ? `≈ ${mm(oAntes)} % ${el}` : L('estimado', 'estimate')] },
   ]
 })
+// la historia de cada lesión: su tamaño en cada prueba, o nada si ese día no tiene cifra (jueces, ronda 4)
+function historia(n: number, hoy?: number) {
+  const h: (number | null)[] = [...(escena.evolucion.pistas.find((p) => p.n === n)?.mm ?? fechas.map(() => null))]
+  if (hoy != null) h[HOY] = hoy
+  return h
+}
 const filas = computed(() => dia.value === HOY
-  ? escena.lesiones.map((l) => ({ n: l.n, segmento: l.segmento, antes: l.antes_mm, ahora: l.mm as number | undefined, l: l as LesionHigado | undefined }))
+  ? escena.lesiones.map((l) => ({ n: l.n, segmento: l.segmento, antes: l.antes_mm, ahora: l.mm as number | undefined, l: l as LesionHigado | undefined, h: historia(l.n, l.mm) }))
   : escena.evolucion.pistas.filter((p) => p.estado[dia.value] !== 'no' && (sinMedida.value || p.estado[dia.value] !== 'estimada')).map((p) => {
     // en una fecha anterior la fila dice el tamaño de ESA fecha, o qué hubo si nadie lo midió
-    return { n: p.n, segmento: p.segmento, antes: p.mm[iAntes] ?? undefined, ahora: p.mm[dia.value] ?? undefined, l: undefined as LesionHigado | undefined, sin: p.estado[dia.value] === 'auto' ? L('solo contorno', 'outline only') : sinContorno }
+    return { n: p.n, segmento: p.segmento, antes: p.mm[iAntes] ?? undefined, ahora: p.mm[dia.value] ?? undefined, l: undefined as LesionHigado | undefined, h: p.mm as (number | null)[], sin: p.estado[dia.value] === 'auto' ? L('solo contorno', 'outline only') : sinContorno }
   }).sort((a, b) => (b.ahora ?? b.antes ?? 0) - (a.ahora ?? a.antes ?? 0) || a.n - b.n))
 watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === elegido.value)) elegido.value = null })
 </script>
@@ -170,10 +176,11 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
       </label>
     </div>
     <div class="hig__lista">
-      <p id="higado-lista" class="hig__rotulo">{{ sinMedida ? L(`Sin medidas en ${mesDia}. Tamaño que tenían en ${mesAntes}`, `Not measured in ${mesDia}. Their size in ${mesAntes}`) : L(`${filas.length} lesiones en ${mesDia}, por tamaño`, `${filas.length} lesions in ${mesDia}, by size`) }}</p>
+      <p id="higado-lista" class="hig__rotulo">{{ sinMedida ? L(`Sin medidas en ${mesDia}. Tamaño que tenían en ${mesAntes}`, `Not measured in ${mesDia}. Their size in ${mesAntes}`) : L(`${filas.length} lesiones en ${mesDia}, por tamaño (mm)`, `${filas.length} lesions in ${mesDia}, by size (mm)`) }}</p>
       <p class="hig__fila--tabla hig__columnas" aria-hidden="true">
         <span>{{ L('N.º', 'No.') }}</span><span>{{ conSegmento ? L('Segmento', 'Segment') : '' }}</span>
-        <span class="hig__es">{{ sinMedida ? L(`En ${mesAntes}`, `In ${mesAntes}`) : L('Tamaño', 'Size') }}</span>
+        <span v-if="sinMedida" class="hig__es">{{ L(`En ${mesAntes}`, `In ${mesAntes}`) }}</span>
+        <span v-else class="hig__hist"><span v-for="(f, k) in fechas" :key="f" :class="{ 'hig__suya': k === dia }">{{ corta(k) }}</span></span>
       </p>
       <ol class="hig__filas" aria-labelledby="higado-lista">
         <li v-for="(l, i) in filas" :key="l.n" :class="{ 'hig__resto': i >= CORTA && !todas && elegido !== l.n }">
@@ -181,9 +188,12 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
             <span><span class="sr-only">{{ L('Lesión ', 'Lesion ') }}</span>{{ l.n }}</span>
             <span v-if="!conSegmento" />
             <span v-else><span class="sr-only">{{ L('segmento ', 'segment ') }}</span>{{ ROMANO[l.segmento ?? 0] || '—' }}</span>
-            <span>
+            <span v-if="sinMedida">
               <span v-if="l.ahora" class="hig__es">{{ l.l && aprox(l.l) ? '≈ ' : '' }}{{ mm(l.ahora) }} mm</span><span v-else-if="sinMedida && l.antes" class="hig__es">{{ mm(l.antes) }} mm{{ 'sin' in l && l.sin === sinContorno ? ` · ${sinContorno}` : '' }}</span><span v-else class="hig__es">{{ 'sin' in l ? l.sin : L('no se ve', 'not seen') }}</span>
               <span v-if="l.l && aprox(l.l)" class="sr-only">, {{ l.l.sin_confirmar ? L('sin confirmar', 'unconfirmed') : L('medida automática', 'automatic measurement') }}</span>
+            </span>
+            <span v-else class="hig__hist">
+              <span v-for="(x, k) in l.h" :key="k" :class="{ 'hig__suya': k === dia }"><span class="sr-only">{{ corta(k) }}: </span>{{ x == null ? '—' : `${k === HOY && l.l && aprox(l.l) ? '≈ ' : ''}${mm(x)}` }}<span v-if="x != null" class="sr-only"> mm{{ k === HOY && l.l && aprox(l.l) ? `, ${l.l.sin_confirmar ? L('sin confirmar', 'unconfirmed') : L('medida automática', 'automatic measurement')}` : '' }}</span><span v-else class="sr-only">{{ L('sin cifra', 'no figure') }}</span>, </span>
             </span>
           </button>
         </li>
@@ -236,6 +246,8 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
 .hig__malla svg { color: var(--hig-lesion); }
 label.hig__malla { cursor: pointer; }
 .hig .hig__columnas { display: grid; gap: var(--sp-4); padding: 0 var(--sp-12) var(--sp-4); font-size: var(--texto-xs); }
+.hig__hist { display: grid; grid-template-columns: repeat(3, 3.1rem); text-align: right; }
+.hig__hist .hig__suya { font-weight: 700; }
 .hig__es { display: inline-block; min-width: calc(4.6 * var(--texto-sm)); text-align: right; }
 .hig__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 .hig__diana { display: grid; gap: var(--sp-8); font-size: var(--texto-sm); }
