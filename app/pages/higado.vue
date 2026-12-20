@@ -54,8 +54,8 @@ const mesDia = computed(() => enFecha(fechas[dia.value]!, { month: 'long' }))
 const automatica = computed(() => !!escena.evolucion.pruebas[dia.value]?.automatica)
 const avisoAuto = computed(() => L('Contornos automáticos, no comparables con los medidos; los más tenues, estimados.', 'Automatic outlines, not comparable with the measured ones; the faintest are estimated.'))
 const corta = (i: number) => enFecha(fechas[i]!, { day: 'numeric', month: 'short' })
-// las cifras se comparan con la última prueba MEDIDA anterior a la de la barra, y dicen su fecha (comité de diseño, 19-dic-2026)
-const kRef = computed(() => escena.evolucion.pruebas.findLastIndex((p, i) => i < dia.value && !p.automatica))
+// las cifras se comparan con la prueba anterior que tenga tamaños, y dicen su fecha (Miriam, 20-dic-2026: cada una con la anterior)
+const kRef = computed(() => escena.evolucion.pruebas.findLastIndex((_, i) => i < dia.value && medidas(i) > 0))
 const medidas = (k: number) => escena.evolucion.pistas.filter((p) => p.mm[k] != null).length
 // una prueba está «sin medida» si ninguna lesión tiene tamaño ese día
 const sinMedida = computed(() => medidas(dia.value) === 0)
@@ -105,7 +105,7 @@ const cifras = computed(() => {
       nota: [porConfirmar.value ? L(`+${porConfirmar.value} por confirmar (${n + porConfirmar.value} en total)`, `+${porConfirmar.value} unconfirmed (${n + porConfirmar.value} in all)`) : '', sinTamano.value ? L(`+${sinTamano.value} sin tamaño (${n + sinTamano.value} en total)`, `+${sinTamano.value} without a size (${n + sinTamano.value} in all)`) : '', nAntes != null ? `${nAntes} ${el}` : L('primera prueba medida', 'first measured scan')].filter(Boolean) },
     { rotulo: L('Suma de diámetros', 'Sum of diameters'), valor: cambio.value ? `${signo(cambio.value.pct)} %` : '—', s: cambio.value ? sentido(cambio.value.pct) : null,
       nota: cambio.value ? [L(`de ${cambio.value.antes} a ${cambio.value.ahora} mm`, `${cambio.value.antes} to ${cambio.value.ahora} mm`), cambio.value.fuera ? L(`${cambio.value.n} del ${corta(k)}; ${cambio.value.fuera} ya no se ven`, `${cambio.value.n} from ${corta(k)}; ${cambio.value.fuera} no longer seen`) : cambio.value.n < cambio.value.de ? L(`${cambio.value.n} de las ${cambio.value.de} del ${corta(k)}`, `${cambio.value.n} of the ${cambio.value.de} from ${corta(k)}`) : L(`las ${cambio.value.n} medidas ${el}`, `the ${cambio.value.n} measured on ${corta(k)}`)] : [L('sin prueba anterior', 'no earlier scan')] },
-    { rotulo: L('Hígado ocupado', 'Liver occupied'), valor: o != null ? `≈ ${mm(o)} %` : '—', s: null,
+    { rotulo: L('Hígado ocupado', 'Liver occupied'), valor: o != null ? `≈ ${mm(o)} %` : '—', s: o != null && oAntes != null ? sentido(Math.round(o * 10) - Math.round(oAntes * 10)) : null,
       nota: [o != null && oAntes != null ? `≈ ${mm(oAntes)} % ${el}` : L('estimado', 'estimate')] },
   ]
 })
