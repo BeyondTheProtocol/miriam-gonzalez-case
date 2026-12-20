@@ -57,7 +57,10 @@ const corta = (i: number) => enFecha(fechas[i]!, { day: 'numeric', month: 'short
 // las cifras se comparan con la última prueba MEDIDA anterior a la de la barra, y dicen su fecha (comité de diseño, 19-dic-2026)
 const kRef = computed(() => escena.evolucion.pruebas.findLastIndex((p, i) => i < dia.value && !p.automatica))
 const medidas = (k: number) => escena.evolucion.pistas.filter((p) => p.mm[k] != null).length
-const porConfirmar = computed(() => (automatica.value ? 0 : escena.evolucion.pistas.filter((p) => p.estado[dia.value] === 'auto').length))
+// una prueba está «sin medida» si ninguna lesión tiene tamaño ese día
+const sinMedida = computed(() => medidas(dia.value) === 0)
+const porConfirmar = computed(() => escena.evolucion.pistas.filter((p) => p.estado[dia.value] === 'auto' && p.mm[dia.value] == null).length)
+const sinTamano = computed(() => escena.evolucion.pistas.filter((p) => p.estado[dia.value] === 'estimada').length)
 // la tarjeta dice primero el tamaño de la fecha que marca la barra
 const dianaTexto = computed(() => {
   const d = diana
@@ -74,7 +77,7 @@ const sinContorno = L('sin contorno', 'no outline')
 // cuánto hígado ocupan las lesiones medidas ese día: esferas de su diámetro sobre el volumen de la malla del hígado (la del último TC)
 const higadoMl = (escena as { higado_ml?: number }).higado_ml
 function ocupado(k: number) {
-  if (!higadoMl || k < 0 || escena.evolucion.pruebas[k]?.automatica) return null
+  if (!higadoMl || k < 0) return null
   const ml = escena.evolucion.pistas.reduce((t, p) => t + (p.mm[k] != null ? Math.PI / 6 * p.mm[k]! ** 3 : 0), 0) / 1000
   return ml > 0 ? ml / higadoMl * 100 : null
 }
@@ -82,33 +85,33 @@ function ocupado(k: number) {
 // la que ese día solo tiene contorno automático no entra, porque no hay cifra que comparar)
 const cambio = computed(() => {
   const k = kRef.value, d = dia.value
-  if (k < 0 || automatica.value) return null
-  const ps = escena.evolucion.pistas.filter((p) => p.mm[k] != null && p.estado[d] !== 'auto' && p.estado[d] !== 'estimada')
+  if (k < 0 || sinMedida.value) return null
+  const ps = escena.evolucion.pistas.filter((p) => p.mm[k] != null && p.estado[d] !== 'estimada' && !(p.estado[d] === 'auto' && p.mm[d] == null))
   // se suma en décimas enteras: en coma flotante 433,5 salía 433,49999 y se pintaba 433
   const suma = (x: number) => Math.round(ps.reduce((t, p) => t + Math.round((p.mm[x] ?? 0) * 10), 0) / 10)
   const antes = suma(k), ahora = suma(d)
-  return antes > 0 ? { n: ps.length, antes, ahora, fuera: ps.filter((p) => p.mm[d] == null).length, pct: Math.round((ahora / antes - 1) * 100) } : null
+  return antes > 0 ? { n: ps.length, antes, ahora, fuera: ps.filter((p) => p.mm[d] == null).length, de: medidas(k), pct: Math.round((ahora / antes - 1) * 100) } : null
 })
 function signo(v: number) { return v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0' }
 // la flecha dice el sentido, sin color: no juzga si es bueno o malo
 const sentido = (v: number) => (v < 0 ? { f: '↓', t: L('baja', 'down') } : v > 0 ? { f: '↑', t: L('sube', 'up') } : null)
 const cifras = computed(() => {
-  const d = dia.value, k = kRef.value, auto = automatica.value
+  const d = dia.value, k = kRef.value, auto = sinMedida.value
   const el = k >= 0 ? L(`el ${corta(k)}`, `on ${corta(k)}`) : ''
   const o = ocupado(d), oAntes = k >= 0 ? ocupado(k) : null
   const n = medidas(d), nAntes = k >= 0 ? medidas(k) : null
   return [
     { rotulo: L('Lesiones medidas', 'Lesions measured'), valor: auto ? '—' : String(n), s: !auto && nAntes != null ? sentido(n - nAntes) : null,
-      nota: [porConfirmar.value ? L(`+${porConfirmar.value} por confirmar (${n + porConfirmar.value} en total)`, `+${porConfirmar.value} unconfirmed (${n + porConfirmar.value} in all)`) : '', nAntes != null ? `${nAntes} ${el}` : L('primera prueba medida', 'first measured scan')].filter(Boolean) },
+      nota: [porConfirmar.value ? L(`+${porConfirmar.value} por confirmar (${n + porConfirmar.value} en total)`, `+${porConfirmar.value} unconfirmed (${n + porConfirmar.value} in all)`) : '', sinTamano.value ? L(`+${sinTamano.value} sin tamaño (${n + sinTamano.value} en total)`, `+${sinTamano.value} without a size (${n + sinTamano.value} in all)`) : '', nAntes != null ? `${nAntes} ${el}` : L('primera prueba medida', 'first measured scan')].filter(Boolean) },
     { rotulo: L('Suma de diámetros', 'Sum of diameters'), valor: cambio.value ? `${signo(cambio.value.pct)} %` : '—', s: cambio.value ? sentido(cambio.value.pct) : null,
-      nota: cambio.value ? [L(`de ${cambio.value.antes} a ${cambio.value.ahora} mm`, `${cambio.value.antes} to ${cambio.value.ahora} mm`), cambio.value.fuera ? L(`${cambio.value.n} del ${corta(k)}; ${cambio.value.fuera} ya no se ven`, `${cambio.value.n} from ${corta(k)}; ${cambio.value.fuera} no longer seen`) : L(`las ${cambio.value.n} medidas ${el}`, `the ${cambio.value.n} measured on ${corta(k)}`)] : [L('sin prueba anterior', 'no earlier scan')] },
+      nota: cambio.value ? [L(`de ${cambio.value.antes} a ${cambio.value.ahora} mm`, `${cambio.value.antes} to ${cambio.value.ahora} mm`), cambio.value.fuera ? L(`${cambio.value.n} del ${corta(k)}; ${cambio.value.fuera} ya no se ven`, `${cambio.value.n} from ${corta(k)}; ${cambio.value.fuera} no longer seen`) : cambio.value.n < cambio.value.de ? L(`${cambio.value.n} de las ${cambio.value.de} del ${corta(k)}`, `${cambio.value.n} of the ${cambio.value.de} from ${corta(k)}`) : L(`las ${cambio.value.n} medidas ${el}`, `the ${cambio.value.n} measured on ${corta(k)}`)] : [L('sin prueba anterior', 'no earlier scan')] },
     { rotulo: L('Hígado ocupado', 'Liver occupied'), valor: o != null ? `≈ ${mm(o)} %` : '—', s: null,
       nota: [o != null && oAntes != null ? `≈ ${mm(oAntes)} % ${el}` : L('estimado', 'estimate')] },
   ]
 })
 const filas = computed(() => dia.value === HOY
   ? escena.lesiones.map((l) => ({ n: l.n, segmento: l.segmento, antes: l.antes_mm, ahora: l.mm as number | undefined, l: l as LesionHigado | undefined }))
-  : escena.evolucion.pistas.filter((p) => p.estado[dia.value] !== 'no').map((p) => {
+  : escena.evolucion.pistas.filter((p) => p.estado[dia.value] !== 'no' && (sinMedida.value || p.estado[dia.value] !== 'estimada')).map((p) => {
     // en una fecha anterior la fila dice el tamaño de ESA fecha, o qué hubo si nadie lo midió
     return { n: p.n, segmento: p.segmento, antes: p.mm[iAntes] ?? undefined, ahora: p.mm[dia.value] ?? undefined, l: undefined as LesionHigado | undefined, sin: p.estado[dia.value] === 'auto' ? L('solo contorno', 'outline only') : sinContorno }
   }).sort((a, b) => (b.ahora ?? b.antes ?? 0) - (a.ahora ?? a.antes ?? 0) || a.n - b.n))
@@ -126,23 +129,23 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
     <div class="hig__banda">
       <div v-if="fechas.length > 1" class="hig__tiempo">
         <p class="hig__prueba">{{ L('Prueba del', 'Scan of') }} <b>{{ suDia }}</b></p>
-        <input v-model.number="momento" type="range" min="0" :max="HOY" step="0.01" @change="encaja" @keydown="teclaBarra" :aria-label="L('Fecha del TC', 'CT date')" :aria-valuetext="automatica ? `${suDia}. ${avisoAuto}` : suDia">
+        <input v-model.number="momento" type="range" min="0" :max="HOY" step="0.01" @change="encaja" @keydown="teclaBarra" :aria-label="L('Fecha del TC', 'CT date')" :aria-valuetext="sinMedida ? `${suDia}. ${avisoAuto}` : suDia">
         <div class="hig__fechas" aria-hidden="true">
           <button v-for="(f, i) in fechas" :key="f" type="button" tabindex="-1" :class="{ 'hig__fecha--suya': i === dia }" @click="momento = i">{{ corta(i) }}</button>
         </div>
       </div>
       <div class="hig__cifras">
-        <dl v-if="!automatica" class="hig__kpis">
+        <dl v-if="!sinMedida" class="hig__kpis">
           <div v-for="c in cifras" :key="c.rotulo">
             <dt>{{ c.rotulo }}</dt>
             <dd>{{ c.valor }}<template v-if="c.s"><span class="hig__flecha" aria-hidden="true">{{ c.s.f }}</span><span class="sr-only">, {{ c.s.t }}</span></template></dd>
             <dd class="hig__kpi-nota"><span v-for="t in c.nota" :key="t">{{ t }}</span></dd>
           </div>
         </dl>
-        <p v-if="automatica" class="hig__sin">{{ L('Este TC solo lo midió el ensayo, en sus 2 lesiones diana. Aquí las lesiones son contornos automáticos, sin medida.', 'Only the trial measured this CT, on its 2 target lesions. Here the lesions are automatic outlines, with no measurement.') }}</p>
+        <p v-if="sinMedida" class="hig__sin">{{ L('Este TC solo lo midió el ensayo, en sus 2 lesiones diana. Aquí las lesiones son contornos automáticos, sin medida.', 'Only the trial measured this CT, on its 2 target lesions. Here the lesions are automatic outlines, with no measurement.') }}</p>
         <details v-else class="hig__como">
           <summary>{{ L('Cómo se calcula', 'How it is calculated') }}</summary>
-          <p><template v-if="cambio">{{ L(`Diámetros: las ${cambio.n} lesiones medidas el ${corta(kRef)} sumaban ${cambio.antes} mm y esas mismas suman ${cambio.ahora} mm el ${corta(dia)}; ${cambio.fuera} no se ven en este TC y cuentan 0. `, `Diameters: the ${cambio.n} lesions measured on ${corta(kRef)} added up to ${cambio.antes} mm and the same ones add up to ${cambio.ahora} mm on ${corta(dia)}; ${cambio.fuera} are not seen on this CT and count as 0. `) }}</template>{{ L(`Hígado ocupado: estimado con una esfera del diámetro mayor de cada lesión, sobre el volumen del hígado de ${mesAhora}.`, `Liver occupied: estimated with a sphere of each lesion’s longest diameter, over the ${mesAhora} liver volume.`) }}</p>
+          <p><template v-if="cambio">{{ L(`Diámetros: ${cambio.n} lesiones medidas el ${corta(kRef)} sumaban ${cambio.antes} mm y esas mismas suman ${cambio.ahora} mm el ${corta(dia)}`, `Diameters: ${cambio.n} lesions measured on ${corta(kRef)} added up to ${cambio.antes} mm and the same ones add up to ${cambio.ahora} mm on ${corta(dia)}`) }}{{ cambio.fuera ? L(`; ${cambio.fuera} no se ven en este TC y cuentan 0. `, `; ${cambio.fuera} are not seen on this CT and count as 0. `) : '. ' }}</template><template v-if="automatica">{{ L(`Tamaños del ${corta(dia)}: el diámetro mayor del contorno de cada lesión en un corte axial. `, `${corta(dia)} sizes: the longest diameter of each lesion’s outline on an axial slice. `) }}</template>{{ L(`Hígado ocupado: estimado con una esfera del diámetro mayor de cada lesión, sobre el volumen del hígado de ${mesAhora}.`, `Liver occupied: estimated with a sphere of each lesion’s longest diameter, over the ${mesAhora} liver volume.`) }}</p>
         </details>
       </div>
     </div>
@@ -163,14 +166,14 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
       <label v-if="dia > 0" class="hig__malla">
         <input v-model="verAntes" type="checkbox">
         <svg width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6.5" /><path d="M1.5 8h13M8 1.5v13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" /></svg>
-        {{ escena.evolucion.pruebas[dia - 1]?.automatica ? L('Malla: contorno automático del', 'Mesh: automatic outline from') : L('Malla: tamaño el', 'Mesh: size on') }} {{ corta(dia - 1) }}
+        {{ dia > 0 && medidas(dia - 1) === 0 ? L('Malla: contorno automático del', 'Mesh: automatic outline from') : L('Malla: tamaño el', 'Mesh: size on') }} {{ corta(dia - 1) }}
       </label>
     </div>
     <div class="hig__lista">
-      <p id="higado-lista" class="hig__rotulo">{{ automatica ? L(`Sin medidas en ${mesDia}. Tamaño que tenían en ${mesAntes}`, `Not measured in ${mesDia}. Their size in ${mesAntes}`) : L(`${filas.length} lesiones en ${mesDia}, por tamaño`, `${filas.length} lesions in ${mesDia}, by size`) }}</p>
+      <p id="higado-lista" class="hig__rotulo">{{ sinMedida ? L(`Sin medidas en ${mesDia}. Tamaño que tenían en ${mesAntes}`, `Not measured in ${mesDia}. Their size in ${mesAntes}`) : L(`${filas.length} lesiones en ${mesDia}, por tamaño`, `${filas.length} lesions in ${mesDia}, by size`) }}</p>
       <p class="hig__fila--tabla hig__columnas" aria-hidden="true">
         <span>{{ L('N.º', 'No.') }}</span><span>{{ conSegmento ? L('Segmento', 'Segment') : '' }}</span>
-        <span class="hig__es">{{ automatica ? L(`En ${mesAntes}`, `In ${mesAntes}`) : L('Tamaño', 'Size') }}</span>
+        <span class="hig__es">{{ sinMedida ? L(`En ${mesAntes}`, `In ${mesAntes}`) : L('Tamaño', 'Size') }}</span>
       </p>
       <ol class="hig__filas" aria-labelledby="higado-lista">
         <li v-for="(l, i) in filas" :key="l.n" :class="{ 'hig__resto': i >= CORTA && !todas && elegido !== l.n }">
@@ -179,7 +182,7 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
             <span v-if="!conSegmento" />
             <span v-else><span class="sr-only">{{ L('segmento ', 'segment ') }}</span>{{ ROMANO[l.segmento ?? 0] || '—' }}</span>
             <span>
-              <span v-if="l.ahora" class="hig__es">{{ l.l && aprox(l.l) ? '≈ ' : '' }}{{ mm(l.ahora) }} mm</span><span v-else-if="automatica && l.antes" class="hig__es">{{ mm(l.antes) }} mm{{ 'sin' in l && l.sin === sinContorno ? ` · ${sinContorno}` : '' }}</span><span v-else class="hig__es">{{ 'sin' in l ? l.sin : L('no se ve', 'not seen') }}</span>
+              <span v-if="l.ahora" class="hig__es">{{ l.l && aprox(l.l) ? '≈ ' : '' }}{{ mm(l.ahora) }} mm</span><span v-else-if="sinMedida && l.antes" class="hig__es">{{ mm(l.antes) }} mm{{ 'sin' in l && l.sin === sinContorno ? ` · ${sinContorno}` : '' }}</span><span v-else class="hig__es">{{ 'sin' in l ? l.sin : L('no se ve', 'not seen') }}</span>
               <span v-if="l.l && aprox(l.l)" class="sr-only">, {{ l.l.sin_confirmar ? L('sin confirmar', 'unconfirmed') : L('medida automática', 'automatic measurement') }}</span>
             </span>
           </button>
