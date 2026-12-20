@@ -92,6 +92,7 @@ const cambio = computed(() => {
   const antes = suma(k), ahora = suma(d)
   return antes > 0 ? { n: ps.length, antes, ahora, fuera: ps.filter((p) => p.mm[d] == null).length, de: medidas(k), pct: Math.round((ahora / antes - 1) * 100) } : null
 })
+const total = (k: number) => Math.round(escena.evolucion.pistas.reduce((s, p) => s + Math.round((p.mm[k] ?? 0) * 10), 0) / 10)
 function signo(v: number) { return v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0' }
 // la flecha dice el sentido, sin color: no juzga si es bueno o malo
 const sentido = (v: number) => (v < 0 ? { f: '↓', t: L('baja', 'down') } : v > 0 ? { f: '↑', t: L('sube', 'up') } : null)
@@ -103,8 +104,8 @@ const cifras = computed(() => {
   return [
     { rotulo: L('Lesiones medidas', 'Lesions measured'), valor: auto ? '—' : String(n), s: !auto && nAntes != null ? sentido(n - nAntes) : null,
       nota: [porConfirmar.value ? L(`+${porConfirmar.value} por confirmar (${n + porConfirmar.value} en total)`, `+${porConfirmar.value} unconfirmed (${n + porConfirmar.value} in all)`) : '', sinTamano.value ? L(`+${sinTamano.value} sin tamaño (${n + sinTamano.value} en total)`, `+${sinTamano.value} without a size (${n + sinTamano.value} in all)`) : '', nAntes != null ? `${nAntes} ${el}` : L('primera prueba medida', 'first measured scan')].filter(Boolean) },
-    { rotulo: L('Suma de diámetros', 'Sum of diameters'), valor: cambio.value ? `${signo(cambio.value.pct)} %` : '—', s: cambio.value ? sentido(cambio.value.pct) : null,
-      nota: cambio.value ? [L(`de ${cambio.value.antes} a ${cambio.value.ahora} mm`, `${cambio.value.antes} to ${cambio.value.ahora} mm`), cambio.value.fuera ? L(`${cambio.value.n} del ${corta(k)}; ${cambio.value.fuera} ya no se ven`, `${cambio.value.n} from ${corta(k)}; ${cambio.value.fuera} no longer seen`) : cambio.value.n < cambio.value.de ? L(`${cambio.value.n} de las ${cambio.value.de} del ${corta(k)}`, `${cambio.value.n} of the ${cambio.value.de} from ${corta(k)}`) : L(`las ${cambio.value.n} medidas ${el}`, `the ${cambio.value.n} measured on ${corta(k)}`)] : [L('sin prueba anterior', 'no earlier scan')] },
+    { rotulo: L('Suma de diámetros', 'Sum of diameters'), valor: cambio.value ? `${signo(cambio.value.pct)} %` : n ? `${total(d)} mm` : '—', s: cambio.value ? sentido(cambio.value.pct) : null,
+      nota: cambio.value ? [L(`de ${cambio.value.antes} a ${cambio.value.ahora} mm`, `${cambio.value.antes} to ${cambio.value.ahora} mm`), cambio.value.fuera ? L(`${cambio.value.n} del ${corta(k)}; ${cambio.value.fuera} ya no se ven`, `${cambio.value.n} from ${corta(k)}; ${cambio.value.fuera} no longer seen`) : cambio.value.n < cambio.value.de ? L(`${cambio.value.n} de las ${cambio.value.de} del ${corta(k)}`, `${cambio.value.n} of the ${cambio.value.de} from ${corta(k)}`) : L(`las ${cambio.value.n} medidas ${el}`, `the ${cambio.value.n} measured on ${corta(k)}`)] : [n ? L(`las ${n} medidas; primera prueba`, `the ${n} measured; first scan`) : L('sin prueba anterior', 'no earlier scan')] },
     { rotulo: L('Hígado ocupado', 'Liver occupied'), valor: o != null ? `≈ ${mm(o)} %` : '—', s: o != null && oAntes != null ? sentido(Math.round(o * 10) - Math.round(oAntes * 10)) : null,
       nota: [o != null && oAntes != null ? `≈ ${mm(oAntes)} % ${el}` : L('estimado', 'estimate')] },
   ]
