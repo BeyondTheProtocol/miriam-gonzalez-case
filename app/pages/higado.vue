@@ -283,16 +283,16 @@ label.hig__malla { cursor: pointer; }
 }
 @media (min-width: 80rem) {
   /* escritorio: el 3D manda; los cortes, con su fecha fija, entre el 3D y la lista */
-  .hig { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1.6fr) minmax(20rem, 1fr) 17rem; height: max(50rem, calc(100svh - 7rem)); }
+  /* la columna de los cortes llega a 524 px (cuatro aumentos del volumen a 2 mm) y su alto sale del ancho, no de la ventana: la fila
+     crece con ellos y la página baja (22-dic-2026). El 3D se estira a esa fila; la lista no la empuja, se desplaza dentro */
+  .hig { grid-template: auto auto minmax(32rem, auto) / minmax(0, 1fr) minmax(20rem, calc(524px + var(--sp-8))) 17rem; }
+  .hig__lista { contain: size; }
   .hig__cabeza { grid-area: 1 / 1 / 2 / 3; }
   .hig__diana { grid-area: 2 / 3; align-self: start; }
   /* los mandos del 3D, lejos de los cortes: junto a ellos parecían suyos */
   .hig__modelo :deep(.hs__mandos) { right: auto; left: var(--sp-8); }
-  .hig__cortes { grid-area: 3 / 2; min-height: 0; overflow-y: auto; }
+  .hig__cortes { grid-area: 3 / 2; min-width: 0; }
   .hig__lista { grid-area: 3 / 3; }
-  /* los cortes caben en su fila a cualquier alto de pantalla */
-  .hig__cortes :deep(.hc) { --hc-alto: clamp(8rem, calc((100svh - 46rem) * 0.6), 19rem); }
-  .hig__cortes :deep(.hc__vista:not(.hc__vista--axial)) { --hc-alto: clamp(5.5rem, calc((100svh - 46rem) * 0.38), 11rem); }
   .hig--sin-cortes .hig__modelo { grid-area: 3 / 1 / 4 / 3; }
 }
 </style>

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 /**
- * HigadoCorte — los cortes del TC de /higado, los tres planos a la vez, con un círculo en cada lesión que cruzan (17-dic-2026). Comparte
- * con el 3D y con la lista la lesión elegida: al elegirla, los tres van a ella. Cada plano se pasa con su barra; tocar un círculo elige.
- * El axial dice el número de imagen para encontrarlo en el TC original. Si el estudio trae segmentos, dibuja el de la lesión.
+ * HigadoCorte — los cortes del TC de /higado (17-dic-2026; un plano grande y dos miniaturas desde el 22-dic-2026, con el consenso del
+ * comité de diseño y de los jueces). Comparte con el 3D y con la lista la lesión elegida: al elegirla, los tres planos van a ella. El
+ * grande se pasa con una barra, con ‹ › o con la rueda sobre la imagen; una miniatura lo cambia de plano. Cada plano marca con líneas
+ * dónde lo cortan los otros dos. La ficha da el número de imagen de la lesión para encontrarla en el TC original.
+ * El volumen llega comprimido (`.gz`) y se abre aquí; si no, se pide el original.
  */
 import { EJES, ROMANO, aVoxel, bordeSegmento, corte, cruzadas, imagenDe, type EscenaHigado, type Plano } from '~/utils/higado'
 
@@ -14,6 +16,8 @@ const id = useId()
 
 const c = props.escena.cortes!   // la página solo lo monta si hay cortes
 const PLANOS: Plano[] = ['axial', 'coronal', 'sagital']
+// cuatro píxeles de pantalla por vóxel como mucho: más, con el volumen a 2 mm, solo emborrona
+const AUMENTO = 4
 const nombre = (p: Plano) => ({ axial: 'Axial', coronal: 'Coronal', sagital: L('Sagital', 'Sagittal') })[p]
 const suya = computed(() => props.escena.lesiones.find((l) => l.n === elegido.value) ?? props.escena.lesiones.find((l) => l.posible_diana))
 const en = (p: Plano) => {
@@ -24,26 +28,39 @@ const donde = reactive<Record<Plano, number>>({ axial: en('axial'), coronal: en(
 // una lesión que ya no está en este TC no mueve los cortes
 watch(elegido, (n) => { if (props.escena.lesiones.some((l) => l.n === n)) for (const p of PLANOS) donde[p] = en(p) })
 
+const grande = ref<Plano>('axial')
+const minis = computed(() => PLANOS.filter((p) => p !== grande.value))
+const lineas = ref(true)
+
 const vol = shallowRef<Uint8Array | null>(null)
 const seg = shallowRef<Uint8Array | null>(null)
-const vistas = computed(() => PLANOS.map((p) => {
+const vistas = computed(() => Object.fromEntries(PLANOS.map((p) => {
   const { pasa, col, fila } = EJES[p], i = donde[p], s = suya.value?.segmento
-  return {
-    p, i, n: c.forma[pasa], ancho: c.forma[col] * c.paso_mm[col], alto: c.forma[fila] * c.paso_mm[fila], marcas: cruzadas(props.escena, p, i),
+  // dónde cortan los otros dos planos, con la misma cuenta que los círculos (columnas y filas van del final al principio)
+  const cruces = PLANOS.filter((q) => q !== p).map((q) => {
+    const k = EJES[q].pasa, v = (c.forma[k] - 0.5 - donde[q]) * c.paso_mm[k]
+    return k === col ? { q, x: v } : { q, y: v }
+  })
+  return [p, {
+    p, i, n: c.forma[pasa], ancho: c.forma[col] * c.paso_mm[col], alto: c.forma[fila] * c.paso_mm[fila], px: c.forma[col] * AUMENTO,
+    marcas: cruzadas(props.escena, p, i), cruces,
     borde: seg.value && s ? bordeSegmento(seg.value, c, p, i, s) : '',
     imagen: p === 'axial' ? imagenDe(c, i) : undefined,
     lados: p === 'sagital' ? [L('Delante', 'Front'), L('Detrás', 'Back')] : [L('Derecha', 'Right'), L('Izquierda', 'Left')],
-  }
-}))
+  }]
+})) as Record<Plano, { p: Plano; i: number; n: number; ancho: number; alto: number; px: number; marcas: ReturnType<typeof cruzadas>; cruces: { q: Plano; x?: number; y?: number }[]; borde: string; imagen?: number; lados: string[] }>)
+const g = computed(() => vistas.value[grande.value])
+// el número de imagen de la propia lesión sale de su centro, sin pasar por la rejilla de la web
+const imagenSuya = computed(() => (c.imagen && suya.value ? Math.round(c.imagen.por_mm * suya.value.centro[2] + c.imagen.en_cero) : undefined))
 
-const lienzos = reactive<Partial<Record<Plano, HTMLCanvasElement | null>>>({})
+const raiz = ref<HTMLElement | null>(null)
 const fallo = ref(false)
 const dia = computed(() => new Date(props.escena.fecha + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }))
 function pinta() {
   if (!vol.value) return
-  for (const p of PLANOS) {
-    const el = lienzos[p]
-    if (!el) continue
+  // cada plano está en un solo lienzo, el grande o una miniatura: se buscan por su plano (las refs se cruzan al cambiar de sitio)
+  for (const el of raiz.value?.querySelectorAll<HTMLCanvasElement>('canvas[data-plano]') ?? []) {
+    const p = el.dataset.plano as Plano
     const { ancho: w, alto: h, g } = corte(vol.value, c, p, donde[p])
     el.width = w; el.height = h
     const im = new ImageData(w, h)
@@ -51,11 +68,36 @@ function pinta() {
     el.getContext('2d')!.putImageData(im, 0, 0)
   }
 }
-watch([vol, donde], pinta, { flush: 'post' })
+watch([vol, donde, grande], pinta, { flush: 'post' })
+
+/* La rueda sobre la imagen pasa cortes; hacia abajo, hacia los pies (como el número de imagen del TC). En el primer o el último corte
+   no se queda la rueda: la página sigue bajando. Un golpe de rueda es un corte; el panel táctil, que manda deltas pequeños, se acumula. */
+const mueve = (d: number) => { const p = grande.value; donde[p] = Math.min(c.forma[EJES[p].pasa] - 1, Math.max(0, donde[p] + d)) }
+let acumulado = 0
+function rueda(e: WheelEvent) {
+  const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1)
+  if (!d || e.ctrlKey) return
+  const paso = d > 0 ? -1 : 1, p = grande.value, sig = donde[p] + paso
+  if (sig < 0 || sig > c.forma[EJES[p].pasa] - 1) { acumulado = 0; return }
+  e.preventDefault()
+  if (Math.abs(d) >= 50) { acumulado = 0; mueve(paso); return }
+  acumulado += d
+  if (Math.abs(acumulado) >= 30) { acumulado = 0; mueve(paso) }
+}
+
 async function volumen(fichero: string) {
-  const r = await fetch(props.base + fichero), b = new Uint8Array(await r.arrayBuffer())
-  if (!r.ok || b.length !== c.forma[0] * c.forma[1] * c.forma[2]) throw new Error(fichero + ': ' + r.status + ' ' + b.length)
-  return b
+  const largo = c.forma[0] * c.forma[1] * c.forma[2]
+  const pide = async (f: string) => {
+    const r = await fetch(props.base + f)
+    if (!r.ok) throw new Error(f + ': ' + r.status)
+    let b = new Uint8Array(await r.arrayBuffer())
+    // gzip empieza por 1f 8b; si el servidor ya lo abrió por el camino, llega tal cual
+    if (b[0] === 0x1f && b[1] === 0x8b) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+    if (b.length !== largo) throw new Error(f + ': ' + b.length)
+    return b
+  }
+  if (typeof DecompressionStream !== 'undefined') try { return await pide(fichero + '.gz') } catch (e) { console.warn('[HigadoCorte]', e) }
+  return pide(fichero)
 }
 onMounted(async () => {
   try { vol.value = await volumen(c.fichero) } catch (e) { console.error('[HigadoCorte]', e); fallo.value = true }
@@ -64,60 +106,134 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="hc">
+  <div ref="raiz" class="hc" :style="{ '--hc-max': `${Math.max(c.forma[0], c.forma[1]) * AUMENTO}px` }">
     <p v-if="fallo" class="hc__fallo">{{ L('Los cortes no han podido cargarse.', 'The slices could not load.') }}</p>
     <template v-else>
-      <div v-for="v in vistas" :key="v.p" class="hc__vista" :class="`hc__vista--${v.p}`">
+      <div v-if="suya" class="hc__ficha" aria-live="polite">
+        <p class="hc__ficha-lesion"><span class="hc__ficha-que">{{ elegido == null ? L('Posible diana', 'Possible target') : L('Lesión elegida', 'Selected lesion') }}</span> {{ L('Lesión', 'Lesion') }} {{ suya.n }}<template v-if="suya.segmento"> · {{ L('segmento', 'segment') }} {{ ROMANO[suya.segmento] }}</template></p>
+        <p v-if="imagenSuya != null" class="hc__ficha-imagen">{{ L(`Serie ${c.imagen!.serie}, imagen ≈ ${imagenSuya}`, `Series ${c.imagen!.serie}, image ≈ ${imagenSuya}`) }}</p>
+        <p v-if="imagenSuya != null">{{ L('Centro de la lesión, para buscarla en el TC original', 'Centre of the lesion, to find it in the original CT') }}</p>
+      </div>
+
+      <div class="hc__mandos">
+        <div class="hc__planos" role="group" :aria-label="L('Plano en grande', 'Plane in the large view')">
+          <button v-for="p in PLANOS" :key="p" type="button" class="hc__boton" :aria-pressed="grande === p" @click="grande = p">{{ nombre(p) }}</button>
+        </div>
+        <button type="button" class="hc__boton" :aria-pressed="lineas" @click="lineas = !lineas">{{ L('Líneas de referencia', 'Reference lines') }}</button>
+      </div>
+
+      <div class="hc__grande">
         <p class="hc__titulo">
-          <b>{{ nombre(v.p) }} · {{ dia }}</b>
-          <span v-if="v.imagen">{{ L(`Serie ${c.imagen!.serie}, imagen ≈ ${v.imagen}`, `Series ${c.imagen!.serie}, image ≈ ${v.imagen}`) }}</span>
+          <b>{{ nombre(g.p) }} · {{ dia }}</b>
+          <span v-if="g.imagen">{{ L(`Serie ${c.imagen!.serie}, imagen ≈ ${g.imagen}`, `Series ${c.imagen!.serie}, image ≈ ${g.imagen}`) }}</span>
         </p>
-        <div class="hc__marco">
-          <div class="hc__imagen" :style="{ aspectRatio: `${v.ancho} / ${v.alto}`, maxWidth: `calc(var(--hc-alto) * ${v.ancho / v.alto})` }">
-            <canvas :ref="(el) => { lienzos[v.p] = el as HTMLCanvasElement | null }" role="img" :aria-label="L(`Corte ${nombre(v.p).toLowerCase()} ${v.i + 1} de ${v.n} del TC`, `${nombre(v.p)} CT slice ${v.i + 1} of ${v.n}`)" />
-            <svg :viewBox="`0 0 ${v.ancho} ${v.alto}`" aria-hidden="true">
-              <template v-if="v.borde"><path class="hc__segmento hc__segmento--halo" :d="v.borde" /><path class="hc__segmento" :d="v.borde" /></template>
-              <g v-for="m in v.marcas" :key="m.l.n" class="hc__marca" :class="{ 'hc__marca--suya': m.l.n === suya?.n, 'hc__marca--toca': v.p === 'axial', 'hc__marca--diana': m.l.posible_diana, 'hc__marca--duda': m.l.sin_confirmar || m.l.automatica }" @click="v.p !== 'axial' || (elegido = elegido === m.l.n ? null : m.l.n)">
-                <circle v-if="v.p === 'axial'" class="hc__toque" :cx="m.x" :cy="m.y" :r="Math.max(16, m.r + 4)" />
+        <div class="hc__imagen" :style="{ aspectRatio: `${g.ancho} / ${g.alto}`, width: `min(100%, ${g.px}px)` }" @wheel="rueda">
+          <canvas :key="g.p" :data-plano="g.p" role="img" :aria-label="L(`Corte ${nombre(g.p).toLowerCase()} ${g.i + 1} de ${g.n} del TC`, `${nombre(g.p)} CT slice ${g.i + 1} of ${g.n}`)" />
+          <svg :viewBox="`0 0 ${g.ancho} ${g.alto}`" aria-hidden="true">
+            <template v-if="lineas"><line v-for="x in g.cruces" :key="x.q" class="hc__cruce" v-bind="x.x != null ? { x1: x.x, x2: x.x, y1: 0, y2: g.alto } : { x1: 0, x2: g.ancho, y1: x.y, y2: x.y }" /></template>
+            <template v-if="g.borde"><path class="hc__segmento hc__segmento--halo" :d="g.borde" /><path class="hc__segmento" :d="g.borde" /></template>
+            <g v-for="m in g.marcas" :key="m.l.n" class="hc__marca hc__marca--toca" :class="{ 'hc__marca--suya': m.l.n === suya?.n, 'hc__marca--otra': elegido != null && m.l.n !== suya?.n, 'hc__marca--diana': m.l.posible_diana, 'hc__marca--duda': m.l.sin_confirmar || m.l.automatica }" @click="elegido = elegido === m.l.n ? null : m.l.n">
+              <circle class="hc__toque" :cx="m.x" :cy="m.y" :r="Math.max(9, m.r + 4)" />
+              <circle v-if="m.l.n === suya?.n" class="hc__contra" :cx="m.x" :cy="m.y" :r="m.r + 6" />
+              <circle v-if="m.l.n === suya?.n" class="hc__aro hc__aro--fuera" :cx="m.x" :cy="m.y" :r="m.r + 6" />
+              <circle class="hc__contra" :cx="m.x" :cy="m.y" :r="m.r + 2" />
+              <circle class="hc__aro" :cx="m.x" :cy="m.y" :r="m.r + 2" />
+            </g>
+          </svg>
+          <span v-for="m in g.marcas" :key="m.l.n" class="hc__n" :class="{ 'hc__n--diana': m.l.posible_diana, 'hc__n--suya': m.l.n === suya?.n, 'hc__n--otra': elegido != null && m.l.n !== suya?.n }" aria-hidden="true" :style="{ left: `${(m.x + m.r + (m.l.n === suya?.n ? 8 : 4)) / g.ancho * 100}%`, top: `${m.y / g.alto * 100}%` }">{{ m.l.n }}</span>
+          <span v-if="!vol" class="hc__carga" role="status"><span class="visor__carga anima-esencial" aria-hidden="true" />{{ L('Cargando los cortes…', 'Loading the slices…') }}</span>
+        </div>
+        <p class="hc__lados" aria-hidden="true" :style="{ width: `min(100%, ${g.px}px)` }"><span>{{ g.lados[0] }}</span><span>{{ g.lados[1] }}</span></p>
+      </div>
+
+      <div class="hc__pasos">
+        <button type="button" class="hc__boton hc__paso" :disabled="g.i <= 0" :aria-label="L('Corte anterior', 'Previous slice')" @click="mueve(-1)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
+        <label :for="`${id}-barra`" class="sr-only">{{ L(`Corte ${nombre(g.p).toLowerCase()}`, `${nombre(g.p)} slice`) }}</label>
+        <input :id="`${id}-barra`" v-model.number="donde[g.p]" type="range" min="0" :max="g.n - 1" step="1" class="hc__barra" :aria-valuetext="L(`${g.i + 1} de ${g.n}`, `${g.i + 1} of ${g.n}`)">
+        <button type="button" class="hc__boton hc__paso" :disabled="g.i >= g.n - 1" :aria-label="L('Corte siguiente', 'Next slice')" @click="mueve(1)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
+      </div>
+
+      <div class="hc__minis">
+        <button v-for="p in minis" :key="p" type="button" class="hc__mini" :aria-label="L(`Ver el corte ${nombre(p).toLowerCase()} en grande`, `Show the ${nombre(p).toLowerCase()} slice in the large view`)" @click="grande = p">
+          <span class="hc__mini-titulo">{{ nombre(p) }}</span>
+          <span class="hc__imagen" :style="{ aspectRatio: `${vistas[p].ancho} / ${vistas[p].alto}`, maxWidth: `calc(var(--hc-mini) * ${vistas[p].ancho / vistas[p].alto})` }">
+            <canvas :key="p" :data-plano="p" aria-hidden="true" />
+            <svg :viewBox="`0 0 ${vistas[p].ancho} ${vistas[p].alto}`" aria-hidden="true">
+              <template v-if="lineas"><line v-for="x in vistas[p].cruces" :key="x.q" class="hc__cruce" v-bind="x.x != null ? { x1: x.x, x2: x.x, y1: 0, y2: vistas[p].alto } : { x1: 0, x2: vistas[p].ancho, y1: x.y, y2: x.y }" /></template>
+              <template v-if="vistas[p].borde"><path class="hc__segmento hc__segmento--halo" :d="vistas[p].borde" /><path class="hc__segmento" :d="vistas[p].borde" /></template>
+              <g v-for="m in vistas[p].marcas" :key="m.l.n" class="hc__marca" :class="{ 'hc__marca--suya': m.l.n === suya?.n, 'hc__marca--otra': elegido != null && m.l.n !== suya?.n, 'hc__marca--diana': m.l.posible_diana, 'hc__marca--duda': m.l.sin_confirmar || m.l.automatica }">
                 <circle class="hc__contra" :cx="m.x" :cy="m.y" :r="m.r + 2" />
                 <circle class="hc__aro" :cx="m.x" :cy="m.y" :r="m.r + 2" />
               </g>
             </svg>
-            <!-- en los dos pequeños los números se pisan: solo el de la lesión que se mira -->
-            <span v-for="m in v.p === 'axial' ? v.marcas : v.marcas.filter((x) => x.l.n === suya?.n)" :key="m.l.n" class="hc__n" :class="{ 'hc__n--diana': m.l.posible_diana }" aria-hidden="true" :style="{ left: `${(m.x + m.r + 4) / v.ancho * 100}%`, top: `${m.y / v.alto * 100}%` }">{{ m.l.n }}</span>
-          </div>
-        </div>
-        <p class="hc__lados" aria-hidden="true"><span>{{ v.lados[0] }}</span><span>{{ v.lados[1] }}</span></p>
-        <label :for="`${id}-${v.p}`" class="sr-only">{{ L(`Corte ${nombre(v.p).toLowerCase()}`, `${nombre(v.p)} slice`) }}</label>
-        <input :id="`${id}-${v.p}`" v-model.number="donde[v.p]" type="range" min="0" :max="v.n - 1" step="1" class="hc__barra" :aria-valuetext="L(`${v.i + 1} de ${v.n}`, `${v.i + 1} of ${v.n}`)">
+          </span>
+        </button>
       </div>
+
       <p v-if="seg && suya?.segmento" class="hc__leyenda"><svg width="26" height="10" aria-hidden="true"><path class="hc__segmento" d="M1 5h24" /></svg>{{ L(`Segmento ${ROMANO[suya.segmento]}, aproximado`, `Segment ${ROMANO[suya.segmento]}, approximate`) }}</p>
     </template>
   </div>
 </template>
 
 <style scoped>
-.hc { --hc-alto: 18rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-12) var(--sp-16); align-items: start; }
+/* Móvil y columna estrecha: ficha, mandos, el plano grande a todo el ancho, la barra y las miniaturas debajo. Con sitio, la ficha y las
+   miniaturas pasan a una columna al lado del grande. */
+.hc { --hc-mini: 9rem; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "ficha" "mandos" "grande" "pasos" "minis" "leyenda"; gap: var(--sp-12); align-content: start; }
 .hc p { margin: 0; font-size: var(--texto-xs); }
-.hc__vista { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
-.hc__vista--axial, .hc__leyenda, .hc__fallo { grid-column: 1 / -1; }
-.hc__vista:not(.hc__vista--axial) { --hc-alto: 11rem; }
-.hc__titulo, .hc__lados { display: flex; justify-content: space-between; gap: var(--sp-8); }
-.hc__marco { display: grid; place-items: center; min-height: 0; }
-.hc__imagen { position: relative; width: 100%; }
+.hc__fallo { grid-column: 1 / -1; }
+.hc__ficha { grid-area: ficha; display: grid; gap: var(--sp-4); padding: var(--sp-8) var(--sp-12); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); }
+.hc .hc__ficha-lesion { font: 600 var(--texto-sm) / 1.3 var(--font-body); }
+.hc__ficha-que { display: block; font: 400 var(--texto-xs) / 1.5 var(--font-body); }
+.hc .hc__ficha-imagen { font: 600 var(--texto-lg) / 1.2 var(--font-body); font-variant-numeric: tabular-nums; }
+.hc__mandos { grid-area: mandos; display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: center; }
+.hc__planos { display: flex; flex-wrap: wrap; }
+.hc__planos .hc__boton { border-radius: 0; }
+.hc__planos .hc__boton:first-child { border-radius: var(--radius-btn) 0 0 var(--radius-btn); }
+.hc__planos .hc__boton:last-child { border-radius: 0 var(--radius-btn) var(--radius-btn) 0; }
+.hc__planos .hc__boton + .hc__boton { margin-left: -1px; }
+.hc__boton { min-width: var(--control-min); min-height: var(--control-min); padding: 0 var(--sp-12); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); background: transparent; color: inherit; font: 400 var(--texto-sm) / 1.2 var(--font-body); cursor: pointer; }
+.hc__boton[aria-pressed="true"] { position: relative; background: var(--seleccionado-bg); color: var(--seleccionado-text); border-color: currentColor; }
+.hc__boton:disabled { opacity: 0.4; cursor: default; }
+.hc__boton:focus-visible, .hc__mini:focus-visible, .hc__barra:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; position: relative; z-index: 1; }
+@media (hover: hover) and (pointer: fine) { .hc__boton:not([aria-pressed="true"], :disabled):hover, .hc__mini:hover { background: var(--secundario-hover); } }
+.hc__grande { grid-area: grande; display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
+.hc__titulo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-8); max-width: var(--hc-max); }
+.hc__lados { display: flex; justify-content: space-between; gap: var(--sp-8); }
+.hc__imagen { position: relative; display: block; background: var(--escena-fondo); }
 .hc__imagen canvas, .hc__imagen svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hc__grande .hc__imagen { touch-action: pan-y; }
+.hc__carga { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-8); color: var(--escena-texto); font-size: var(--texto-xs); }
+.hc__carga .visor__carga { position: static; }
+.hc__pasos { grid-area: pasos; display: flex; align-items: center; gap: var(--sp-8); max-width: var(--hc-max); }
+.hc__paso { display: grid; place-items: center; padding: 0; }
+.hc__paso path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hc__barra { flex: 1 1 auto; min-width: 0; min-height: var(--control-min); margin: 0; accent-color: var(--escena-texto); cursor: pointer; }
+.hc__minis { grid-area: minis; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
+.hc__mini { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); min-width: 0; min-height: var(--control-min); padding: var(--sp-4); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); background: transparent; color: inherit; cursor: pointer; }
+.hc__mini .hc__imagen { width: 100%; }
+.hc__mini-titulo { align-self: start; font-size: var(--texto-xs); }
+.hc__leyenda { grid-area: leyenda; display: flex; align-items: center; gap: var(--sp-8); }
+.hc__cruce { stroke: var(--escena-texto); stroke-width: 1; opacity: 0.45; vector-effect: non-scaling-stroke; }
 .hc__segmento { fill: none; stroke: var(--hig-segmento); stroke-width: 2; stroke-dasharray: 7 5; vector-effect: non-scaling-stroke; }
 .hc__segmento--halo { stroke: var(--escena-fondo); stroke-width: 4; stroke-dasharray: none; opacity: 0.85; }
-.hc__leyenda { display: flex; align-items: center; gap: var(--sp-8); }
 .hc__marca--toca { cursor: pointer; }
 .hc__toque { fill: transparent; }
 .hc__aro { fill: none; stroke: var(--hig-lesion); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
 .hc__contra { fill: none; stroke: var(--escena-fondo); stroke-width: 4; vector-effect: non-scaling-stroke; }
 .hc__marca--duda .hc__aro { stroke-dasharray: 4 3; }
 .hc__marca--diana .hc__aro { stroke: var(--hig-diana); stroke-width: 2.2; }
-.hc__marca--suya .hc__aro { stroke-width: 3; }
+/* la elegida, con un segundo aro; las demás que cruzan el corte se quedan atrás */
+.hc__marca--suya .hc__aro { stroke: var(--escena-texto); stroke-width: 2.4; stroke-dasharray: none; }
+.hc__marca--suya.hc__marca--diana .hc__aro { stroke: var(--hig-diana); }
+.hc__marca--otra { opacity: 0.55; }
 .hc__n { position: absolute; translate: 0 -50%; padding-inline: 2px; background: var(--escena-fondo); color: var(--hig-lesion); font: 600 var(--texto-xs) / 1.1 var(--font-body); pointer-events: none; }
 .hc__n--diana { color: var(--hig-diana); }
-.hc__barra { width: 100%; min-height: var(--control-min); margin: 0; accent-color: var(--escena-texto); cursor: pointer; }
-.hc__barra:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
+.hc__n--suya { color: var(--escena-texto); font-size: var(--texto-sm); }
+.hc__n--suya.hc__n--diana { color: var(--hig-diana); }
+.hc__n--otra { opacity: 0.55; }
+@container (min-width: 44rem) {
+  .hc { grid-template-columns: minmax(0, var(--hc-max)) minmax(11rem, 16rem); grid-template-areas: "mandos ficha" "grande ficha" "grande minis" "pasos minis" "leyenda minis"; grid-template-rows: auto auto 1fr auto auto; column-gap: var(--sp-24); }
+  .hc__ficha { align-self: start; }
+  .hc__minis { grid-template-columns: minmax(0, 1fr); align-content: start; }
+}
 </style>
