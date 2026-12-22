@@ -72,11 +72,16 @@ const g = computed(() => vistas.value[grande.value])
 const numeros = computed(() => {
   const v = g.value, k = (anchoPx.value || Math.min(v.px, 360)) / v.ancho, puestos: { x0: number; x1: number; y0: number; y1: number }[] = []
   const choca = (b: (typeof puestos)[number]) => puestos.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0)
+  // los aros de la elegida cuentan como ocupados: ningún otro número cae encima de ellos (comité de diseño, ronda 2)
+  const ella = v.marcas.find((m) => m.l.n === suya.value?.n)
+  if (ella) { const R = (ella.r + 7) * k; puestos.push({ x0: ella.x * k - R, x1: ella.x * k + R, y0: ella.y * k - R, y1: ella.y * k + R }) }
   return [...v.marcas].sort((a, b) => (b.l.n === suya.value?.n ? 1 : 0) - (a.l.n === suya.value?.n ? 1 : 0) || a.y - b.y).map((m) => {
     const yo = m.l.n === suya.value?.n, sep = (m.r + (yo ? 8 : 4)) * k, w = String(m.l.n).length * 8 + (yo ? 10 : 4), h = yo ? 20 : 16
     const caja = (izq: boolean, dy: number) => { const x = m.x * k + (izq ? -sep - w : sep), y = m.y * k + dy - h / 2; return { x0: x, x1: x + w, y0: y, y1: y + h } }
-    let izq = false, dy = 0
-    if (choca(caja(false, 0))) { if (!choca(caja(true, 0))) izq = true; else for (dy = h; dy < 4 * h && choca(caja(false, dy)); dy += h / 2); }
+    // a la derecha; si choca, a la izquierda; si tampoco, se aparta hacia abajo o hacia arriba por los dos lados
+    const prueba: [boolean, number][] = [[false, 0], [true, 0]]
+    for (let d = h / 2; d <= 4 * h; d += h / 2) prueba.push([false, d], [true, d], [false, -d], [true, -d])
+    const [izq, dy] = (yo ? undefined : prueba.find(([i, d]) => !choca(caja(i, d)))) ?? [false, 0]
     puestos.push(caja(izq, dy))
     return { m, yo, estilo: { [izq ? 'right' : 'left']: `${(izq ? v.ancho - m.x + m.r + (yo ? 8 : 4) : m.x + m.r + (yo ? 8 : 4)) / v.ancho * 100}%`, top: `calc(${m.y / v.alto * 100}% + ${dy}px)` } }
   })
@@ -233,7 +238,7 @@ onMounted(async () => {
 <style scoped>
 /* Móvil y columna estrecha: ficha, mandos, el plano grande a todo el ancho, la barra y las miniaturas debajo. Con sitio, la ficha y las
    miniaturas pasan a una columna al lado del grande. */
-.hc { --hc-mini: 9rem; /* ds-exc: alto de las miniaturas, solo de este visor */ --hig-diana-baja: color-mix(in srgb, var(--color-cta) 85%, var(--escena-fondo)); /* ds-exc: la diana cuando hay otra elegida (comité de diseño, 4,95:1) */ display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "ficha" "mandos" "grande" "pasos" "capas" "ayuda" "minis" "leyenda"; gap: var(--sp-12); align-content: start; }
+.hc { --hc-mini: 9rem; /* ds-exc: alto de las miniaturas, solo de este visor */ --hig-diana-baja: color-mix(in srgb, var(--color-cta) 65%, var(--escena-fondo)); /* ds-exc: la diana cuando hay otra elegida, 3,39:1 sobre el fondo y su halo sobre el tejido (Iris, 22-dic-2026) */ display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "ficha" "mandos" "grande" "pasos" "capas" "ayuda" "minis" "leyenda"; gap: var(--sp-12); align-content: start; }
 .hc p { margin: 0; font-size: var(--texto-xs); }
 .hc__fallo { grid-column: 1 / -1; }
 .hc__ficha { grid-area: ficha; max-width: var(--hc-max); display: grid; gap: var(--sp-4); padding: var(--sp-8) var(--sp-12); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); }
@@ -277,7 +282,7 @@ onMounted(async () => {
 .hc__lado--abajo { bottom: var(--sp-4); left: 50%; translate: -50% 0; }
 .hc__ayuda { grid-area: ayuda; display: none; max-width: var(--hc-max); min-height: 2lh; /* ds-exc: dos líneas reservadas para que el texto de la rueda activa no mueva lo de debajo */ }
 @media (hover: hover) and (pointer: fine) { .hc__ayuda { display: block; } }
-.hc__minis { grid-area: minis; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
+.hc__minis { grid-area: minis; max-width: var(--hc-max); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
 .hc__mini { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); min-width: 0; min-height: var(--control-min); padding: var(--sp-4); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); background: transparent; color: inherit; cursor: pointer; }
 .hc__mini .hc__imagen { width: 100%; }
 .hc__mini-titulo { align-self: start; font-size: var(--texto-xs); }
@@ -298,14 +303,17 @@ onMounted(async () => {
 /* la elegida, con un segundo aro; las demás que cruzan el corte se quedan atrás */
 /* La elegida siempre gana: doble aro y número en chapa. La posible diana, si hay otra elegida, conserva su tono pero baja de peso
    (comité de diseño y jueces, ronda 2: el naranja vivo le ganaba a la elegida). Sin transparencias: bajaban el halo y el número de 3:1 */
-.hc__marca--suya .hc__aro { stroke: var(--escena-texto); stroke-width: 2.4; stroke-dasharray: none; }
+/* la elegida en crema: el gris de escena se perdía sobre el tejido (1,4 a 2,1:1); la crema da 2,6 a 4:1 y 16,9:1 sobre el fondo (Iris) */
+.hc__marca--suya .hc__aro { stroke: var(--color-bg); stroke-width: 2.4; stroke-dasharray: none; }
 .hc__marca--suya.hc__marca--diana .hc__aro { stroke: var(--hig-diana); }
 .hc__marca--otra.hc__marca--diana .hc__aro { stroke: var(--hig-diana-baja); stroke-width: 1.6; }
 .hc__n { position: absolute; translate: 0 -50%; padding-inline: 2px; background: var(--escena-fondo); color: var(--hig-lesion); font: 600 var(--texto-xs) / 1.1 var(--font-body); pointer-events: none; }
 .hc__n--diana { color: var(--hig-diana); }
 .hc__n--otra.hc__n--diana { color: var(--hig-diana-baja); }
-.hc__n--suya { padding: 2px var(--sp-4); border-radius: var(--radius-btn); background: var(--escena-texto); color: var(--escena-fondo); font-size: var(--texto-sm); z-index: 1; }
+.hc__n--suya { padding: 2px var(--sp-4); border-radius: var(--radius-btn); background: var(--color-bg); color: var(--escena-fondo); font-size: var(--texto-sm); z-index: 1; }
 .hc__n--suya.hc__n--diana { background: var(--hig-diana); color: var(--escena-fondo); }
+/* columna estrecha: «Mostrar» en su línea y las casillas debajo (comité de diseño, ronda 2) */
+@container (max-width: 29.99rem) { .hc__capas legend { float: none; width: 100%; } }
 /* columna media (portátil): la ficha baja detrás de la barra para que plano y barra quepan a la vez; el título del plano ya da la imagen */
 @container (min-width: 30rem) and (max-width: 43.99rem) {
   .hc { grid-template-areas: "mandos" "grande" "pasos" "capas" "ayuda" "ficha" "minis" "leyenda"; }
