@@ -148,19 +148,20 @@ onMounted(async () => {
       </div>
 
       <div class="hc__pasos">
-        <button type="button" class="hc__boton hc__paso" :disabled="g.i <= 0" :aria-label="L('Corte anterior', 'Previous slice')" @click="mueve(-1)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
+        <button type="button" class="hc__boton hc__paso" :aria-disabled="g.i <= 0" :aria-label="L('Corte anterior', 'Previous slice')" @click="mueve(-1)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
         <label :for="`${id}-barra`" class="sr-only">{{ L(`Corte ${nombre(g.p).toLowerCase()}`, `${nombre(g.p)} slice`) }}</label>
         <input :id="`${id}-barra`" v-model.number="donde[g.p]" type="range" min="0" :max="g.n - 1" step="1" class="hc__barra" :aria-valuetext="L(`${g.i + 1} de ${g.n}`, `${g.i + 1} of ${g.n}`) + (g.imagen ? L(`, imagen ≈ ${g.imagen}`, `, image ≈ ${g.imagen}`) : '')">
-        <button type="button" class="hc__boton hc__paso" :disabled="g.i >= g.n - 1" :aria-label="L('Corte siguiente', 'Next slice')" @click="mueve(1)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
+        <button type="button" class="hc__boton hc__paso" :aria-disabled="g.i >= g.n - 1" :aria-label="L('Corte siguiente', 'Next slice')" @click="mueve(1)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
       </div>
       <p class="hc__ayuda">{{ activa ? L('Rueda activa: pasa los cortes. Para soltarla, pulsa Esc o saca el puntero', 'Wheel active: scrolls the slices. Press Esc or move the pointer away to release it') : L('Haz clic en la imagen para pasar cortes con la rueda', 'Click the image to scroll through slices with the wheel') }}</p>
 
+      <!-- clave por posición: al cambiar de plano el botón pulsado sigue montado y conserva el foco (comité de diseño) -->
       <div class="hc__minis">
-        <button v-for="p in minis" :key="p" type="button" class="hc__mini" :aria-label="L(`Ver el corte ${nombre(p).toLowerCase()} en grande`, `Show the ${nombre(p).toLowerCase()} slice in the large view`)" @click="grande = p">
+        <button v-for="(p, n) in minis" :key="n" type="button" class="hc__mini" :aria-label="L(`Ver el corte ${nombre(p).toLowerCase()} en grande`, `Show the ${nombre(p).toLowerCase()} slice in the large view`)" @click="grande = p">
           <span class="hc__mini-titulo">{{ nombre(p) }}</span>
           <span class="hc__imagen" :style="{ aspectRatio: `${vistas[p].ancho} / ${vistas[p].alto}`, maxWidth: `calc(var(--hc-mini) * ${vistas[p].ancho / vistas[p].alto})` }">
             <canvas :key="p" :data-plano="p" aria-hidden="true" />
-            <svg :viewBox="`0 0 ${vistas[p].ancho} ${vistas[p].alto}`" aria-hidden="true">
+            <svg v-if="vol" :viewBox="`0 0 ${vistas[p].ancho} ${vistas[p].alto}`" aria-hidden="true">
               <template v-if="lineas"><line v-for="x in vistas[p].cruces" :key="x.q" class="hc__cruce" v-bind="x.x != null ? { x1: x.x, x2: x.x, y1: 0, y2: vistas[p].alto } : { x1: 0, x2: vistas[p].ancho, y1: x.y, y2: x.y }" /></template>
               <template v-if="vistas[p].borde"><path class="hc__segmento hc__segmento--halo" :d="vistas[p].borde" /><path class="hc__segmento" :d="vistas[p].borde" /></template>
               <g v-for="m in vistas[p].marcas" :key="m.l.n" class="hc__marca" :class="{ 'hc__marca--suya': m.l.n === suya?.n, 'hc__marca--otra': elegido != null && m.l.n !== suya?.n, 'hc__marca--diana': m.l.posible_diana, 'hc__marca--duda': m.l.sin_confirmar || m.l.automatica }">
@@ -195,9 +196,9 @@ onMounted(async () => {
 .hc__planos .hc__boton + .hc__boton { margin-left: -1px; }
 .hc__boton { min-width: var(--control-min); min-height: var(--control-min); padding: 0 var(--sp-12); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); background: transparent; color: inherit; font: 400 var(--texto-sm) / 1.2 var(--font-body); cursor: pointer; }
 .hc__boton[aria-pressed="true"] { position: relative; background: var(--seleccionado-bg); color: var(--seleccionado-text); border-color: currentColor; }
-.hc__boton:disabled { /* ds-exc: botón sin paso posible, como los demás deshabilitados del visor */ opacity: 0.4; cursor: default; }
+.hc__boton[aria-disabled="true"] { /* ds-exc: botón sin paso posible; aria-disabled y no disabled para que el foco no se pierda al llegar al extremo */ opacity: 0.4; cursor: default; }
 .hc__boton:focus-visible, .hc__mini:focus-visible, .hc__barra:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; position: relative; z-index: 1; }
-@media (hover: hover) and (pointer: fine) { .hc__boton:not([aria-pressed="true"], :disabled):hover, .hc__mini:hover { background: var(--secundario-hover); } }
+@media (hover: hover) and (pointer: fine) { .hc__boton:not([aria-pressed="true"], [aria-disabled="true"]):hover, .hc__mini:hover { background: var(--secundario-hover); } }
 .hc__grande { grid-area: grande; display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
 .hc__titulo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-8); max-width: var(--hc-max); }
 .hc__lados { display: flex; justify-content: space-between; gap: var(--sp-8); }
