@@ -236,7 +236,9 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
 .hig .hig__cortes-nota { margin-bottom: var(--sp-8); }
 /* el visor de cortes se coloca según el ancho de su caja, no el de la ventana */
 .hig__cortes { container-type: inline-size; }
-.hig__cortes-espera { position: relative; min-height: 20rem; /* ds-exc: hueco reservado del visor de cortes hasta que monta en el cliente */ }
+.hig__cortes-espera { position: relative; min-height: calc(76cqw + 40rem); /* ds-exc: hueco reservado del visor de cortes hasta que monta en el cliente, algo menos que su alto real medido (939 px a 390, 961 a 1440, 697 a 768; 22-dic-2026): la imagen crece con el ancho y el resto es fijo */ }
+@container (min-width: 30rem) { .hig__cortes-espera { min-height: calc(min(76cqw, 400px) + 34rem); } }
+@container (min-width: 44rem) { .hig__cortes-espera { min-height: 43rem; } }
 .hig__modelo { position: relative; display: grid; height: 84vw; max-height: 32rem; }
 .hig__tiempo { --n: v-bind('fechas.length'); max-width: 30rem; width: 100%; }
 /* la barra manda sobre el 3D, la lista y los cortes: sale del 3D y va arriba, en el centro (comité de diseño, 18-dic-2026) */
