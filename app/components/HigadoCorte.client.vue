@@ -213,7 +213,7 @@ onMounted(async () => {
 .hc__paso { display: grid; place-items: center; padding: 0; }
 .hc__paso path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hc__barra { flex: 1 1 auto; min-width: 0; min-height: var(--control-min); margin: 0; accent-color: var(--escena-texto); cursor: pointer; }
-.hc__ayuda { grid-area: ayuda; display: none; max-width: var(--hc-max); }
+.hc__ayuda { grid-area: ayuda; display: none; max-width: var(--hc-max); min-height: 2lh; /* ds-exc: dos líneas reservadas para que el texto de la rueda activa no mueva lo de debajo */ }
 @media (hover: hover) and (pointer: fine) { .hc__ayuda { display: block; } }
 .hc__minis { grid-area: minis; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
 .hc__mini { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); min-width: 0; min-height: var(--control-min); padding: var(--sp-4); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); background: transparent; color: inherit; cursor: pointer; }
