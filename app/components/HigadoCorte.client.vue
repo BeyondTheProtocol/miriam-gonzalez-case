@@ -153,7 +153,7 @@ onMounted(async () => {
         <input :id="`${id}-barra`" v-model.number="donde[g.p]" type="range" min="0" :max="g.n - 1" step="1" class="hc__barra" :aria-valuetext="L(`${g.i + 1} de ${g.n}`, `${g.i + 1} of ${g.n}`) + (g.imagen ? L(`, imagen ≈ ${g.imagen}`, `, image ≈ ${g.imagen}`) : '')">
         <button type="button" class="hc__boton hc__paso" :disabled="g.i >= g.n - 1" :aria-label="L('Corte siguiente', 'Next slice')" @click="mueve(1)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
       </div>
-      <p class="hc__ayuda">{{ activa ? L('Rueda activa: pasa cortes. Esc o saca el puntero para soltarla', 'Wheel on: it moves through the slices. Press Esc or move the pointer away to release it') : L('Rueda del ratón: haz clic en la imagen', 'Mouse wheel: click the image') }}</p>
+      <p class="hc__ayuda">{{ activa ? L('Rueda activa: pasa los cortes. Para soltarla, pulsa Esc o saca el puntero', 'Wheel active: scrolls the slices. Press Esc or move the pointer away to release it') : L('Haz clic en la imagen para pasar cortes con la rueda', 'Click the image to scroll through slices with the wheel') }}</p>
 
       <div class="hc__minis">
         <button v-for="p in minis" :key="p" type="button" class="hc__mini" :aria-label="L(`Ver el corte ${nombre(p).toLowerCase()} en grande`, `Show the ${nombre(p).toLowerCase()} slice in the large view`)" @click="grande = p">
