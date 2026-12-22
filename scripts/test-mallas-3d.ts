@@ -14,6 +14,7 @@
 //
 // Uso:  pnpm test:mallas-3d
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 
 const MARGEN = 2
 type Caja = { min: number[]; max: number[] }
@@ -77,6 +78,8 @@ for (const [que, ok] of [
   ['solo claves previstas', Object.keys(tc).filter((k) => k !== 'cortes' && k !== 'antes' && k !== 'pet' && k !== 'evolucion' && k !== 'dianas' && k !== 'higado_ml').sort().join() === 'fecha,lesiones,mallas' && tc.lesiones.every((l: object) => Object.keys(l).every((k) => permitidas.has(k)))],
   ['una posible diana, y solo una', tc.lesiones.filter((l: { posible_diana?: boolean }) => l.posible_diana).length === 1],
   ['los cortes miden lo que dicen', !tc.cortes || readFileSync(T + 'cortes.bin').length === tc.cortes.forma.reduce((a: number, b: number) => a * b, 1)],
+  // la web pide el volumen comprimido (22-dic-2026): tiene que ser el mismo, byte a byte, que el que escribe el exportador
+  ['los volúmenes comprimidos son los mismos que los originales', !tc.cortes || [tc.cortes.fichero, tc.cortes.segmentos].filter(Boolean).every((f: string) => existsSync(T + f + '.gz') && gunzipSync(readFileSync(T + f + '.gz')).equals(readFileSync(T + f)))],
   ['el mapa de segmentos va en la misma rejilla y casa con cada lesión', !tc.cortes?.segmentos || casanSegmentos()],
 ] as [string, boolean][]) { total++; if (!ok) { fallos++; console.log(`  ❌ /higado: ${que}`) } }
 

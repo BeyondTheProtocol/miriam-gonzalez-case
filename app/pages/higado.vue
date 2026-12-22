@@ -203,7 +203,10 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
     </div>
     <div v-if="escena.cortes" class="hig__cortes">
       <p class="hig__cortes-nota">{{ L(`Cortes del TC del ${corta(HOY)}`, `Slices from the ${corta(HOY)} CT`) }}{{ dia === HOY ? '' : L('; no cambian con la fecha', '; they do not change with the date') }}</p>
-      <ClientOnly><HigadoCorte v-model="elegido" :base="BASE" :escena="escena" /></ClientOnly>
+      <ClientOnly>
+        <HigadoCorte v-model="elegido" :base="BASE" :escena="escena" />
+        <template #fallback><div class="hig__cortes-espera"><span class="visor__carga anima-esencial hig__carga" aria-hidden="true" /></div></template>
+      </ClientOnly>
     </div>
   </section>
 </template>
@@ -231,6 +234,9 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
 .hig__como summary:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
 .hig__como p { max-width: 44rem; padding-bottom: var(--sp-8); }
 .hig .hig__cortes-nota { margin-bottom: var(--sp-8); }
+/* el visor de cortes se coloca según el ancho de su caja, no el de la ventana */
+.hig__cortes { container-type: inline-size; }
+.hig__cortes-espera { position: relative; min-height: 20rem; /* ds-exc: hueco reservado del visor de cortes hasta que monta en el cliente */ }
 .hig__modelo { position: relative; display: grid; height: 84vw; max-height: 32rem; }
 .hig__tiempo { --n: v-bind('fechas.length'); max-width: 30rem; width: 100%; }
 /* la barra manda sobre el 3D, la lista y los cortes: sale del 3D y va arriba, en el centro (comité de diseño, 18-dic-2026) */
@@ -283,16 +289,17 @@ label.hig__malla { cursor: pointer; }
 }
 @media (min-width: 80rem) {
   /* escritorio: el 3D manda; los cortes, con su fecha fija, entre el 3D y la lista */
-  .hig { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1.6fr) minmax(20rem, 1fr) 17rem; height: max(50rem, calc(100svh - 7rem)); }
+  /* la columna de los cortes llega a 524 px (cuatro aumentos del volumen a 2 mm) y su alto sale del ancho, no de la ventana: la fila
+     crece con ellos y la página baja (22-dic-2026). El 3D se estira a esa fila; la lista no la empuja, se desplaza dentro */
+  /* ds-exc: 524 px = 131 vóxeles × 4 aumentos; 20rem, el mínimo en que caben los mandos del visor */
+  .hig { grid-template: auto auto minmax(32rem, auto) / minmax(0, 1fr) minmax(20rem, calc(524px + var(--sp-8))) 17rem; }
+  .hig__lista { contain: size; }
   .hig__cabeza { grid-area: 1 / 1 / 2 / 3; }
   .hig__diana { grid-area: 2 / 3; align-self: start; }
   /* los mandos del 3D, lejos de los cortes: junto a ellos parecían suyos */
   .hig__modelo :deep(.hs__mandos) { right: auto; left: var(--sp-8); }
-  .hig__cortes { grid-area: 3 / 2; min-height: 0; overflow-y: auto; }
+  .hig__cortes { grid-area: 3 / 2; min-width: 0; }
   .hig__lista { grid-area: 3 / 3; }
-  /* los cortes caben en su fila a cualquier alto de pantalla */
-  .hig__cortes :deep(.hc) { --hc-alto: clamp(8rem, calc((100svh - 46rem) * 0.6), 19rem); }
-  .hig__cortes :deep(.hc__vista:not(.hc__vista--axial)) { --hc-alto: clamp(5.5rem, calc((100svh - 46rem) * 0.38), 11rem); }
   .hig--sin-cortes .hig__modelo { grid-area: 3 / 1 / 4 / 3; }
 }
 </style>

@@ -97,3 +97,31 @@ export function bordeSegmento(seg: Uint8Array, c: CortesHigado, plano: Plano, i:
   }
   return d
 }
+
+/* Un volumen de la rejilla de los cortes (grises o segmentos). Se pide el `.gz` y se abre aquí (gzip empieza por 1f 8b; si el servidor
+   ya lo abrió por el camino, llega tal cual); si no se puede, el original. Se pide una sola vez: el 3D y los cortes comparten el mapa
+   de segmentos (22-dic-2026). */
+const volumenes = new Map<string, Promise<Uint8Array>>()
+export function volumenDe(base: string, c: CortesHigado, fichero: string) {
+  const url = base + fichero
+  let v = volumenes.get(url)
+  if (!v) {
+    const largo = c.forma[0] * c.forma[1] * c.forma[2]
+    const pide = async (u: string) => {
+      const r = await fetch(u)
+      if (!r.ok) throw new Error(u + ': ' + r.status)
+      let b = new Uint8Array(await r.arrayBuffer())
+      if (b[0] === 0x1f && b[1] === 0x8b) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+      if (b.length !== largo) throw new Error(u + ': ' + b.length)
+      return b
+    }
+    v = (async () => {
+      if (typeof DecompressionStream !== 'undefined') try { return await pide(url + '.gz') } catch (e) { console.warn('[higado]', e) }
+      return pide(url)
+    })()
+    // un fallo no se queda guardado: la próxima vez se vuelve a intentar
+    v.catch(() => volumenes.delete(url))
+    volumenes.set(url, v)
+  }
+  return v
+}

@@ -12,7 +12,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
-import { ROMANO, type EscenaHigado, type LesionHigado, type PistaHigado } from '~/utils/higado'
+import { ROMANO, volumenDe, type EscenaHigado, type LesionHigado, type PistaHigado } from '~/utils/higado'
 
 const props = defineProps<{ base: string; escena: EscenaHigado; alt: string; verAntes?: boolean; /** en qué prueba está la barra; entre dos, un número con decimales */ momento?: number }>()
 const emit = defineEmits<{ fallo: [] }>()
@@ -227,8 +227,9 @@ async function segmentos(g: THREE.BufferGeometry) {
   const p = g.getAttribute('position'), n = g.getAttribute('normal'), c = props.escena.cortes
   g.setAttribute('suyo', new THREE.BufferAttribute(new Float32Array(p.count), 1)); piel = g
   if (!c?.segmentos) return
-  const r = await fetch(props.base + c.segmentos), s = new Uint8Array(await r.arrayBuffer()), [nx, ny, nz] = c.forma
-  if (!r.ok || s.length !== nx * ny * nz) { console.error('[HigadoSolo] segmentos', r.status, s.length); return }
+  const [nx, ny] = c.forma
+  let s: Uint8Array
+  try { s = await volumenDe(props.base, c, c.segmentos) } catch (e) { console.error('[HigadoSolo] segmentos', e); return }
   deQuien = new Uint8Array(p.count)
   for (let i = 0; i < p.count; i++) for (const t of [2, 4, 7, 10, 0, -3]) {
     const x = p.getX(i) - n.getX(i) * t, y = p.getY(i) - n.getY(i) * t, z = p.getZ(i) - n.getZ(i) * t
