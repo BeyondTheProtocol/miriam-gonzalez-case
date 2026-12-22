@@ -228,6 +228,7 @@ onMounted(async () => {
           <li><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><g class="hc__marca hc__marca--diana"><circle class="hc__aro" cx="14" cy="10" r="6" /></g></svg>{{ L('Posible diana de biopsia', 'Possible biopsy target') }}</li>
           <li><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><g class="hc__marca"><circle class="hc__aro" cx="14" cy="10" r="6" /></g></svg>{{ L('Otra lesión, con su número de la lista', 'Another lesion, with its number from the list') }}</li>
           <li v-if="seg && suya?.segmento"><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><path class="hc__segmento" d="M2 10h24" /></svg>{{ L(`Segmento ${ROMANO[suya.segmento]}, aproximado`, `Segment ${ROMANO[suya.segmento]}, approximate`) }}</li>
+          <li v-if="capas.lineas"><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><path class="hc__cruce" d="M2 10h24" /></svg>{{ L('Líneas de referencia, por dónde pasan los otros dos cortes', 'Reference lines, where the other two slices pass') }}</li>
         </ul>
         <p>{{ L('Cada círculo tiene el diámetro de su lesión, como si fuera una bola. En los cortes que no pasan por su centro sale más pequeño.', 'Each circle has the diameter of its lesion, as if it were a sphere. On slices that miss its centre, the circle is drawn smaller.') }}</p>
       </div>
