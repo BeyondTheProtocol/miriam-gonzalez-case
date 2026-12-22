@@ -139,7 +139,7 @@ onMounted(async () => {
     <p v-if="fallo" class="hc__fallo">{{ L('Los cortes no han cargado. Prueba a recargar la página.', 'The slices didn’t load. Try reloading the page.') }}</p>
     <template v-else>
       <div v-if="suya" class="hc__ficha" aria-live="polite">
-        <p class="hc__ficha-lesion"><span class="hc__ficha-que">{{ elegido == null ? L('Posible diana de biopsia', 'Possible biopsy target') : L('Lesión elegida', 'Selected lesion') }}</span> {{ L('Lesión', 'Lesion') }} {{ suya.n }}<template v-if="suya.segmento"> · {{ L(`segmento ${ROMANO[suya.segmento]}, aproximado`, `segment ${ROMANO[suya.segmento]}, approximate`) }}</template></p>
+        <p class="hc__ficha-lesion"><span class="hc__ficha-que">{{ elegido == null ? L('Posible diana de biopsia', 'Possible biopsy target') : L('Lesión seleccionada', 'Selected lesion') }}</span> {{ L('Lesión', 'Lesion') }} {{ suya.n }}<template v-if="suya.segmento"> · {{ L(`segmento ${ROMANO[suya.segmento]}, aproximado`, `segment ${ROMANO[suya.segmento]}, approximate`) }}</template></p>
         <p v-if="imagenSuya != null">{{ L('Centro de la lesión, para buscarla en el TC original', 'Centre of the lesion, to find it in the original CT') }}</p>
         <p v-if="imagenSuya != null" class="hc__ficha-imagen">{{ L(`Serie ${c.imagen!.serie}, imagen ≈ ${imagenSuya}`, `Series ${c.imagen!.serie}, image ≈ ${imagenSuya}`) }}</p>
       </div>
@@ -190,7 +190,7 @@ onMounted(async () => {
       <fieldset class="hc__capas">
         <legend>{{ L('Mostrar', 'Show') }}</legend>
         <label class="hc__casilla"><input v-model="capas.lineas" type="checkbox">{{ L('Líneas de referencia', 'Reference lines') }}</label>
-        <label v-if="seg && suya?.segmento" class="hc__casilla"><input v-model="capas.segmento" type="checkbox">{{ L('Segmento', 'Segment') }}</label>
+        <label v-if="seg && suya?.segmento" class="hc__casilla"><input v-model="capas.segmento" type="checkbox">{{ L(`Segmento ${ROMANO[suya.segmento]}`, `Segment ${ROMANO[suya.segmento]}`) }}</label>
         <label class="hc__casilla"><input v-model="capas.lesiones" type="checkbox">{{ L('Lesiones', 'Lesions') }}</label>
       </fieldset>
       <p class="hc__ayuda">{{ activa ? L('Ya puedes pasar cortes con la rueda. Para soltarla, pulsa Esc o saca el puntero de la imagen', 'The wheel now scrolls through the slices. Press Esc or move the pointer off the image to release it') : L('Haz clic en la imagen para pasar cortes con la rueda', 'Click the image to scroll through the slices') }}</p>
@@ -219,12 +219,12 @@ onMounted(async () => {
       <!-- leyenda fija, sin desplegar (jueces y comité de diseño, ronda 2) -->
       <div class="hc__leyenda">
         <ul>
-          <li><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><g class="hc__marca hc__marca--suya"><circle class="hc__aro hc__aro--fuera" cx="14" cy="10" r="8.5" /><circle class="hc__aro" cx="14" cy="10" r="4.5" /></g></svg>{{ L('Lesión elegida', 'Selected lesion') }}</li>
+          <li><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><g class="hc__marca hc__marca--suya"><circle class="hc__aro hc__aro--fuera" cx="14" cy="10" r="8.5" /><circle class="hc__aro" cx="14" cy="10" r="4.5" /></g></svg>{{ L('Lesión seleccionada', 'Selected lesion') }}</li>
           <li><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><g class="hc__marca hc__marca--diana"><circle class="hc__aro" cx="14" cy="10" r="6" /></g></svg>{{ L('Posible diana de biopsia', 'Possible biopsy target') }}</li>
           <li><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><g class="hc__marca"><circle class="hc__aro" cx="14" cy="10" r="6" /></g></svg>{{ L('Otra lesión, con su número de la lista', 'Another lesion, with its number from the list') }}</li>
           <li v-if="seg && suya?.segmento"><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><path class="hc__segmento" d="M2 10h24" /></svg>{{ L(`Segmento ${ROMANO[suya.segmento]}, aproximado`, `Segment ${ROMANO[suya.segmento]}, approximate`) }}</li>
         </ul>
-        <p>{{ L('Cada círculo tiene el diámetro de su lesión, como si fuera una bola. En los cortes que no pasan por su centro sale más pequeño.', 'Each circle has the diameter of its lesion, as if it were a ball. On slices that miss its centre it looks smaller.') }}</p>
+        <p>{{ L('Cada círculo tiene el diámetro de su lesión, como si fuera una bola. En los cortes que no pasan por su centro sale más pequeño.', 'Each circle has the diameter of its lesion, as if it were a sphere. On slices that miss its centre, the circle is drawn smaller.') }}</p>
       </div>
     </template>
   </div>
