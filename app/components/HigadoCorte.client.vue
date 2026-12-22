@@ -4,9 +4,8 @@
  * comité de diseño y de los jueces). Comparte con el 3D y con la lista la lesión elegida: al elegirla, los tres planos van a ella. El
  * grande se pasa con una barra, con ‹ › o con la rueda sobre la imagen; una miniatura lo cambia de plano. Cada plano marca con líneas
  * dónde lo cortan los otros dos. La ficha da el número de imagen de la lesión para encontrarla en el TC original.
- * El volumen llega comprimido (`.gz`) y se abre aquí; si no, se pide el original.
  */
-import { EJES, ROMANO, aVoxel, bordeSegmento, corte, cruzadas, imagenDe, type EscenaHigado, type Plano } from '~/utils/higado'
+import { EJES, ROMANO, aVoxel, bordeSegmento, corte, cruzadas, imagenDe, volumenDe, type EscenaHigado, type Plano } from '~/utils/higado'
 
 const props = defineProps<{ base: string; escena: EscenaHigado }>()
 const elegido = defineModel<number | null>({ default: null })
@@ -85,23 +84,9 @@ function rueda(e: WheelEvent) {
   if (Math.abs(acumulado) >= 30) { acumulado = 0; mueve(paso) }
 }
 
-async function volumen(fichero: string) {
-  const largo = c.forma[0] * c.forma[1] * c.forma[2]
-  const pide = async (f: string) => {
-    const r = await fetch(props.base + f)
-    if (!r.ok) throw new Error(f + ': ' + r.status)
-    let b = new Uint8Array(await r.arrayBuffer())
-    // gzip empieza por 1f 8b; si el servidor ya lo abrió por el camino, llega tal cual
-    if (b[0] === 0x1f && b[1] === 0x8b) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
-    if (b.length !== largo) throw new Error(f + ': ' + b.length)
-    return b
-  }
-  if (typeof DecompressionStream !== 'undefined') try { return await pide(fichero + '.gz') } catch (e) { console.warn('[HigadoCorte]', e) }
-  return pide(fichero)
-}
 onMounted(async () => {
-  try { vol.value = await volumen(c.fichero) } catch (e) { console.error('[HigadoCorte]', e); fallo.value = true }
-  if (c.segmentos) try { seg.value = await volumen(c.segmentos) } catch (e) { console.error('[HigadoCorte]', e) }
+  try { vol.value = await volumenDe(props.base, c, c.fichero) } catch (e) { console.error('[HigadoCorte]', e); fallo.value = true }
+  if (c.segmentos) try { seg.value = await volumenDe(props.base, c, c.segmentos) } catch (e) { console.error('[HigadoCorte]', e) }
 })
 </script>
 
