@@ -3,7 +3,7 @@
  * HigadoCorte — los cortes del TC de /higado (17-dic-2026; un plano grande y dos miniaturas desde el 22-dic-2026, con el consenso del
  * comité de diseño y de los jueces). Comparte con el 3D y con la lista la lesión elegida: al elegirla, los tres planos van a ella. El
  * grande se pasa con una barra, con ‹ › o con la rueda sobre la imagen; una miniatura lo cambia de plano. Cada plano marca con líneas
- * dónde lo cortan los otros dos. La ficha da el número de imagen de la lesión para encontrarla en el TC original.
+ * dónde lo cortan los otros dos. Tocar un círculo elige esa lesión (desmarcar, en la lista). La ficha da el número de imagen de la lesión para encontrarla en el TC original.
  */
 import { EJES, ROMANO, aVoxel, bordeSegmento, corte, cruzadas, imagenDe, volumenDe, type EscenaHigado, type Plano } from '~/utils/higado'
 
@@ -127,7 +127,7 @@ onMounted(async () => {
           <svg v-if="vol" :viewBox="`0 0 ${g.ancho} ${g.alto}`" aria-hidden="true">
             <template v-if="lineas"><line v-for="x in g.cruces" :key="x.q" class="hc__cruce" v-bind="x.x != null ? { x1: x.x, x2: x.x, y1: 0, y2: g.alto } : { x1: 0, x2: g.ancho, y1: x.y, y2: x.y }" /></template>
             <template v-if="g.borde"><path class="hc__segmento hc__segmento--halo" :d="g.borde" /><path class="hc__segmento" :d="g.borde" /></template>
-            <g v-for="m in g.marcas" :key="m.l.n" class="hc__marca hc__marca--toca" :class="{ 'hc__marca--suya': m.l.n === suya?.n, 'hc__marca--otra': elegido != null && m.l.n !== suya?.n, 'hc__marca--diana': m.l.posible_diana, 'hc__marca--duda': m.l.sin_confirmar || m.l.automatica }" @click="elegido = elegido === m.l.n ? null : m.l.n">
+            <g v-for="m in g.marcas" :key="m.l.n" class="hc__marca hc__marca--toca" :class="{ 'hc__marca--suya': m.l.n === suya?.n, 'hc__marca--otra': elegido != null && m.l.n !== suya?.n, 'hc__marca--diana': m.l.posible_diana, 'hc__marca--duda': m.l.sin_confirmar || m.l.automatica }" @click="elegido = m.l.n">
               <circle class="hc__toque" :cx="m.x" :cy="m.y" :r="Math.max(9, m.r + 4)" />
               <circle v-if="m.l.n === suya?.n" class="hc__contra" :cx="m.x" :cy="m.y" :r="m.r + 6" />
               <circle v-if="m.l.n === suya?.n" class="hc__aro hc__aro--fuera" :cx="m.x" :cy="m.y" :r="m.r + 6" />
@@ -199,7 +199,7 @@ onMounted(async () => {
 .hc__imagen canvas, .hc__imagen svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hc__grande .hc__imagen { touch-action: pan-y; }
 .hc__rueda--activa { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
-.hc__pista { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--escena-fondo) 86%, transparent); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.3 var(--font-body); white-space: nowrap; pointer-events: none; z-index: 1; }
+.hc__pista { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--escena-fondo) 86%, transparent); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.3 var(--font-body); max-width: calc(100% - var(--sp-16)); width: max-content; text-align: center; pointer-events: none; z-index: 1; }
 .hc__carga { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-8); color: var(--escena-texto); font-size: var(--texto-xs); }
 .hc__carga .visor__carga { position: static; }
 .hc__pasos { grid-area: pasos; display: flex; align-items: center; gap: var(--sp-8); max-width: var(--hc-max); }
