@@ -231,6 +231,8 @@ watch(filas, (fs) => { if (elegido.value != null && !fs.some((f) => f.n === eleg
 .hig__como summary:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
 .hig__como p { max-width: 44rem; padding-bottom: var(--sp-8); }
 .hig .hig__cortes-nota { margin-bottom: var(--sp-8); }
+/* el visor de cortes se coloca según el ancho de su caja, no el de la ventana */
+.hig__cortes { container-type: inline-size; }
 .hig__modelo { position: relative; display: grid; height: 84vw; max-height: 32rem; }
 .hig__tiempo { --n: v-bind('fechas.length'); max-width: 30rem; width: 100%; }
 /* la barra manda sobre el 3D, la lista y los cortes: sale del 3D y va arriba, en el centro (comité de diseño, 18-dic-2026) */
@@ -285,6 +287,7 @@ label.hig__malla { cursor: pointer; }
   /* escritorio: el 3D manda; los cortes, con su fecha fija, entre el 3D y la lista */
   /* la columna de los cortes llega a 524 px (cuatro aumentos del volumen a 2 mm) y su alto sale del ancho, no de la ventana: la fila
      crece con ellos y la página baja (22-dic-2026). El 3D se estira a esa fila; la lista no la empuja, se desplaza dentro */
+  /* ds-exc: 524 px = 131 vóxeles × 4 aumentos; 20rem, el mínimo en que caben los mandos del visor */
   .hig { grid-template: auto auto minmax(32rem, auto) / minmax(0, 1fr) minmax(20rem, calc(524px + var(--sp-8))) 17rem; }
   .hig__lista { contain: size; }
   .hig__cabeza { grid-area: 1 / 1 / 2 / 3; }

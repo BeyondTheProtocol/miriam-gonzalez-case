@@ -27,6 +27,8 @@ const donde = reactive<Record<Plano, number>>({ axial: en('axial'), coronal: en(
 // una lesión que ya no está en este TC no mueve los cortes
 watch(elegido, (n) => { if (props.escena.lesiones.some((l) => l.n === n)) for (const p of PLANOS) donde[p] = en(p) })
 
+// el número de imagen de la propia lesión sale de su centro, sin pasar por la rejilla de la web
+const imagenSuya = computed(() => (c.imagen && suya.value ? Math.round(c.imagen.por_mm * suya.value.centro[2] + c.imagen.en_cero) : undefined))
 const grande = ref<Plano>('axial')
 const minis = computed(() => PLANOS.filter((p) => p !== grande.value))
 const lineas = ref(true)
@@ -44,13 +46,12 @@ const vistas = computed(() => Object.fromEntries(PLANOS.map((p) => {
     p, i, n: c.forma[pasa], ancho: c.forma[col] * c.paso_mm[col], alto: c.forma[fila] * c.paso_mm[fila], px: c.forma[col] * AUMENTO,
     marcas: cruzadas(props.escena, p, i), cruces,
     borde: seg.value && s ? bordeSegmento(seg.value, c, p, i, s) : '',
-    imagen: p === 'axial' ? imagenDe(c, i) : undefined,
+    // en el corte de la lesión, el mismo número que la ficha (comité de diseño, 22-dic-2026: dos números para el mismo corte confundían)
+    imagen: p === 'axial' ? (suya.value && i === en('axial') && imagenSuya.value != null ? imagenSuya.value : imagenDe(c, i)) : undefined,
     lados: p === 'sagital' ? [L('Delante', 'Front'), L('Detrás', 'Back')] : [L('Derecha', 'Right'), L('Izquierda', 'Left')],
   }]
 })) as Record<Plano, { p: Plano; i: number; n: number; ancho: number; alto: number; px: number; marcas: ReturnType<typeof cruzadas>; cruces: { q: Plano; x?: number; y?: number }[]; borde: string; imagen?: number; lados: string[] }>)
 const g = computed(() => vistas.value[grande.value])
-// el número de imagen de la propia lesión sale de su centro, sin pasar por la rejilla de la web
-const imagenSuya = computed(() => (c.imagen && suya.value ? Math.round(c.imagen.por_mm * suya.value.centro[2] + c.imagen.en_cero) : undefined))
 
 const raiz = ref<HTMLElement | null>(null)
 const fallo = ref(false)
@@ -70,12 +71,21 @@ function pinta() {
 watch([vol, donde, grande], pinta, { flush: 'post' })
 
 /* La rueda sobre la imagen pasa cortes; hacia abajo, hacia los pies (como el número de imagen del TC). En el primer o el último corte
-   no se queda la rueda: la página sigue bajando. Un golpe de rueda es un corte; el panel táctil, que manda deltas pequeños, se acumula. */
+   no se queda la rueda: la página sigue bajando. Un golpe de rueda es un corte; el panel táctil, que manda deltas pequeños, se acumula.
+   La rueda solo pasa cortes con la imagen activada (se pulsa; se suelta al salir el puntero): sin eso, la página que baja se quedaba
+   enganchada en los cortes (comité de diseño, 22-dic-2026). Sin activar, la página baja y un aviso dice cómo, una vez. */
 const mueve = (d: number) => { const p = grande.value; donde[p] = Math.min(c.forma[EJES[p].pasa] - 1, Math.max(0, donde[p] + d)) }
 let acumulado = 0
+const activa = ref(false)
+const aviso = ref(false)
+let avisado = false, tAviso: ReturnType<typeof setTimeout> | undefined
 function rueda(e: WheelEvent) {
   const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1)
   if (!d || e.ctrlKey) return
+  if (!activa.value) {
+    if (!avisado) { aviso.value = true; clearTimeout(tAviso); tAviso = setTimeout(() => { aviso.value = false; avisado = true }, 1600) }
+    return
+  }
   const paso = d > 0 ? -1 : 1, p = grande.value, sig = donde[p] + paso
   if (sig < 0 || sig > c.forma[EJES[p].pasa] - 1) { acumulado = 0; return }
   e.preventDefault()
@@ -112,9 +122,9 @@ onMounted(async () => {
           <b>{{ nombre(g.p) }} · {{ dia }}</b>
           <span v-if="g.imagen">{{ L(`Serie ${c.imagen!.serie}, imagen ≈ ${g.imagen}`, `Series ${c.imagen!.serie}, image ≈ ${g.imagen}`) }}</span>
         </p>
-        <div class="hc__imagen" :style="{ aspectRatio: `${g.ancho} / ${g.alto}`, width: `min(100%, ${g.px}px)` }" @wheel="rueda">
+        <div class="hc__imagen hc__rueda" :style="{ aspectRatio: `${g.ancho} / ${g.alto}`, width: `min(100%, ${g.px}px)` }" :class="{ 'hc__rueda--activa': activa }" @wheel="rueda" @pointerdown="activa = true" @pointerleave="activa = false">
           <canvas :key="g.p" :data-plano="g.p" role="img" :aria-label="L(`Corte ${nombre(g.p).toLowerCase()} ${g.i + 1} de ${g.n} del TC`, `${nombre(g.p)} CT slice ${g.i + 1} of ${g.n}`)" />
-          <svg :viewBox="`0 0 ${g.ancho} ${g.alto}`" aria-hidden="true">
+          <svg v-if="vol" :viewBox="`0 0 ${g.ancho} ${g.alto}`" aria-hidden="true">
             <template v-if="lineas"><line v-for="x in g.cruces" :key="x.q" class="hc__cruce" v-bind="x.x != null ? { x1: x.x, x2: x.x, y1: 0, y2: g.alto } : { x1: 0, x2: g.ancho, y1: x.y, y2: x.y }" /></template>
             <template v-if="g.borde"><path class="hc__segmento hc__segmento--halo" :d="g.borde" /><path class="hc__segmento" :d="g.borde" /></template>
             <g v-for="m in g.marcas" :key="m.l.n" class="hc__marca hc__marca--toca" :class="{ 'hc__marca--suya': m.l.n === suya?.n, 'hc__marca--otra': elegido != null && m.l.n !== suya?.n, 'hc__marca--diana': m.l.posible_diana, 'hc__marca--duda': m.l.sin_confirmar || m.l.automatica }" @click="elegido = elegido === m.l.n ? null : m.l.n">
@@ -125,7 +135,8 @@ onMounted(async () => {
               <circle class="hc__aro" :cx="m.x" :cy="m.y" :r="m.r + 2" />
             </g>
           </svg>
-          <span v-for="m in g.marcas" :key="m.l.n" class="hc__n" :class="{ 'hc__n--diana': m.l.posible_diana, 'hc__n--suya': m.l.n === suya?.n, 'hc__n--otra': elegido != null && m.l.n !== suya?.n }" aria-hidden="true" :style="{ left: `${(m.x + m.r + (m.l.n === suya?.n ? 8 : 4)) / g.ancho * 100}%`, top: `${m.y / g.alto * 100}%` }">{{ m.l.n }}</span>
+          <span v-for="m in vol ? g.marcas : []" :key="m.l.n" class="hc__n" :class="{ 'hc__n--diana': m.l.posible_diana, 'hc__n--suya': m.l.n === suya?.n}" aria-hidden="true" :style="{ left: `${(m.x + m.r + (m.l.n === suya?.n ? 8 : 4)) / g.ancho * 100}%`, top: `${m.y / g.alto * 100}%` }">{{ m.l.n }}</span>
+          <span v-if="aviso" class="hc__pista" aria-hidden="true">{{ L('Pulsa la imagen para pasar cortes con la rueda', 'Click the image to scroll through the slices') }}</span>
           <span v-if="!vol" class="hc__carga" role="status"><span class="visor__carga anima-esencial" aria-hidden="true" />{{ L('Cargando los cortes…', 'Loading the slices…') }}</span>
         </div>
         <p class="hc__lados" aria-hidden="true" :style="{ width: `min(100%, ${g.px}px)` }"><span>{{ g.lados[0] }}</span><span>{{ g.lados[1] }}</span></p>
@@ -134,7 +145,7 @@ onMounted(async () => {
       <div class="hc__pasos">
         <button type="button" class="hc__boton hc__paso" :disabled="g.i <= 0" :aria-label="L('Corte anterior', 'Previous slice')" @click="mueve(-1)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
         <label :for="`${id}-barra`" class="sr-only">{{ L(`Corte ${nombre(g.p).toLowerCase()}`, `${nombre(g.p)} slice`) }}</label>
-        <input :id="`${id}-barra`" v-model.number="donde[g.p]" type="range" min="0" :max="g.n - 1" step="1" class="hc__barra" :aria-valuetext="L(`${g.i + 1} de ${g.n}`, `${g.i + 1} of ${g.n}`)">
+        <input :id="`${id}-barra`" v-model.number="donde[g.p]" type="range" min="0" :max="g.n - 1" step="1" class="hc__barra" :aria-valuetext="L(`${g.i + 1} de ${g.n}`, `${g.i + 1} of ${g.n}`) + (g.imagen ? L(`, imagen ≈ ${g.imagen}`, `, image ≈ ${g.imagen}`) : '')">
         <button type="button" class="hc__boton hc__paso" :disabled="g.i >= g.n - 1" :aria-label="L('Corte siguiente', 'Next slice')" @click="mueve(1)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
       </div>
 
@@ -163,7 +174,7 @@ onMounted(async () => {
 <style scoped>
 /* Móvil y columna estrecha: ficha, mandos, el plano grande a todo el ancho, la barra y las miniaturas debajo. Con sitio, la ficha y las
    miniaturas pasan a una columna al lado del grande. */
-.hc { --hc-mini: 9rem; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "ficha" "mandos" "grande" "pasos" "minis" "leyenda"; gap: var(--sp-12); align-content: start; }
+.hc { --hc-mini: 9rem; /* ds-exc: alto de las miniaturas, solo de este visor */ display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "ficha" "mandos" "grande" "pasos" "minis" "leyenda"; gap: var(--sp-12); align-content: start; }
 .hc p { margin: 0; font-size: var(--texto-xs); }
 .hc__fallo { grid-column: 1 / -1; }
 .hc__ficha { grid-area: ficha; display: grid; gap: var(--sp-4); padding: var(--sp-8) var(--sp-12); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); }
@@ -178,7 +189,7 @@ onMounted(async () => {
 .hc__planos .hc__boton + .hc__boton { margin-left: -1px; }
 .hc__boton { min-width: var(--control-min); min-height: var(--control-min); padding: 0 var(--sp-12); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); background: transparent; color: inherit; font: 400 var(--texto-sm) / 1.2 var(--font-body); cursor: pointer; }
 .hc__boton[aria-pressed="true"] { position: relative; background: var(--seleccionado-bg); color: var(--seleccionado-text); border-color: currentColor; }
-.hc__boton:disabled { opacity: 0.4; cursor: default; }
+.hc__boton:disabled { /* ds-exc: botón sin paso posible, como los demás deshabilitados del visor */ opacity: 0.4; cursor: default; }
 .hc__boton:focus-visible, .hc__mini:focus-visible, .hc__barra:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; position: relative; z-index: 1; }
 @media (hover: hover) and (pointer: fine) { .hc__boton:not([aria-pressed="true"], :disabled):hover, .hc__mini:hover { background: var(--secundario-hover); } }
 .hc__grande { grid-area: grande; display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
@@ -187,6 +198,8 @@ onMounted(async () => {
 .hc__imagen { position: relative; display: block; background: var(--escena-fondo); }
 .hc__imagen canvas, .hc__imagen svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hc__grande .hc__imagen { touch-action: pan-y; }
+.hc__rueda--activa { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
+.hc__pista { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--escena-fondo) 86%, transparent); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.3 var(--font-body); white-space: nowrap; pointer-events: none; z-index: 1; }
 .hc__carga { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-8); color: var(--escena-texto); font-size: var(--texto-xs); }
 .hc__carga .visor__carga { position: static; }
 .hc__pasos { grid-area: pasos; display: flex; align-items: center; gap: var(--sp-8); max-width: var(--hc-max); }
@@ -198,6 +211,7 @@ onMounted(async () => {
 .hc__mini .hc__imagen { width: 100%; }
 .hc__mini-titulo { align-self: start; font-size: var(--texto-xs); }
 .hc__leyenda { grid-area: leyenda; display: flex; align-items: center; gap: var(--sp-8); }
+/* ds-exc: trazos y opacidades de las marcas sobre la imagen del TC, que no tienen token (como en el resto del visor) */
 .hc__cruce { stroke: var(--escena-texto); stroke-width: 1; opacity: 0.45; vector-effect: non-scaling-stroke; }
 .hc__segmento { fill: none; stroke: var(--hig-segmento); stroke-width: 2; stroke-dasharray: 7 5; vector-effect: non-scaling-stroke; }
 .hc__segmento--halo { stroke: var(--escena-fondo); stroke-width: 4; stroke-dasharray: none; opacity: 0.85; }
@@ -215,7 +229,7 @@ onMounted(async () => {
 .hc__n--diana { color: var(--hig-diana); }
 .hc__n--suya { color: var(--escena-texto); font-size: var(--texto-sm); }
 .hc__n--suya.hc__n--diana { color: var(--hig-diana); }
-.hc__n--otra { opacity: 0.55; }
+/* ds-exc: el visor pasa a dos columnas cuando caben 524 px y la columna de la ficha (11-16rem) */
 @container (min-width: 44rem) {
   .hc { grid-template-columns: minmax(0, var(--hc-max)) minmax(11rem, 16rem); grid-template-areas: "mandos ficha" "grande ficha" "grande minis" "pasos minis" "leyenda minis"; grid-template-rows: auto auto 1fr auto auto; column-gap: var(--sp-24); }
   .hc__ficha { align-self: start; }
