@@ -192,12 +192,6 @@ onMounted(async () => {
         <input :id="`${id}-barra`" v-model.number="donde[g.p]" type="range" min="0" :max="g.n - 1" step="1" class="hc__barra" :aria-valuetext="L(`${g.i + 1} de ${g.n}`, `${g.i + 1} of ${g.n}`) + (g.imagen ? L(`, imagen ≈ ${g.imagen}`, `, image ≈ ${g.imagen}`) : '')">
         <button type="button" class="hc__boton hc__paso" :aria-disabled="g.i >= g.n - 1" :aria-label="L('Corte siguiente', 'Next slice')" @click="mueve(1)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
       </div>
-      <fieldset class="hc__capas">
-        <legend>{{ L('Mostrar', 'Show') }}</legend>
-        <label class="hc__casilla"><input v-model="capas.lineas" type="checkbox">{{ L('Líneas de referencia', 'Reference lines') }}</label>
-        <label v-if="seg && suya?.segmento" class="hc__casilla"><input v-model="capas.segmento" type="checkbox">{{ L(`Segmento ${ROMANO[suya.segmento]}`, `Segment ${ROMANO[suya.segmento]}`) }}</label>
-        <label class="hc__casilla"><input v-model="capas.lesiones" type="checkbox">{{ L('Lesiones', 'Lesions') }}</label>
-      </fieldset>
       <p class="hc__ayuda">{{ activa ? L('Ya puedes pasar cortes con la rueda. Para soltarla, pulsa Esc o saca el puntero de la imagen', 'The wheel now scrolls through the slices. Press Esc or move the pointer off the image to release it') : L('Haz clic en la imagen para pasar cortes con la rueda', 'Click the image to scroll through the slices') }}</p>
 
       <!-- clave por posición: al cambiar de plano el botón pulsado sigue montado y conserva el foco (comité de diseño) -->
@@ -220,6 +214,12 @@ onMounted(async () => {
           </span>
         </button>
       </div>
+      <fieldset class="hc__capas">
+        <legend>{{ L('Mostrar', 'Show') }}</legend>
+        <label class="hc__casilla"><input v-model="capas.lineas" type="checkbox">{{ L('Líneas de referencia', 'Reference lines') }}</label>
+        <label v-if="seg && suya?.segmento" class="hc__casilla"><input v-model="capas.segmento" type="checkbox">{{ L(`Segmento ${ROMANO[suya.segmento]}`, `Segment ${ROMANO[suya.segmento]}`) }}</label>
+        <label class="hc__casilla"><input v-model="capas.lesiones" type="checkbox">{{ L('Lesiones', 'Lesions') }}</label>
+      </fieldset>
 
       <!-- leyenda fija, sin desplegar (jueces y comité de diseño, ronda 2) -->
       <div class="hc__leyenda">
@@ -238,7 +238,7 @@ onMounted(async () => {
 <style scoped>
 /* Móvil y columna estrecha: ficha, mandos, el plano grande a todo el ancho, la barra y las miniaturas debajo. Con sitio, la ficha y las
    miniaturas pasan a una columna al lado del grande. */
-.hc { --hc-mini: 9rem; /* ds-exc: alto de las miniaturas, solo de este visor */ --hig-diana-baja: color-mix(in srgb, var(--color-cta) 65%, var(--escena-fondo)); /* ds-exc: la diana cuando hay otra elegida, 3,39:1 sobre el fondo y su halo sobre el tejido (Iris, 22-dic-2026) */ display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "ficha" "mandos" "grande" "pasos" "capas" "ayuda" "minis" "leyenda"; gap: var(--sp-12); align-content: start; }
+.hc { --hc-mini: 9rem; /* ds-exc: alto de las miniaturas, solo de este visor */ --hig-diana-baja: color-mix(in srgb, var(--color-cta) 65%, var(--escena-fondo)); /* ds-exc: la diana cuando hay otra elegida, 3,39:1 sobre el fondo y su halo sobre el tejido (Iris, 22-dic-2026) */ display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "ficha" "mandos" "grande" "pasos" "ayuda" "minis" "capas" "leyenda"; gap: var(--sp-12); align-content: start; }
 .hc p { margin: 0; font-size: var(--texto-xs); }
 .hc__fallo { grid-column: 1 / -1; }
 .hc__ficha { grid-area: ficha; max-width: var(--hc-max); display: grid; gap: var(--sp-4); padding: var(--sp-8) var(--sp-12); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); }
@@ -316,7 +316,7 @@ onMounted(async () => {
 @container (max-width: 29.99rem) { .hc__capas legend { float: none; width: 100%; } }
 /* columna media (portátil): la ficha baja detrás de la barra para que plano y barra quepan a la vez; el título del plano ya da la imagen */
 @container (min-width: 30rem) and (max-width: 43.99rem) {
-  .hc { grid-template-areas: "mandos" "grande" "pasos" "capas" "ayuda" "ficha" "minis" "leyenda"; }
+  .hc { grid-template-areas: "mandos" "grande" "pasos" "ayuda" "minis" "capas" "ficha" "leyenda"; }
 }
 /* ds-exc: el visor pasa a dos columnas cuando caben 524 px y la columna de la ficha (11-16rem) */
 @container (min-width: 44rem) {
