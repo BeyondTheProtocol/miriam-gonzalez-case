@@ -107,7 +107,7 @@ onMounted(async () => {
 
 <template>
   <div ref="raiz" class="hc" :style="{ '--hc-max': `${Math.max(c.forma[0], c.forma[1]) * AUMENTO}px` }">
-    <p v-if="fallo" class="hc__fallo">{{ L('Los cortes no han podido cargarse.', 'The slices could not load.') }}</p>
+    <p v-if="fallo" class="hc__fallo">{{ L('Los cortes no han cargado. Prueba a recargar la página.', 'The slices didn’t load. Try reloading the page.') }}</p>
     <template v-else>
       <div v-if="suya" class="hc__ficha" aria-live="polite">
         <p class="hc__ficha-lesion"><span class="hc__ficha-que">{{ elegido == null ? L('Posible diana', 'Possible target') : L('Lesión elegida', 'Selected lesion') }}</span> {{ L('Lesión', 'Lesion') }} {{ suya.n }}<template v-if="suya.segmento"> · {{ L('segmento', 'segment') }} {{ ROMANO[suya.segmento] }}</template></p>
@@ -141,7 +141,7 @@ onMounted(async () => {
             </g>
           </svg>
           <span v-for="m in vol ? g.marcas : []" :key="m.l.n" class="hc__n" :class="{ 'hc__n--diana': m.l.posible_diana, 'hc__n--suya': m.l.n === suya?.n}" aria-hidden="true" :style="{ left: `${(m.x + m.r + (m.l.n === suya?.n ? 8 : 4)) / g.ancho * 100}%`, top: `${m.y / g.alto * 100}%` }">{{ m.l.n }}</span>
-          <span v-if="aviso" class="hc__pista" aria-hidden="true">{{ L('Pulsa la imagen para pasar cortes con la rueda', 'Click the image to scroll through the slices') }}</span>
+          <span v-if="aviso" class="hc__pista" aria-hidden="true">{{ L('Haz clic en la imagen para pasar cortes con la rueda', 'Click the image to scroll through the slices') }}</span>
           <span v-if="!vol" class="hc__carga" role="status"><span class="visor__carga anima-esencial" aria-hidden="true" />{{ L('Cargando los cortes…', 'Loading the slices…') }}</span>
         </div>
         <p class="hc__lados" aria-hidden="true" :style="{ width: `min(100%, ${g.px}px)` }"><span>{{ g.lados[0] }}</span><span>{{ g.lados[1] }}</span></p>
@@ -153,7 +153,7 @@ onMounted(async () => {
         <input :id="`${id}-barra`" v-model.number="donde[g.p]" type="range" min="0" :max="g.n - 1" step="1" class="hc__barra" :aria-valuetext="L(`${g.i + 1} de ${g.n}`, `${g.i + 1} of ${g.n}`) + (g.imagen ? L(`, imagen ≈ ${g.imagen}`, `, image ≈ ${g.imagen}`) : '')">
         <button type="button" class="hc__boton hc__paso" :aria-disabled="g.i >= g.n - 1" :aria-label="L('Corte siguiente', 'Next slice')" @click="mueve(1)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
       </div>
-      <p class="hc__ayuda">{{ activa ? L('Rueda activa: pasa los cortes. Para soltarla, pulsa Esc o saca el puntero', 'Wheel active: scrolls the slices. Press Esc or move the pointer away to release it') : L('Haz clic en la imagen para pasar cortes con la rueda', 'Click the image to scroll through slices with the wheel') }}</p>
+      <p class="hc__ayuda">{{ activa ? L('Ya puedes pasar cortes con la rueda. Para soltarla, pulsa Esc o saca el puntero de la imagen', 'The wheel now scrolls through the slices. Press Esc or move the pointer off the image to release it') : L('Haz clic en la imagen para pasar cortes con la rueda', 'Click the image to scroll through the slices') }}</p>
 
       <!-- clave por posición: al cambiar de plano el botón pulsado sigue montado y conserva el foco (comité de diseño) -->
       <div class="hc__minis">
