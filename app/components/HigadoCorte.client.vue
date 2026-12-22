@@ -83,7 +83,7 @@ function rueda(e: WheelEvent) {
   const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1)
   if (!d || e.ctrlKey) return
   if (!activa.value) {
-    if (!avisado) { aviso.value = true; clearTimeout(tAviso); tAviso = setTimeout(() => { aviso.value = false; avisado = true }, 1600) }
+    if (!avisado) { aviso.value = true; clearTimeout(tAviso); tAviso = setTimeout(() => { aviso.value = false; avisado = true }, 3000) }
     return
   }
   const paso = d > 0 ? -1 : 1, p = grande.value, sig = donde[p] + paso
@@ -93,6 +93,11 @@ function rueda(e: WheelEvent) {
   acumulado += d
   if (Math.abs(acumulado) >= 30) { acumulado = 0; mueve(paso) }
 }
+// tocar un círculo elige la lesión y no activa la rueda; Esc la suelta (comité de diseño, 22-dic-2026)
+const pulsa = (e: PointerEvent) => { if (!(e.target as Element).closest('.hc__marca--toca')) activa.value = true }
+const suelta = (e: KeyboardEvent) => { if (e.key === 'Escape') activa.value = false }
+watch(activa, (a) => { if (a) window.addEventListener('keydown', suelta); else window.removeEventListener('keydown', suelta) })
+onBeforeUnmount(() => { window.removeEventListener('keydown', suelta); clearTimeout(tAviso) })
 
 onMounted(async () => {
   try { vol.value = await volumenDe(props.base, c, c.fichero) } catch (e) { console.error('[HigadoCorte]', e); fallo.value = true }
@@ -122,7 +127,7 @@ onMounted(async () => {
           <b>{{ nombre(g.p) }} · {{ dia }}</b>
           <span v-if="g.imagen">{{ L(`Serie ${c.imagen!.serie}, imagen ≈ ${g.imagen}`, `Series ${c.imagen!.serie}, image ≈ ${g.imagen}`) }}</span>
         </p>
-        <div class="hc__imagen hc__rueda" :style="{ aspectRatio: `${g.ancho} / ${g.alto}`, width: `min(100%, ${g.px}px)` }" :class="{ 'hc__rueda--activa': activa }" @wheel="rueda" @pointerdown="activa = true" @pointerleave="activa = false">
+        <div class="hc__imagen hc__rueda" :style="{ aspectRatio: `${g.ancho} / ${g.alto}`, width: `min(100%, ${g.px}px)` }" :class="{ 'hc__rueda--activa': activa }" @wheel="rueda" @pointerdown="pulsa" @pointerleave="activa = false">
           <canvas :key="g.p" :data-plano="g.p" role="img" :aria-label="L(`Corte ${nombre(g.p).toLowerCase()} ${g.i + 1} de ${g.n} del TC`, `${nombre(g.p)} CT slice ${g.i + 1} of ${g.n}`)" />
           <svg v-if="vol" :viewBox="`0 0 ${g.ancho} ${g.alto}`" aria-hidden="true">
             <template v-if="lineas"><line v-for="x in g.cruces" :key="x.q" class="hc__cruce" v-bind="x.x != null ? { x1: x.x, x2: x.x, y1: 0, y2: g.alto } : { x1: 0, x2: g.ancho, y1: x.y, y2: x.y }" /></template>
@@ -148,6 +153,7 @@ onMounted(async () => {
         <input :id="`${id}-barra`" v-model.number="donde[g.p]" type="range" min="0" :max="g.n - 1" step="1" class="hc__barra" :aria-valuetext="L(`${g.i + 1} de ${g.n}`, `${g.i + 1} of ${g.n}`) + (g.imagen ? L(`, imagen ≈ ${g.imagen}`, `, image ≈ ${g.imagen}`) : '')">
         <button type="button" class="hc__boton hc__paso" :disabled="g.i >= g.n - 1" :aria-label="L('Corte siguiente', 'Next slice')" @click="mueve(1)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
       </div>
+      <p class="hc__ayuda">{{ activa ? L('Rueda activa: pasa cortes. Esc o saca el puntero para soltarla', 'Wheel on: it moves through the slices. Press Esc or move the pointer away to release it') : L('Rueda del ratón: haz clic en la imagen', 'Mouse wheel: click the image') }}</p>
 
       <div class="hc__minis">
         <button v-for="p in minis" :key="p" type="button" class="hc__mini" :aria-label="L(`Ver el corte ${nombre(p).toLowerCase()} en grande`, `Show the ${nombre(p).toLowerCase()} slice in the large view`)" @click="grande = p">
@@ -174,7 +180,7 @@ onMounted(async () => {
 <style scoped>
 /* Móvil y columna estrecha: ficha, mandos, el plano grande a todo el ancho, la barra y las miniaturas debajo. Con sitio, la ficha y las
    miniaturas pasan a una columna al lado del grande. */
-.hc { --hc-mini: 9rem; /* ds-exc: alto de las miniaturas, solo de este visor */ display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "ficha" "mandos" "grande" "pasos" "minis" "leyenda"; gap: var(--sp-12); align-content: start; }
+.hc { --hc-mini: 9rem; /* ds-exc: alto de las miniaturas, solo de este visor */ display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "ficha" "mandos" "grande" "pasos" "ayuda" "minis" "leyenda"; gap: var(--sp-12); align-content: start; }
 .hc p { margin: 0; font-size: var(--texto-xs); }
 .hc__fallo { grid-column: 1 / -1; }
 .hc__ficha { grid-area: ficha; display: grid; gap: var(--sp-4); padding: var(--sp-8) var(--sp-12); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); }
@@ -199,13 +205,15 @@ onMounted(async () => {
 .hc__imagen canvas, .hc__imagen svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hc__grande .hc__imagen { touch-action: pan-y; }
 .hc__rueda--activa { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
-.hc__pista { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--escena-fondo) 86%, transparent); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.3 var(--font-body); max-width: calc(100% - var(--sp-16)); width: max-content; text-align: center; pointer-events: none; z-index: 1; }
+.hc__pista { position: absolute; left: 50%; top: var(--sp-8); translate: -50% 0; padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--escena-fondo) 86%, transparent); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.3 var(--font-body); max-width: calc(100% - var(--sp-16)); width: max-content; text-align: center; pointer-events: none; z-index: 1; }
 .hc__carga { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-8); color: var(--escena-texto); font-size: var(--texto-xs); }
 .hc__carga .visor__carga { position: static; }
 .hc__pasos { grid-area: pasos; display: flex; align-items: center; gap: var(--sp-8); max-width: var(--hc-max); }
 .hc__paso { display: grid; place-items: center; padding: 0; }
 .hc__paso path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hc__barra { flex: 1 1 auto; min-width: 0; min-height: var(--control-min); margin: 0; accent-color: var(--escena-texto); cursor: pointer; }
+.hc__ayuda { grid-area: ayuda; display: none; max-width: var(--hc-max); }
+@media (hover: hover) and (pointer: fine) { .hc__ayuda { display: block; } }
 .hc__minis { grid-area: minis; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
 .hc__mini { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); min-width: 0; min-height: var(--control-min); padding: var(--sp-4); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); background: transparent; color: inherit; cursor: pointer; }
 .hc__mini .hc__imagen { width: 100%; }
@@ -229,9 +237,13 @@ onMounted(async () => {
 .hc__n--diana { color: var(--hig-diana); }
 .hc__n--suya { color: var(--escena-texto); font-size: var(--texto-sm); }
 .hc__n--suya.hc__n--diana { color: var(--hig-diana); }
+/* columna media (portátil): la ficha baja detrás de la barra para que plano y barra quepan a la vez; el título del plano ya da la imagen */
+@container (min-width: 30rem) and (max-width: 43.99rem) {
+  .hc { grid-template-areas: "mandos" "grande" "pasos" "ayuda" "ficha" "minis" "leyenda"; }
+}
 /* ds-exc: el visor pasa a dos columnas cuando caben 524 px y la columna de la ficha (11-16rem) */
 @container (min-width: 44rem) {
-  .hc { grid-template-columns: minmax(0, var(--hc-max)) minmax(11rem, 16rem); grid-template-areas: "mandos ficha" "grande ficha" "grande minis" "pasos minis" "leyenda minis"; grid-template-rows: auto auto 1fr auto auto; column-gap: var(--sp-24); }
+  .hc { grid-template-columns: minmax(0, var(--hc-max)) minmax(11rem, 16rem); grid-template-areas: "mandos ficha" "grande ficha" "grande minis" "pasos minis" "ayuda minis" "leyenda minis"; grid-template-rows: auto auto 1fr auto auto auto; column-gap: var(--sp-24); }
   .hc__ficha { align-self: start; }
   .hc__minis { grid-template-columns: minmax(0, 1fr); align-content: start; }
 }
