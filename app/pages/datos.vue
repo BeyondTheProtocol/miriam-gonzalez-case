@@ -938,7 +938,7 @@ const imagenGalio = computed(() => ciencia.value?.imaging ?? null)
 .dt-busca li { padding: 8px 12px; border-radius: 10px; background: var(--color-bg-card); }
 .dt-pet { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--color-bg-card); }
 .dt-pet__k { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 600 var(--texto-xs) var(--font-body); color: var(--color-text-soft); margin: 0 0 4px; }
-.dt-pet__v { font: 400 14px/1.5 var(--font-body); color: var(--color-text); margin: 0; }
+.dt-pet__v { font: 400 14px/1.5 var(--font-body); color: var(--color-text); margin: 0; max-width: var(--measure); } /* a 768 px el texto del último PET (≈105 car. por línea) pasaba de la medida; mismo tope que .dt-sitios */
 .dt-resumen-tejido { font: 400 14px/1.45 var(--font-body); color: var(--color-text); margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--color-miriam-soft); max-width: var(--measure); }
 .dt-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 900px) { .dt-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
