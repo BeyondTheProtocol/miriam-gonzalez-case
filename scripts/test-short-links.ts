@@ -8,6 +8,8 @@
 // 1.bis Ninguna ruta ignorada es PREFIJO de una página real: `prerender.ignore` casa por
 //   prefijo, así que ignorar '/biopsia' dejó sin prerenderizar /biopsia-osea y tiró la
 //   página a un 404 en producción (20-sep-2026).
+// 1.ter La variante /en que i18n inventa para cada redirect también está excluida: si no, se
+//   publica una página en blanco (/en/donar, /en/3d… hasta el 23-dic-2026).
 // 2. Todo enlace corto lleva su UTM (source, medium y campaign) salvo los que saltan fuera.
 // 3. Los cortos están documentados en SHORT-LINKS.md (la tabla no se queda atrás).
 // 4. /caso, el enlace que se reenvía a médicos, aterriza en «Qué buscamos» de /datos (rediseño F1,
@@ -47,6 +49,19 @@ const paginas = readdirSync('app/pages', { recursive: true })
 for (const ign of ignorados) {
   const comidas = paginas.filter(pg => pg !== ign && pg.startsWith(ign))
   ok(comidas.length === 0, `'${ign}' no es prefijo de ninguna página${comidas.length ? ` (se come ${comidas.join(', ')})` : ''}`)
+}
+
+// 1.ter — i18n inventa /en<ruta> para cada redirect, y nace vacía. Aquí basta un prefijo ('/en/en/' tapa las que ya eran inglesas)
+for (const { ruta } of redirects)
+  ok([...ignorados].some((ign) => `/en${ruta}`.startsWith(ign)), `/en${ruta} no se prerenderiza (si no, se publica en blanco)`)
+// …y ningún prefijo se come una página inglesa de verdad, con su slug traducido o con el español
+const inglesas = paginas.map((pg) => {
+  const nombre = pg.slice(1)
+  return '/en' + (cfg.match(new RegExp(`'${nombre.replace(/[[\]]/g, '\\$&')}(?:/index)?':\\s*\\{[^}]*\\ben:\\s*'([^']+)'`))?.[1] ?? pg)
+})
+for (const ign of ignorados) {
+  const comidas = inglesas.filter((pg) => pg !== ign && pg.startsWith(ign))
+  ok(comidas.length === 0, `'${ign}' no es prefijo de ninguna página inglesa${comidas.length ? ` (se come ${comidas.join(', ')})` : ''}`)
 }
 
 // 2 · 3 — solo los cortos de campaña: destino interno y con query

@@ -331,6 +331,9 @@ export default defineNuxtConfig({
     // Hasta el 23-oct-2026 llevaba al panel del mapa de /ciencia (#mapa-acceso). UTM «referral/medico»
     // para distinguir el canal. Sigue en 302: el destino puede cambiar otra vez (rediseño, fase F1).
     '/caso': { redirect: { to: '/datos?utm_source=referral&utm_medium=medico&utm_campaign=equipo-clinico#que-buscamos', statusCode: 302 } },
+    // Los dos cortos que alguien puede teclear con /en delante: sin regla propia, su variante inglesa daría 404.
+    '/en/donar': { redirect: { to: 'https://www.gofundme.com/f/biopsia-molecular-que-puede-cambiar-su-tratamiento', statusCode: 302 } },
+    '/en/caso': { redirect: { to: '/en/data?utm_source=referral&utm_medium=medico&utm_campaign=equipo-clinico#que-buscamos', statusCode: 302 } },
     // Llevaba solo al mapa de metástasis. Desde que existe el visor de la biopsia son DOS
     // herramientas en el mismo bloque, y este es el enlace que la propia página imprime para
     // que un médico lo comparta con su equipo: tiene que abrirlas las dos.
@@ -390,6 +393,12 @@ export default defineNuxtConfig({
         '/videos', '/en/videos',
         // datos en vivo: que nitro NO prerenderice un fichero que sombree el 302
         '/fundraiser.json', '/donations.json',
+        // Nuxt crea una página vacía por cada redirect, e i18n le añade su variante /en (y /en/en a las que ya eran inglesas). Sin
+        // esto se publican EN BLANCO, con 200 e indexables: /en/donar, /en/3d… (32 el 23-dic-2026). test-short-links §1.ter.
+        '/en/en/', '/en/3d', '/en/lesiones-', '/en/biopsia-', '/en/donar', '/en/caso', '/en/polaris', '/en/tl',
+        '/en/fundraiser.json', '/en/donations.json', '/en/sitemap.xml',
+        // El módulo de sitemap redirige /sitemap.xml a /sitemap_index.xml: sin su .html gana esa regla y robots.txt no anuncia un HTML.
+        '/sitemap.xml',
       ],
       // URLs SIN barra final, coherentes con los links y el canonical del sitio
       // (que ya usan «/colabora», no «/colabora/»). Genera «colabora.html» en
