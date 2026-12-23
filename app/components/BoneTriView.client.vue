@@ -1004,7 +1004,8 @@ onBeforeUnmount(() => {
     if (probeLeave) dom.removeEventListener('pointerleave', probeLeave)
   }
   disposeBiopsyNeedle(); disposeTargetMarker(); disposeMeshes()
-  pmrem?.dispose(); renderer?.dispose()
+  // Soltar el contexto WebGL YA: dispose() no lo hace, y cada visor cerrado dejaba el suyo vivo (mismo caso que CelulaExplorarEstructura)
+  controls?.dispose(); pmrem?.dispose(); renderer?.forceContextLoss(); renderer?.dispose()
 })
 </script>
 

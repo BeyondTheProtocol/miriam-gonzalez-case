@@ -604,7 +604,8 @@ onBeforeUnmount(() => {
     const m = o as THREE.Mesh
     if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose() }
   })
-  controls?.dispose(); pmrem?.dispose(); renderer?.dispose()
+  // Soltar el contexto WebGL YA: dispose() no lo hace, y cada visor cerrado dejaba el suyo vivo (mismo caso que CelulaExplorarEstructura)
+  controls?.dispose(); pmrem?.dispose(); renderer?.forceContextLoss(); renderer?.dispose()
 })
 </script>
 
