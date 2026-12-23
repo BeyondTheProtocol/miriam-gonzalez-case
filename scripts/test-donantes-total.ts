@@ -28,6 +28,7 @@ const wall = readFileSync('app/components/DonationsWall.vue', 'utf-8')
 ok(/resolveDonorCount\(/.test(star), 'StarMap calcula el total con resolveDonorCount')
 ok(!/donationCount\s*=\s*computed\(\(\)\s*=>\s*props\.donations\.length\)/.test(star), 'StarMap ya no usa donations.length como total')
 ok(/<StarMap[^>]*:count=/s.test(wall), 'DonationsWall pasa el total oficial a StarMap')
+ok(/defineProps<\{[^}]*\bcount\?:\s*number/.test(star), 'StarMap declara la prop `count` (sin declararla, el total oficial se pierde y la frase cuenta solo la lista de 500)')
 
 // 4
 const fn = readFileSync('netlify/functions/donations.mts', 'utf-8')

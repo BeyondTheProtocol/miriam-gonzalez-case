@@ -233,7 +233,7 @@
 import { maskDonorDisplayName, type PublicDonationSafe } from '../../utils/donationsPublic'
 import { resolveDonorCount } from '../../utils/donorCount'
 
-const props = defineProps<{ donations: PublicDonationSafe[]; total?: string }>()
+const props = defineProps<{ donations: PublicDonationSafe[]; total?: string; count?: number }>()
 const { t, locale } = useI18n()
 const { GOFUNDME_URL, trackSupport } = useSupport()
 
