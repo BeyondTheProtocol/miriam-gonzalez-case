@@ -383,6 +383,10 @@ function init() {
   for (const sc of scenes) sc.environment = envTex
   // UNA sola cámara + UN OrbitControls (las 3 vistas comparten orientación)
   controls = new OrbitControls(camera, renderer.domElement)
+  // El dedo en vertical baja por la página; en horizontal gira; con dos, acerca e inclina (como HigadoSolo). En «Ver en grande» no hay
+  // página que bajar: ahí un dedo gira en los dos ejes.
+  if (!host.value?.closest('[role="dialog"]')) renderer.domElement.style.touchAction = 'pan-y'
+  controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE
   // la rueda sola hace scroll de la página; Ctrl/⌘ + rueda (o pellizco) acerca (ver useAlVer.ts)
   sueltaRueda = ruedaConModificador(renderer.domElement.parentElement!, () => L('Ctrl o ⌘ + rueda para acercar', 'Ctrl or ⌘ + scroll to zoom'))
   controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false

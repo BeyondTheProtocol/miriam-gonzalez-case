@@ -457,6 +457,8 @@ async function init() {
   scene.add(camera)
 
   controls = new OrbitControls(camera, renderer.domElement)
+  renderer.domElement.style.touchAction = 'pan-y' // el dedo en vertical baja por la página; en horizontal gira; con dos, acerca e inclina (como HigadoSolo)
+  controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE
   // la rueda sola hace scroll de la página; Ctrl/⌘ + rueda (o pellizco) acerca (ver useAlVer.ts)
   sueltaRueda = ruedaConModificador(renderer.domElement.parentElement!, () => L('Ctrl o ⌘ + rueda para acercar', 'Ctrl or ⌘ + scroll to zoom'))
   controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false
