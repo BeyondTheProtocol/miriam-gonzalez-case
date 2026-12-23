@@ -27,7 +27,7 @@ export default <RouterConfig>{
     // /datos: abrir, cerrar o mover «la película» (?peli=1&t=) solo cambia la query; la página no se mueve
     if (to.path === from.path && (to.query.peli === '1' || from.query.peli === '1')) return false
     if (to.hash) {
-      const alAncla = () => ({ el: to.hash, top: bajoLaCabecera() })
+      const alAncla = () => ({ el: to.hash, top: bajoLaCabecera(to.hash) })
       if (from === START_LOCATION || to.path === from.path) return alAncla()
       // Mismo gancho que usa el scrollBehavior de serie de Nuxt.
       const nuxtApp = useNuxtApp()
@@ -49,7 +49,17 @@ function soloCambia(a: LocationQuery, b: LocationQuery, claves: string[]): boole
 
 // Alto real de la cabecera pegajosa (barra «lo último» + nav, ver layouts/default.vue) más
 // un respiro. 80 de reserva si no está (p. ej. en la página de error, que no usa el layout).
-function bajoLaCabecera(): number {
+// /datos tiene además su barra de secciones (.dt-barra), pegada justo debajo de la cabecera: si el destino cuelga de
+// la misma página, el hueco es cabecera + barra (lo mismo que mide `margen()` en datos.vue) y no cabecera + 16 px.
+// Con el respiro de 16, el título de «Qué buscamos» (32 px bajo el borde de su sección) aterrizaba ~13 px bajo la
+// barra; la página lo recolocaba ~200 ms después y, mientras tanto, se veía tapado (y el test lo cazaba ahí).
+function bajoLaCabecera(hash: string): number {
   const cabecera = document.querySelector<HTMLElement>('[data-cabecera-fija]')
-  return cabecera ? cabecera.offsetHeight + 16 : 80
+  if (!cabecera) return 80
+  const barra = document.querySelector<HTMLElement>('.dt-barra')
+  let id = hash.slice(1)
+  try { id = decodeURIComponent(id) } catch {}
+  const destino = document.getElementById(id)
+  if (barra && destino && barra.closest('.dt-raiz')?.contains(destino)) return cabecera.offsetHeight + barra.offsetHeight
+  return cabecera.offsetHeight + 16
 }
