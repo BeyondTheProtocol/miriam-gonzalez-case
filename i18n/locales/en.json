@@ -170,7 +170,7 @@
     "find_star_label": "Find your star",
     "find_star_placeholder": "Type your name as it appears on GoFundMe…",
     "find_star_btn": "Go to my star",
-    "find_star_no_match": "We couldn't find that name. Try just your surname or check how it appears on GoFundMe.",
+    "find_star_no_match": "We couldn't find that name. Surnames appear as initials, so try just your first name.",
     "find_star_table_hint": "Tap a name in the table to see its star on the map.",
     "patrons_note": "The five stars that draw the constellation are named after the top contributors.",
     "m44_subtitle": "the heart · all other stars",
