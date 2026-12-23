@@ -115,6 +115,14 @@
       @error="onCaptchaError"
     />
 
+    <!-- Encima del botón: debajo los tapa la barra de donar en el móvil o quedan fuera de la pantalla. -->
+    <p v-if="captchaFailed" class="msg-atencion" role="alert">
+      {{ turnstileToken ? $t('captcha.failed') : $t('captcha.required') }}
+    </p>
+    <p v-if="failed" class="msg-atencion" role="alert">
+      {{ $t(deExpertos ? 'expertos.failed' : 'contact.failed') }}
+    </p>
+
     <button
       type="submit"
       class="btn-secondary w-full"
@@ -123,12 +131,6 @@
       {{ sending ? $t('contact.sending') : $t('contact.submit') }}
     </button>
 
-    <p v-if="captchaFailed" class="msg-atencion" role="alert">
-      {{ turnstileToken ? $t('captcha.failed') : $t('captcha.required') }}
-    </p>
-    <p v-if="failed" class="msg-atencion" role="alert">
-      {{ $t(deExpertos ? 'expertos.failed' : 'contact.failed') }}
-    </p>
     <!-- /expertos lleva la información de primera capa de la protección de datos, con enlace a la política. Son cuatro frases: a la izquierda, que centradas cuestan de leer. -->
     <i18n-t v-if="deExpertos" keypath="expertos.privacidad" tag="p" class="measure text-xs text-tinta leading-relaxed">
       <template #politica>
@@ -198,8 +200,11 @@ async function onSubmit(e: Event) {
       captchaFailed.value = true
       return
     }
+    // Desde aquí «Enviando…», con el botón apagado: otra pulsación mientras se verifica mandaría el formulario dos veces.
+    sending.value = true
     const verified = await verifyToken(turnstileToken.value)
     if (!verified) {
+      sending.value = false
       captchaFailed.value = true
       turnstileToken.value = ''
       turnstileRef.value?.reset()
@@ -222,6 +227,9 @@ async function onSubmit(e: Event) {
     tituloEnviado.value?.focus()
   } catch {
     failed.value = true
+    // La verificación sirve para un solo envío y ya se ha gastado: sin una nueva, el reintento se rechaza.
+    turnstileToken.value = ''
+    turnstileRef.value?.reset()
   } finally {
     sending.value = false
   }

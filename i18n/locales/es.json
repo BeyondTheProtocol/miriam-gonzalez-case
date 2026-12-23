@@ -50,7 +50,7 @@
   "captcha": {
     "required": "Confirma la verificación antes de enviar.",
     "failed": "No pudimos verificar el captcha. Inténtalo de nuevo.",
-    "load_error": "No se pudo cargar la verificación. Recarga la página o inténtalo más tarde."
+    "load_error": "La verificación no ha cargado, pero puedes enviar el formulario igualmente."
   },
   "pathways": {
     "eyebrow": "¿Por dónde empiezo?",
