@@ -32,6 +32,8 @@ watch(elegido, (n) => { if (props.escena.lesiones.some((l) => l.n === n)) for (c
 // el número de imagen de la propia lesión sale de su centro, sin pasar por la rejilla de la web
 const imagenSuya = computed(() => (c.imagen && suya.value ? Math.round(c.imagen.por_mm * suya.value.centro[2] + c.imagen.en_cero) : undefined))
 const grande = ref<Plano>('axial')
+// los dos planos que no están en pantalla, para nombrarlos en la leyenda de las líneas de referencia
+const otros = computed(() => PLANOS.filter((p) => p !== grande.value).map((p) => nombre(p).toLowerCase()))
 // capas de la imagen que se pueden quitar (comité de diseño y jueces, ronda 2): líneas de referencia, contorno del segmento, lesiones
 const capas = reactive({ lineas: true, segmento: true, lesiones: true })
 // ancho real del plano grande en pantalla, para que los números de las lesiones no se pisen
@@ -207,7 +209,7 @@ onMounted(async () => {
           <li><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><g class="hc__marca hc__marca--diana"><circle class="hc__aro" cx="14" cy="10" r="6" /></g></svg>{{ L('Posible diana de biopsia', 'Possible biopsy target') }}</li>
           <li><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><g class="hc__marca"><circle class="hc__aro" cx="14" cy="10" r="6" /></g></svg>{{ L('Otra lesión, con su número de la lista', 'Another lesion, with its number from the list') }}</li>
           <li v-if="seg && suya?.segmento"><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><path class="hc__segmento" d="M2 10h24" /></svg>{{ L(`Segmento ${ROMANO[suya.segmento]}, aproximado`, `Segment ${ROMANO[suya.segmento]}, approximate`) }}</li>
-          <li v-if="capas.lineas"><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><path class="hc__cruce" d="M2 10h24" /></svg>{{ L('Líneas de referencia, por dónde pasan los otros dos cortes', 'Reference lines, where the other two slices pass') }}</li>
+          <li v-if="capas.lineas"><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><path class="hc__cruce" d="M2 10h24" /></svg>{{ L(`Líneas de referencia, por dónde pasan los cortes ${otros[0]} y ${otros[1]}`, `Reference lines, where the ${otros[0]} and ${otros[1]} slices pass`) }}</li>
         </ul>
         <p>{{ L('Cada círculo tiene el diámetro de su lesión, como si fuera una bola. En los cortes que no pasan por su centro sale más pequeño.', 'Each circle has the diameter of its lesion, as if it were a sphere. On slices that miss its centre, the circle is drawn smaller.') }}</p>
       </div>
