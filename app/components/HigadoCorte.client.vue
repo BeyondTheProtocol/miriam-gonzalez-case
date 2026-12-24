@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * HigadoCorte — los cortes del TC de /higado (17-dic-2026; un plano grande y dos miniaturas desde el 22-dic-2026, con el consenso del
- * comité de diseño y de los jueces). Comparte con el 3D y con la lista la lesión elegida: al elegirla, los tres planos van a ella. El
- * grande se pasa con una barra, con ‹ › o con la rueda sobre la imagen; una miniatura lo cambia de plano. Cada plano marca con líneas
+ * HigadoCorte — los cortes del TC de /higado (17-dic-2026). Un solo visor: el plano se cambia con sus tres botones (las dos miniaturas
+ * del 22-dic-2026 se quitaron el 24: repetían lo que ya dan los botones y Miriam veía tres visores). Comparte con el 3D y con la lista la lesión elegida: al elegirla, los tres planos van a ella. El
+ * grande se pasa con una barra, con ‹ › o con la rueda sobre la imagen. Cada plano marca con líneas
  * dónde lo cortan los otros dos. Tocar un círculo elige esa lesión (desmarcar, en la lista). La ficha da el número de imagen de la lesión para encontrarla en el TC original.
  * Ronda 2 de jueces (22-dic-2026): la elegida gana siempre a la posible diana, casillas para quitar líneas, segmento y lesiones,
  * orientación dentro de la imagen, «corte visible» frente a «centro de la lesión» y una leyenda fija.
@@ -32,7 +32,6 @@ watch(elegido, (n) => { if (props.escena.lesiones.some((l) => l.n === n)) for (c
 // el número de imagen de la propia lesión sale de su centro, sin pasar por la rejilla de la web
 const imagenSuya = computed(() => (c.imagen && suya.value ? Math.round(c.imagen.por_mm * suya.value.centro[2] + c.imagen.en_cero) : undefined))
 const grande = ref<Plano>('axial')
-const minis = computed(() => PLANOS.filter((p) => p !== grande.value))
 // capas de la imagen que se pueden quitar (comité de diseño y jueces, ronda 2): líneas de referencia, contorno del segmento, lesiones
 const capas = reactive({ lineas: true, segmento: true, lesiones: true })
 // ancho real del plano grande en pantalla, para que los números de las lesiones no se pisen
@@ -92,7 +91,7 @@ const fallo = ref(false)
 const dia = computed(() => new Date(props.escena.fecha + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }))
 function pinta() {
   if (!vol.value) return
-  // cada plano está en un solo lienzo, el grande o una miniatura: se buscan por su plano (las refs se cruzan al cambiar de sitio)
+  // un solo lienzo, el del plano elegido: se busca por su plano
   for (const el of raiz.value?.querySelectorAll<HTMLCanvasElement>('canvas[data-plano]') ?? []) {
     const p = el.dataset.plano as Plano
     const { ancho: w, alto: h, g } = corte(vol.value, c, p, donde[p])
@@ -150,7 +149,7 @@ onMounted(async () => {
       </div>
 
       <div class="hc__mandos">
-        <div class="hc__planos" role="group" :aria-label="L('Plano en grande', 'Plane in the large view')">
+        <div class="hc__planos" role="group" :aria-label="L('Plano del corte', 'Slice plane')">
           <button v-for="p in PLANOS" :key="p" type="button" class="hc__boton" :aria-pressed="grande === p" @click="grande = p">{{ nombre(p) }}</button>
         </div>
       </div>
@@ -194,26 +193,6 @@ onMounted(async () => {
       </div>
       <p class="hc__ayuda">{{ activa ? L('Ya puedes pasar cortes con la rueda. Para soltarla, pulsa Esc o saca el puntero de la imagen', 'The wheel now scrolls through the slices. Press Esc or move the pointer off the image to release it') : L('Haz clic en la imagen para pasar cortes con la rueda', 'Click the image to scroll through the slices') }}</p>
 
-      <!-- clave por posición: al cambiar de plano el botón pulsado sigue montado y conserva el foco (comité de diseño) -->
-      <div class="hc__minis">
-        <button v-for="(p, n) in minis" :key="n" type="button" class="hc__mini" :aria-label="L(`Ver el corte ${nombre(p).toLowerCase()} en grande`, `Show the ${nombre(p).toLowerCase()} slice in the large view`)" @click="grande = p">
-          <span class="hc__mini-titulo">{{ nombre(p) }}</span>
-          <span class="hc__imagen" :style="{ aspectRatio: `${vistas[p].ancho} / ${vistas[p].alto}`, maxWidth: `calc(var(--hc-mini) * ${vistas[p].ancho / vistas[p].alto})` }">
-            <canvas :key="p" :data-plano="p" aria-hidden="true" />
-            <svg v-if="vol" :viewBox="`0 0 ${vistas[p].ancho} ${vistas[p].alto}`" aria-hidden="true">
-              <template v-if="capas.lineas"><line v-for="x in vistas[p].cruces" :key="x.q" class="hc__cruce" v-bind="x.x != null ? { x1: x.x, x2: x.x, y1: 0, y2: vistas[p].alto } : { x1: 0, x2: vistas[p].ancho, y1: x.y, y2: x.y }" /></template>
-              <template v-if="capas.segmento && vistas[p].borde"><path class="hc__segmento hc__segmento--halo" :d="vistas[p].borde" /><path class="hc__segmento" :d="vistas[p].borde" /></template>
-              <template v-if="capas.lesiones">
-                <g v-for="m in vistas[p].marcas" :key="m.l.n" class="hc__marca" :class="{ 'hc__marca--suya': m.l.n === suya?.n, 'hc__marca--otra': elegido != null && m.l.n !== suya?.n, 'hc__marca--diana': m.l.posible_diana, 'hc__marca--duda': m.l.sin_confirmar || m.l.automatica }">
-                  <template v-if="m.l.n === suya?.n"><circle class="hc__contra" :cx="m.x" :cy="m.y" :r="m.r + 6" /><circle class="hc__aro hc__aro--fuera" :cx="m.x" :cy="m.y" :r="m.r + 6" /></template>
-                  <circle class="hc__contra" :cx="m.x" :cy="m.y" :r="m.r + 2" />
-                  <circle class="hc__aro" :cx="m.x" :cy="m.y" :r="m.r + 2" />
-                </g>
-              </template>
-            </svg>
-          </span>
-        </button>
-      </div>
       <fieldset class="hc__capas">
         <legend>{{ L('Mostrar', 'Show') }}</legend>
         <label class="hc__casilla"><input v-model="capas.lineas" type="checkbox">{{ L('Líneas de referencia', 'Reference lines') }}</label>
@@ -237,9 +216,9 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-/* Móvil y columna estrecha: ficha, mandos, el plano grande a todo el ancho, la barra y las miniaturas debajo. Con sitio, la ficha y las
-   miniaturas pasan a una columna al lado del grande. */
-.hc { --hc-mini: 9rem; /* ds-exc: alto de las miniaturas, solo de este visor */ --hig-diana-baja: color-mix(in srgb, var(--color-cta) 65%, var(--escena-fondo)); /* ds-exc: la diana cuando hay otra elegida, 3,39:1 sobre el fondo y su halo sobre el tejido (Iris, 22-dic-2026) */ display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "ficha" "mandos" "grande" "pasos" "ayuda" "minis" "capas" "leyenda"; gap: var(--sp-12); align-content: start; }
+/* Móvil y columna estrecha: ficha, mandos, el plano a todo el ancho y la barra debajo. Con sitio, la ficha y la leyenda pasan a una
+   columna al lado del plano. */
+.hc { --hig-diana-baja: color-mix(in srgb, var(--color-cta) 65%, var(--escena-fondo)); /* ds-exc: la diana cuando hay otra elegida, 3,39:1 sobre el fondo y su halo sobre el tejido (Iris, 22-dic-2026) */ display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "ficha" "mandos" "grande" "pasos" "ayuda" "capas" "leyenda"; gap: var(--sp-12); align-content: start; }
 .hc p { margin: 0; font-size: var(--texto-xs); }
 .hc__fallo { grid-column: 1 / -1; }
 .hc__ficha { grid-area: ficha; max-width: var(--hc-max); display: grid; gap: var(--sp-4); padding: var(--sp-8) var(--sp-12); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); }
@@ -255,8 +234,8 @@ onMounted(async () => {
 .hc__boton { min-width: var(--control-min); min-height: var(--control-min); padding: 0 var(--sp-12); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); background: transparent; color: inherit; font: 400 var(--texto-sm) / 1.2 var(--font-body); cursor: pointer; }
 .hc__boton[aria-pressed="true"] { position: relative; background: var(--seleccionado-bg); color: var(--seleccionado-text); border-color: currentColor; }
 .hc__boton[aria-disabled="true"] { /* ds-exc: botón sin paso posible; aria-disabled y no disabled para que el foco no se pierda al llegar al extremo */ opacity: 0.4; cursor: default; }
-.hc__boton:focus-visible, .hc__mini:focus-visible, .hc__barra:focus-visible, .hc__casilla:has(:focus-visible) { outline: 2px solid var(--anillo-foco); outline-offset: 2px; position: relative; z-index: 1; }
-@media (hover: hover) and (pointer: fine) { .hc__boton:not([aria-pressed="true"], [aria-disabled="true"]):hover, .hc__mini:hover { background: var(--secundario-hover); } }
+.hc__boton:focus-visible, .hc__barra:focus-visible, .hc__casilla:has(:focus-visible) { outline: 2px solid var(--anillo-foco); outline-offset: 2px; position: relative; z-index: 1; }
+@media (hover: hover) and (pointer: fine) { .hc__boton:not([aria-pressed="true"], [aria-disabled="true"]):hover { background: var(--secundario-hover); } }
 .hc__grande { grid-area: grande; display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
 .hc__titulo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-8); max-width: var(--hc-max); }
 .hc__imagen { position: relative; display: block; background: var(--escena-fondo); }
@@ -283,10 +262,6 @@ onMounted(async () => {
 .hc__lado--abajo { bottom: var(--sp-4); left: 50%; translate: -50% 0; }
 .hc__ayuda { grid-area: ayuda; display: none; max-width: var(--hc-max); min-height: 2lh; /* ds-exc: dos líneas reservadas para que el texto de la rueda activa no mueva lo de debajo */ }
 @media (hover: hover) and (pointer: fine) { .hc__ayuda { display: block; } }
-.hc__minis { grid-area: minis; max-width: var(--hc-max); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
-.hc__mini { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); min-width: 0; min-height: var(--control-min); padding: var(--sp-4); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); background: transparent; color: inherit; cursor: pointer; }
-.hc__mini .hc__imagen { width: 100%; }
-.hc__mini-titulo { align-self: start; font-size: var(--texto-xs); }
 .hc__leyenda { grid-area: leyenda; display: grid; gap: var(--sp-8); max-width: var(--hc-max); font-size: var(--texto-xs); }
 .hc__leyenda ul { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-16); margin: 0; padding: 0; list-style: none; }
 .hc__leyenda li { display: flex; align-items: center; gap: var(--sp-4); }
@@ -317,12 +292,11 @@ onMounted(async () => {
 @container (max-width: 29.99rem) { .hc__capas legend { float: none; width: 100%; } }
 /* columna media (portátil): la ficha baja detrás de la barra para que plano y barra quepan a la vez; el título del plano ya da la imagen */
 @container (min-width: 30rem) and (max-width: 43.99rem) {
-  .hc { grid-template-areas: "mandos" "grande" "pasos" "ayuda" "minis" "capas" "ficha" "leyenda"; }
+  .hc { grid-template-areas: "mandos" "grande" "pasos" "ayuda" "capas" "ficha" "leyenda"; }
 }
 /* ds-exc: el visor pasa a dos columnas cuando caben 524 px y la columna de la ficha (11-16rem) */
 @container (min-width: 44rem) {
-  .hc { grid-template-columns: minmax(0, var(--hc-max)) minmax(11rem, 16rem); grid-template-areas: "mandos ficha" "grande ficha" "grande minis" "grande leyenda" "pasos leyenda" "capas leyenda" "ayuda leyenda"; grid-template-rows: auto auto auto 1fr auto auto auto; column-gap: var(--sp-24); }
+  .hc { grid-template-columns: minmax(0, var(--hc-max)) minmax(11rem, 16rem); grid-template-areas: "mandos ficha" "grande ficha" "grande leyenda" "pasos leyenda" "capas leyenda" "ayuda leyenda"; grid-template-rows: auto auto 1fr auto auto auto; column-gap: var(--sp-24); }
   .hc__ficha, .hc__leyenda { align-self: start; }
-  .hc__minis { grid-template-columns: minmax(0, 1fr); align-content: start; }
 }
 </style>
