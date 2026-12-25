@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * El hueso de Miriam, PET a PET (plan aprobado el 25-dic-2026). Lo que capta cada hueso en cada PET, medido sobre la imagen por
+ * Los huesos de Miriam en cada PET (plan aprobado el 25-dic-2026). Lo que capta cada hueso en cada PET, medido sobre la imagen por
  * `visor3d suv-hueso` (Polaris) y filtrado por `visor3d web-hueso`: sin identificadores ni equipo, solo una letra de grupo.
  * Tarea de quien la abre: ver qué huesos captan en una fecha y saber qué fechas se pueden comparar. La página no resta cifras de
  * equipos distintos ni da una cifra de todo el esqueleto. El dibujo es el esqueleto de atlas de /lesiones; las medidas son suyas.
@@ -107,7 +107,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
   <section class="hue visor" data-tema="oscuro" data-visor="hueso" aria-labelledby="hueso-titulo">
     <header class="hue__cabeza">
       <h1 id="hueso-titulo" class="h3-seccion">{{ titulo() }}</h1>
-      <p>{{ L('Cuánto capta cada hueso en cada PET, medido sobre la imagen. Solo se comparan las pruebas hechas en el mismo equipo.', 'How much each bone takes up on each PET, measured on the image. Only scans done on the same scanner are compared.') }}</p>
+      <p>{{ L('Cuánto trazador capta cada hueso en cada PET, medido sobre la imagen. Solo se comparan las pruebas hechas en el mismo equipo.', 'How much tracer each bone takes up on each PET, measured on the image. Only scans done on the same scanner are compared.') }}</p>
     </header>
 
     <div class="hue__banda">
@@ -148,7 +148,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
             <dt>{{ L('Captación · cuánto trazador toma', 'Uptake · how much tracer it takes') }}</dt>
             <dd class="hue__cifra">SUVmax {{ num(ficha.m.suvmax) }}</dd>
             <dd>SUVpico {{ num(ficha.m.suvpico) }} · {{ num(ficha.m.ml_sobre_umbral) }} ml {{ L('sobre el umbral', 'above the threshold') }}</dd>
-            <dd v-if="ficha.cambio && parejas.length">{{ L(`Del ${corta((pareja ?? parejas[0]!)[0])} al ${corta((pareja ?? parejas[0]!)[1])}`, `From ${corta((pareja ?? parejas[0]!)[0])} to ${corta((pareja ?? parejas[0]!)[1])}`) }}: {{ ficha.cambio.texto }}<span v-if="ficha.cambio.sr" class="sr-only">, {{ ficha.cambio.sr }}</span></dd>
+            <dd v-if="ficha.cambio && pareja">{{ L(`Del ${corta(pareja[0])} al ${corta(pareja[1])}: de ${num(suv(ficha.h, pareja[0]))} a ${num(suv(ficha.h, pareja[1]))}`, `From ${corta(pareja[0])} to ${corta(pareja[1])}: ${num(suv(ficha.h, pareja[0]))} to ${num(suv(ficha.h, pareja[1]))}`) }} ({{ ficha.cambio.texto }}<span v-if="ficha.cambio.sr" class="sr-only">, {{ ficha.cambio.sr }}</span>)</dd>
           </dl>
           <dl class="hue__caja hue__caja--densa">
             <dt>{{ L('Densidad · lo denso que se ve en el TC', 'Density · how dense it looks on the CT') }}</dt>
@@ -165,7 +165,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
 
       <template v-if="pestana === 'huesos'">
         <p id="hueso-lista" class="hue__rotulo">{{ todos ? L(`Los ${filas.length} huesos medidos · SUVmax`, `All ${filas.length} bones measured · SUVmax`) : L(`${filas.length} huesos con algún foco · SUVmax, de mayor a menor el ${corta(fecha)}`, `${filas.length} bones with a focus · SUVmax, highest first on ${corta(fecha)}`) }}</p>
-        <p class="hue__nota">{{ pareja ? L(`Dos PET del mismo equipo. Bajo cada hueso con foco, su cambio del ${corta(pareja[0])} al ${corta(pareja[1])}.`, `Two PETs on the same scanner. Under each bone with a focus, its change from ${corta(pareja[0])} to ${corta(pareja[1])}.`) : L('Es el único PET de su equipo, así que se lee solo.', 'The only PET from its scanner, so it’s read on its own.') }}</p>
+        <p class="hue__nota">{{ pareja ? L(`Dos PET del mismo equipo. Bajo cada hueso con foco, cuánto cambia su captación de trazador del ${corta(pareja[0])} al ${corta(pareja[1])}. Es una medida de imagen; la lectura clínica es de sus médicos.`, `Two PETs on the same scanner. Under each bone with a focus, how much its tracer uptake changes from ${corta(pareja[0])} to ${corta(pareja[1])}. It is an image measurement; the clinical reading belongs to her doctors.`) : L('Es el único PET de su equipo, así que se lee solo.', 'The only PET from its scanner, so it’s read on its own.') }}</p>
         <p class="hue__fila--tabla hue__columnas" aria-hidden="true">
           <span>{{ L('Hueso', 'Bone') }}</span>
           <span class="hue__hist"><span v-for="f in columnas" :key="f" :class="{ 'hue__suya': f === fecha }">{{ corta(f) }}</span></span>
