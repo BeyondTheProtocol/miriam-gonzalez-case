@@ -222,8 +222,9 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
 .hue__dibujo svg { width: 100%; max-width: 22rem; max-height: 52vh; }
 .hue .hue__lado { display: flex; justify-content: space-between; width: 100%; max-width: 22rem; font: 600 var(--texto-xs) / 1.3 var(--font-body); }
 .hue .hue__pie { max-width: 22rem; }
-.hue__marca { fill: transparent; stroke: var(--hue-capta); stroke-width: 1.5; cursor: pointer; }
-.hue__marca--foco { fill: color-mix(in srgb, var(--hue-capta) 50%, transparent); }
+/* coral pleno con filo oscuro: el rosa claro se perdía sobre el gris del hueso (juicio de diseño, 25-dic) */
+.hue__marca { fill: transparent; stroke: var(--color-cta); stroke-width: 2; cursor: pointer; filter: drop-shadow(0 0 1px var(--escena-fondo)) drop-shadow(0 0 1px var(--escena-fondo)); }
+.hue__marca--foco { fill: color-mix(in srgb, var(--color-cta) 55%, transparent); }
 .hue__marca--suya { stroke: var(--color-bg); stroke-width: 4; }
 .hue__panel { display: flex; flex-direction: column; gap: var(--sp-8); min-width: 0; }
 .hue__panel > * { width: 100%; }
