@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "nota": "Generado por scripts/test-higado-tareas.mjs (pnpm test:higado-tareas --actualizar). Un recuento puede bajar, nunca subir. No se edita a mano.",
+  "anchos": {
+    "390": {
+      "pares_equivalentes": 0,
+      "tareas": {
+        "coronal": {
+          "clics": 1,
+          "callejones": 0,
+          "tapados": 0,
+          "incompleta": 0
+        },
+        "sagital": {
+          "clics": 1,
+          "callejones": 0,
+          "tapados": 0,
+          "incompleta": 0
+        },
+        "avanzar": {
+          "clics": 3,
+          "callejones": 0,
+          "tapados": 0,
+          "incompleta": 0
+        },
+        "retroceder": {
+          "clics": 3,
+          "callejones": 0,
+          "tapados": 0,
+          "incompleta": 0
+        },
+        "lesion": {
+          "clics": 1,
+          "callejones": 0,
+          "tapados": 0,
+          "incompleta": 0,
+          "ficha_fuera_de_vista": 1
+        },
+        "lineas": {
+          "clics": 2,
+          "callejones": 0,
+          "tapados": 0,
+          "incompleta": 0
+        }
+      }
+    },
+    "1280": {
+      "pares_equivalentes": 0,
+      "tareas": {
+        "coronal": {
+          "clics": 1,
+          "callejones": 0,
+          "tapados": 0,
+          "incompleta": 0
+        },
+        "sagital": {
+          "clics": 1,
+          "callejones": 0,
+          "tapados": 0,
+          "incompleta": 0
+        },
+        "avanzar": {
+          "clics": 3,
+          "callejones": 0,
+          "tapados": 0,
+          "incompleta": 0
+        },
+        "retroceder": {
+          "clics": 3,
+          "callejones": 0,
+          "tapados": 0,
+          "incompleta": 0
+        },
+        "lesion": {
+          "clics": 1,
+          "callejones": 0,
+          "tapados": 0,
+          "incompleta": 0,
+          "ficha_fuera_de_vista": 0
+        },
+        "lineas": {
+          "clics": 2,
+          "callejones": 0,
+          "tapados": 0,
+          "incompleta": 0
+        }
+      }
+    }
+  }
+}

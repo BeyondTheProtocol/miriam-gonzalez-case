@@ -176,6 +176,8 @@ export const RUTAS = [
   '/celula-a-celula/explorar', '/aviso-legal', '/privacidad', '/cookies', '/guia-de-estilo',
   // T2a (24-oct-2026): las tres páginas que volvieron a la vida (el mapa ya estaba)
   '/herramientas', '/reservorio', '/historia',
+  // 24-dic-2026: la herramienta del hígado (cortes del TC en canvas 2D; el 3D se mide sin WebGL, como los demás visores)
+  '/higado',
   // La página de una sola acción para quien trabaja en esto, en los dos idiomas: lleva el formulario en una sola columna.
   '/expertos', '/en/experts',
   // T3-BARRIDO: las páginas en inglés más largas y el pie, que se pinta en todas (la palabra inglesa del pie es más corta: «Team», «Press», «Slides»)

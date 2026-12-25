@@ -3300,6 +3300,91 @@
       "axe": {
         "landmark-unique": 1
       }
+    },
+    "/higado:320": {
+      "desborde": 0,
+      "desborde_oculto": 0,
+      "h1_borde": 1,
+      "texto_bajo_suelo": 0,
+      "texto_svg_bajo_suelo": 0,
+      "objetivos_pequenos": 4,
+      "objetivos_svg": 0,
+      "contraste": 0,
+      "linea_larga": 0,
+      "sticky_tapado": 0,
+      "recorte_1412": 3,
+      "foco_tapado": 0,
+      "axe": {
+        "heading-order": 1
+      }
+    },
+    "/higado:360": {
+      "desborde": 0,
+      "desborde_oculto": 0,
+      "h1_borde": 1,
+      "texto_bajo_suelo": 0,
+      "texto_svg_bajo_suelo": 0,
+      "objetivos_pequenos": 4,
+      "objetivos_svg": 0,
+      "contraste": 0,
+      "linea_larga": 0,
+      "sticky_tapado": 0,
+      "recorte_1412": 3,
+      "foco_tapado": 0,
+      "axe": {
+        "heading-order": 1
+      }
+    },
+    "/higado:390": {
+      "desborde": 0,
+      "desborde_oculto": 0,
+      "h1_borde": 1,
+      "texto_bajo_suelo": 0,
+      "texto_svg_bajo_suelo": 0,
+      "objetivos_pequenos": 4,
+      "objetivos_svg": 0,
+      "contraste": 0,
+      "linea_larga": 0,
+      "sticky_tapado": 0,
+      "recorte_1412": 0,
+      "foco_tapado": 0,
+      "axe": {
+        "heading-order": 1
+      }
+    },
+    "/higado:768": {
+      "desborde": 0,
+      "desborde_oculto": 0,
+      "h1_borde": 1,
+      "texto_bajo_suelo": 0,
+      "texto_svg_bajo_suelo": 0,
+      "objetivos_pequenos": 4,
+      "objetivos_svg": 0,
+      "contraste": 0,
+      "linea_larga": 2,
+      "sticky_tapado": 0,
+      "recorte_1412": 0,
+      "foco_tapado": 0,
+      "axe": {
+        "heading-order": 1
+      }
+    },
+    "/higado:1280": {
+      "desborde": 0,
+      "desborde_oculto": 0,
+      "h1_borde": 1,
+      "texto_bajo_suelo": 0,
+      "texto_svg_bajo_suelo": 0,
+      "objetivos_pequenos": 4,
+      "objetivos_svg": 0,
+      "contraste": 0,
+      "linea_larga": 1,
+      "sticky_tapado": 0,
+      "recorte_1412": 0,
+      "foco_tapado": 0,
+      "axe": {
+        "heading-order": 1
+      }
     }
   }
 }
