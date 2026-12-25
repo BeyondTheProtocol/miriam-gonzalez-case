@@ -225,6 +225,7 @@ export default defineNuxtConfig({
       'marcas': { en: '/brands' },
       'reservorio': { en: '/reservorio' },
       'higado': { en: '/liver' },
+      'hueso': { en: '/bone' },
       'gastos': { en: '/expenses' },
       'datos': { en: '/data' },
       'herramientas': { en: '/tools' },

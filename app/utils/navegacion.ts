@@ -35,6 +35,7 @@ export const NAV = {
   data: e('data', 'datos'),
   lesions: e('lesions', 'lesiones'),
   liver: e('liver', 'higado'),
+  bone: e('bone', 'hueso'),
   map: e('map', 'mapa-metastasis'),
   port: e('port', 'reservorio'),
   slides: e('slides', 'laminillas'),
@@ -64,7 +65,7 @@ export const MENU_MOVIL: EnlaceNav[] = [NAV.home, ...MENU_ESCRITORIO]
 // lesiones, laminillas, célula, explorador), que era el de la franja #visores de /datos y de la banda de la home. Una herramienta
 // nueva entra en su sitio de este recorrido, no al principio. La que se destaca como «Lo último» en la home ya no es la primera de
 // esta lista: es LO_ULTIMO (abajo). El explorador se oculta mientras su puerta no esté abierta (useHerramientas).
-export const HERRAMIENTAS: EnlaceNav[] = [NAV.cellByCell, NAV.cellExplorer, NAV.liver, NAV.lesions, NAV.data, NAV.slides]
+export const HERRAMIENTAS: EnlaceNav[] = [NAV.cellByCell, NAV.cellExplorer, NAV.liver, NAV.bone, NAV.lesions, NAV.data, NAV.slides]
 
 // «Sirvieron en un momento concreto» (HERRAMIENTAS_PASADAS): el mapa de metástasis (junio de 2026) y el reservorio (septiembre de
 // 2026). Siguen vivas e indexables, con una línea arriba que dice cuándo y para qué se hicieron, pero no se actualizan: lo actual
@@ -84,6 +85,8 @@ export const ICONO_HERRAMIENTA: Record<string, string> = {
   data: 'ph:chart-line-fill',
   lesions: 'ph:cube-fill',
   liver: 'ph:cube-focus-fill',
+  // Un hueso: la única herramienta que mira solo el esqueleto.
+  bone: 'ph:bone-fill',
   map: 'ph:map-pin-fill',
   // Un catéter que acaba en la cámara del port (diseno, 14-oct): una jeringa se leía como «inyección».
   port: 'ph:path-fill',
@@ -102,6 +105,7 @@ export const PARA_HERRAMIENTA: Record<string, string> = {
   cell_explorer: 'ciencia.level_pro',
   lesions: 'herramientas.para_todos',
   liver: 'herramientas.para_todos',
+  bone: 'herramientas.para_todos',
   data: 'herramientas.para_clinicos',
   slides: 'ciencia.level_pro',
 }
@@ -110,6 +114,7 @@ export const ROL_HERRAMIENTA: Record<string, 'oncologist' | 'researcher'> = {
   cell_explorer: 'researcher',
   lesions: 'oncologist',
   liver: 'oncologist',
+  bone: 'oncologist',
   data: 'oncologist',
   slides: 'researcher',
 }
@@ -165,7 +170,7 @@ export const LEGAL: { name: string; etiqueta: string }[] = [
 export const SECCIONES: Record<string, string[]> = {
   home: ['index'],
   science: ['ciencia', 'ciencia-evidencia'],
-  tools: ['herramientas', 'datos', 'lesiones', 'higado', 'laminillas', 'celula-a-celula', 'celula-a-celula-explorar', 'mapa-metastasis', 'reservorio'],
+  tools: ['herramientas', 'datos', 'lesiones', 'higado', 'hueso', 'laminillas', 'celula-a-celula', 'celula-a-celula-explorar', 'mapa-metastasis', 'reservorio'],
   timeline: ['timeline', 'historia'],
   team: ['equipo'],
   collaborate: ['colabora', 'prensa', 'marcas', 'gastos', 'contacto'],
@@ -202,6 +207,11 @@ export const COPY_HERRAMIENTAS: Record<string, { es: [string, string]; en: [stri
   liver: {
     es: ['El hígado de Miriam en 3D', 'El hígado de Miriam en su TC de diciembre de 2026: el modelo en 3D, los cortes y las lesiones, con la posible diana de biopsia señalada. Herramienta de apoyo, no diagnóstico.'],
     en: ['Miriam’s liver in 3D', 'Miriam’s liver on her December 2026 CT: the 3D model, the slices and the lesions, with the possible biopsy target marked. A support tool, not a diagnosis.'],
+  },
+  // app/pages/hueso.vue
+  bone: {
+    es: ['El hueso de Miriam, PET a PET', 'Cuánto capta cada hueso de Miriam en sus cuatro PET de 2026, medido sobre la imagen. Solo se comparan las pruebas hechas en el mismo equipo. Herramienta de apoyo, no diagnóstico.'],
+    en: ['Miriam’s bones, PET by PET', 'How much each of Miriam’s bones takes up on her four PET scans of 2026, measured on the image. Only scans done on the same scanner are compared. A support tool, not a diagnosis.'],
   },
   // app/pages/mapa-metastasis.vue
   map: {
