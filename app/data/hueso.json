@@ -1,0 +1,2724 @@
+{
+ "version": 1,
+ "pruebas": [
+  {
+   "fecha": "2026-03-24",
+   "grupo": "A"
+  },
+  {
+   "fecha": "2026-07-10",
+   "grupo": "B"
+  },
+  {
+   "fecha": "2026-09-08",
+   "grupo": "B"
+  },
+  {
+   "fecha": "2026-12-01",
+   "grupo": "C"
+  }
+ ],
+ "huesos": {
+  "clavicula_left": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 536,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.88,
+     "suvpico": 1.27
+    },
+    "2026-07-10": {
+     "hu_media": 494,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 0.89,
+     "suvpico": 0.77
+    },
+    "2026-09-08": {
+     "hu_media": 507,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.16,
+     "suvpico": 0.96
+    },
+    "2026-12-01": {
+     "hu_media": 490,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 5.05,
+     "suvpico": 2.52
+    }
+   }
+  },
+  "clavicula_right": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 538,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.73,
+     "suvpico": 1.35
+    },
+    "2026-07-10": {
+     "hu_media": 470,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.11,
+     "suvpico": 0.88
+    },
+    "2026-09-08": {
+     "hu_media": 486,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.11,
+     "suvpico": 0.99
+    },
+    "2026-12-01": {
+     "hu_media": 506,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 3.83,
+     "suvpico": 2.61
+    }
+   }
+  },
+  "femur_left": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 447,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.94,
+     "suvpico": 1.31
+    },
+    "2026-07-10": {
+     "hu_media": 530,
+     "ml_sobre_umbral": 2.5,
+     "suvmax": 5.48,
+     "suvpico": 3.97
+    },
+    "2026-09-08": {
+     "hu_media": 489,
+     "ml_sobre_umbral": 9.7,
+     "suvmax": 6.84,
+     "suvpico": 5.57
+    },
+    "2026-12-01": {
+     "hu_media": 451,
+     "ml_sobre_umbral": 7.6,
+     "suvmax": 10.4,
+     "suvpico": 7.51
+    }
+   }
+  },
+  "femur_right": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 460,
+     "ml_sobre_umbral": 2.1,
+     "suvmax": 9.43,
+     "suvpico": 5.94
+    },
+    "2026-07-10": {
+     "hu_media": 546,
+     "ml_sobre_umbral": 29.3,
+     "suvmax": 6.45,
+     "suvpico": 5.48
+    },
+    "2026-09-08": {
+     "hu_media": 493,
+     "ml_sobre_umbral": 25.6,
+     "suvmax": 6.81,
+     "suvpico": 6.1
+    },
+    "2026-12-01": {
+     "hu_media": 434,
+     "ml_sobre_umbral": 32.5,
+     "suvmax": 8.9,
+     "suvpico": 6.75
+    }
+   }
+  },
+  "hip_left": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 364,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 3.97,
+     "suvpico": 1.73
+    },
+    "2026-07-10": {
+     "hu_media": 368,
+     "ml_sobre_umbral": 2.4,
+     "suvmax": 3.84,
+     "suvpico": 3.0
+    },
+    "2026-09-08": {
+     "hu_media": 375,
+     "ml_sobre_umbral": 17.6,
+     "suvmax": 6.73,
+     "suvpico": 5.45
+    },
+    "2026-12-01": {
+     "hu_media": 405,
+     "ml_sobre_umbral": 21.0,
+     "suvmax": 13.21,
+     "suvpico": 7.66
+    }
+   }
+  },
+  "hip_right": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 352,
+     "ml_sobre_umbral": 1.1,
+     "suvmax": 9.32,
+     "suvpico": 5.26
+    },
+    "2026-07-10": {
+     "hu_media": 372,
+     "ml_sobre_umbral": 22.4,
+     "suvmax": 4.57,
+     "suvpico": 3.83
+    },
+    "2026-09-08": {
+     "hu_media": 390,
+     "ml_sobre_umbral": 46.3,
+     "suvmax": 6.17,
+     "suvpico": 5.3
+    },
+    "2026-12-01": {
+     "hu_media": 435,
+     "ml_sobre_umbral": 13.7,
+     "suvmax": 13.24,
+     "suvpico": 6.16
+    }
+   }
+  },
+  "humerus_left": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 463,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.75,
+     "suvpico": 1.27
+    },
+    "2026-07-10": {
+     "hu_media": 452,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.54,
+     "suvpico": 1.13
+    },
+    "2026-09-08": {
+     "hu_media": 478,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.13,
+     "suvpico": 0.89
+    },
+    "2026-12-01": {
+     "hu_media": 446,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 4.2,
+     "suvpico": 2.07
+    }
+   }
+  },
+  "humerus_right": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 471,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.69,
+     "suvpico": 1.25
+    },
+    "2026-07-10": {
+     "hu_media": 448,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.22,
+     "suvpico": 1.02
+    },
+    "2026-09-08": {
+     "hu_media": 465,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.33,
+     "suvpico": 1.03
+    },
+    "2026-12-01": {
+     "hu_media": 465,
+     "ml_sobre_umbral": 0.3,
+     "suvmax": 7.03,
+     "suvpico": 3.86
+    }
+   }
+  },
+  "rib_left_1": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 422,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.69,
+     "suvpico": 1.13
+    },
+    "2026-07-10": {
+     "hu_media": 363,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 0.93,
+     "suvpico": 0.81
+    },
+    "2026-09-08": {
+     "hu_media": 371,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.22,
+     "suvpico": 0.99
+    },
+    "2026-12-01": {
+     "hu_media": 418,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.73,
+     "suvpico": 1.29
+    }
+   }
+  },
+  "rib_left_10": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 439,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.91,
+     "suvpico": 1.32
+    },
+    "2026-07-10": {
+     "hu_media": 398,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.27,
+     "suvpico": 1.07
+    },
+    "2026-09-08": {
+     "hu_media": 416,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.38,
+     "suvpico": 1.23
+    },
+    "2026-12-01": {
+     "hu_media": 442,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.36,
+     "suvpico": 1.54
+    }
+   }
+  },
+  "rib_left_11": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 426,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.69,
+     "suvpico": 1.3
+    },
+    "2026-07-10": {
+     "hu_media": 371,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 0.95,
+     "suvpico": 0.91
+    },
+    "2026-09-08": {
+     "hu_media": 400,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.14,
+     "suvpico": 1.04
+    },
+    "2026-12-01": {
+     "hu_media": 434,
+     "ml_sobre_umbral": 0.4,
+     "suvmax": 9.75,
+     "suvpico": 3.36
+    }
+   }
+  },
+  "rib_left_12": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 435,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.38,
+     "suvpico": 1.21
+    },
+    "2026-07-10": {
+     "hu_media": 360,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 0.92,
+     "suvpico": 0.92
+    },
+    "2026-09-08": {
+     "hu_media": 393,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.09,
+     "suvpico": 1.03
+    },
+    "2026-12-01": {
+     "hu_media": 439,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.26,
+     "suvpico": 1.15
+    }
+   }
+  },
+  "rib_left_2": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 377,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.93,
+     "suvpico": 1.28
+    },
+    "2026-07-10": {
+     "hu_media": 331,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.01,
+     "suvpico": 0.85
+    },
+    "2026-09-08": {
+     "hu_media": 345,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.98,
+     "suvpico": 1.52
+    },
+    "2026-12-01": {
+     "hu_media": 407,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 4.92,
+     "suvpico": 2.8
+    }
+   }
+  },
+  "rib_left_3": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 398,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.36,
+     "suvpico": 1.45
+    },
+    "2026-07-10": {
+     "hu_media": 348,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 0.88,
+     "suvpico": 0.75
+    },
+    "2026-09-08": {
+     "hu_media": 373,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.25,
+     "suvpico": 0.91
+    },
+    "2026-12-01": {
+     "hu_media": 401,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.24,
+     "suvpico": 1.17
+    }
+   }
+  },
+  "rib_left_4": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 418,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.68,
+     "suvpico": 2.52
+    },
+    "2026-07-10": {
+     "hu_media": 368,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.87,
+     "suvpico": 1.79
+    },
+    "2026-09-08": {
+     "hu_media": 390,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.19,
+     "suvpico": 1.1
+    },
+    "2026-12-01": {
+     "hu_media": 435,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.95,
+     "suvpico": 1.68
+    }
+   }
+  },
+  "rib_left_5": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 437,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.52,
+     "suvpico": 1.07
+    },
+    "2026-07-10": {
+     "hu_media": 385,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.12,
+     "suvpico": 1.25
+    },
+    "2026-09-08": {
+     "hu_media": 412,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.06,
+     "suvpico": 1.33
+    },
+    "2026-12-01": {
+     "hu_media": 446,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 4.47,
+     "suvpico": 1.81
+    }
+   }
+  },
+  "rib_left_6": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 451,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.71,
+     "suvpico": 1.22
+    },
+    "2026-07-10": {
+     "hu_media": 409,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.16,
+     "suvpico": 0.83
+    },
+    "2026-09-08": {
+     "hu_media": 431,
+     "ml_sobre_umbral": 0.4,
+     "suvmax": 4.79,
+     "suvpico": 2.97
+    },
+    "2026-12-01": {
+     "hu_media": 472,
+     "ml_sobre_umbral": 0.8,
+     "suvmax": 11.12,
+     "suvpico": 5.39
+    }
+   }
+  },
+  "rib_left_7": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 483,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.59,
+     "suvpico": 1.58
+    },
+    "2026-07-10": {
+     "hu_media": 429,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.2,
+     "suvpico": 0.92
+    },
+    "2026-09-08": {
+     "hu_media": 458,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.14,
+     "suvpico": 0.87
+    },
+    "2026-12-01": {
+     "hu_media": 467,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 5.06,
+     "suvpico": 2.89
+    }
+   }
+  },
+  "rib_left_8": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 450,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.89,
+     "suvpico": 1.37
+    },
+    "2026-07-10": {
+     "hu_media": 410,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.02,
+     "suvpico": 0.86
+    },
+    "2026-09-08": {
+     "hu_media": 437,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.05,
+     "suvpico": 0.91
+    },
+    "2026-12-01": {
+     "hu_media": 470,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.83,
+     "suvpico": 1.81
+    }
+   }
+  },
+  "rib_left_9": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 486,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.03,
+     "suvpico": 1.33
+    },
+    "2026-07-10": {
+     "hu_media": 422,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.74,
+     "suvpico": 1.44
+    },
+    "2026-09-08": {
+     "hu_media": 451,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.22,
+     "suvpico": 1.12
+    },
+    "2026-12-01": {
+     "hu_media": 476,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 5.61,
+     "suvpico": 2.55
+    }
+   }
+  },
+  "rib_right_1": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 414,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.02,
+     "suvpico": 1.27
+    },
+    "2026-07-10": {
+     "hu_media": 361,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.09,
+     "suvpico": 0.92
+    },
+    "2026-09-08": {
+     "hu_media": 357,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.17,
+     "suvpico": 1.01
+    },
+    "2026-12-01": {
+     "hu_media": 401,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.59,
+     "suvpico": 1.47
+    }
+   }
+  },
+  "rib_right_10": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 447,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.12,
+     "suvpico": 1.88
+    },
+    "2026-07-10": {
+     "hu_media": 378,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.03,
+     "suvpico": 1.02
+    },
+    "2026-09-08": {
+     "hu_media": 399,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.44,
+     "suvpico": 1.37
+    },
+    "2026-12-01": {
+     "hu_media": 435,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 3.7,
+     "suvpico": 2.67
+    }
+   }
+  },
+  "rib_right_11": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 449,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.07,
+     "suvpico": 1.79
+    },
+    "2026-07-10": {
+     "hu_media": 389,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.03,
+     "suvpico": 1.02
+    },
+    "2026-09-08": {
+     "hu_media": 410,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 0.94,
+     "suvpico": 0.9
+    },
+    "2026-12-01": {
+     "hu_media": 451,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.79,
+     "suvpico": 1.8
+    }
+   }
+  },
+  "rib_right_12": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 422,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.41,
+     "suvpico": 1.17
+    },
+    "2026-07-10": {
+     "hu_media": 357,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 0.83,
+     "suvpico": 0.78
+    },
+    "2026-09-08": {
+     "hu_media": 382,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.43,
+     "suvpico": 1.21
+    },
+    "2026-12-01": {
+     "hu_media": 457,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.12,
+     "suvpico": 1.43
+    }
+   }
+  },
+  "rib_right_2": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 384,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.0,
+     "suvpico": 1.53
+    },
+    "2026-07-10": {
+     "hu_media": 333,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.0,
+     "suvpico": 0.82
+    },
+    "2026-09-08": {
+     "hu_media": 346,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.1,
+     "suvpico": 0.9
+    },
+    "2026-12-01": {
+     "hu_media": 386,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.54,
+     "suvpico": 1.35
+    }
+   }
+  },
+  "rib_right_3": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 403,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.54,
+     "suvpico": 1.58
+    },
+    "2026-07-10": {
+     "hu_media": 350,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 0.78,
+     "suvpico": 0.66
+    },
+    "2026-09-08": {
+     "hu_media": 357,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.34,
+     "suvpico": 1.01
+    },
+    "2026-12-01": {
+     "hu_media": 415,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.56,
+     "suvpico": 1.35
+    }
+   }
+  },
+  "rib_right_4": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 429,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.23,
+     "suvpico": 1.6
+    },
+    "2026-07-10": {
+     "hu_media": 358,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 0.83,
+     "suvpico": 0.7
+    },
+    "2026-09-08": {
+     "hu_media": 379,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.22,
+     "suvpico": 0.88
+    },
+    "2026-12-01": {
+     "hu_media": 432,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.67,
+     "suvpico": 1.41
+    }
+   }
+  },
+  "rib_right_5": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 442,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.59,
+     "suvpico": 1.78
+    },
+    "2026-07-10": {
+     "hu_media": 375,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.3,
+     "suvpico": 0.97
+    },
+    "2026-09-08": {
+     "hu_media": 397,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.21,
+     "suvpico": 0.97
+    },
+    "2026-12-01": {
+     "hu_media": 437,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.9,
+     "suvpico": 1.87
+    }
+   }
+  },
+  "rib_right_6": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 447,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.16,
+     "suvpico": 1.68
+    },
+    "2026-07-10": {
+     "hu_media": 388,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.22,
+     "suvpico": 1.21
+    },
+    "2026-09-08": {
+     "hu_media": 406,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.56,
+     "suvpico": 1.43
+    },
+    "2026-12-01": {
+     "hu_media": 438,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 3.21,
+     "suvpico": 1.88
+    }
+   }
+  },
+  "rib_right_7": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 455,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.23,
+     "suvpico": 1.77
+    },
+    "2026-07-10": {
+     "hu_media": 391,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.47,
+     "suvpico": 1.09
+    },
+    "2026-09-08": {
+     "hu_media": 404,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.85,
+     "suvpico": 1.56
+    },
+    "2026-12-01": {
+     "hu_media": 446,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.62,
+     "suvpico": 1.9
+    }
+   }
+  },
+  "rib_right_8": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 450,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.46,
+     "suvpico": 1.91
+    },
+    "2026-07-10": {
+     "hu_media": 390,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.43,
+     "suvpico": 1.83
+    },
+    "2026-09-08": {
+     "hu_media": 413,
+     "ml_sobre_umbral": 0.2,
+     "suvmax": 3.56,
+     "suvpico": 2.65
+    },
+    "2026-12-01": {
+     "hu_media": 463,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 4.78,
+     "suvpico": 2.63
+    }
+   }
+  },
+  "rib_right_9": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 457,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.16,
+     "suvpico": 1.72
+    },
+    "2026-07-10": {
+     "hu_media": 391,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.12,
+     "suvpico": 1.04
+    },
+    "2026-09-08": {
+     "hu_media": 419,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.61,
+     "suvpico": 1.47
+    },
+    "2026-12-01": {
+     "hu_media": 451,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.86,
+     "suvpico": 1.91
+    }
+   }
+  },
+  "sacrum": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 219,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 4.34,
+     "suvpico": 2.4
+    },
+    "2026-07-10": {
+     "hu_media": 216,
+     "ml_sobre_umbral": 2.9,
+     "suvmax": 3.99,
+     "suvpico": 3.26
+    },
+    "2026-09-08": {
+     "hu_media": 222,
+     "ml_sobre_umbral": 6.4,
+     "suvmax": 7.39,
+     "suvpico": 5.65
+    },
+    "2026-12-01": {
+     "hu_media": 244,
+     "ml_sobre_umbral": 8.7,
+     "suvmax": 10.49,
+     "suvpico": 6.97
+    }
+   }
+  },
+  "scapula_left": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 371,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.83,
+     "suvpico": 1.25
+    },
+    "2026-07-10": {
+     "hu_media": 353,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.32,
+     "suvpico": 1.15
+    },
+    "2026-09-08": {
+     "hu_media": 373,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.52,
+     "suvpico": 1.16
+    },
+    "2026-12-01": {
+     "hu_media": 371,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 5.12,
+     "suvpico": 2.72
+    }
+   }
+  },
+  "scapula_right": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 411,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.95,
+     "suvpico": 1.68
+    },
+    "2026-07-10": {
+     "hu_media": 368,
+     "ml_sobre_umbral": 0.3,
+     "suvmax": 2.88,
+     "suvpico": 2.3
+    },
+    "2026-09-08": {
+     "hu_media": 401,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 3.28,
+     "suvpico": 2.45
+    },
+    "2026-12-01": {
+     "hu_media": 406,
+     "ml_sobre_umbral": 0.9,
+     "suvmax": 9.24,
+     "suvpico": 4.71
+    }
+   }
+  },
+  "skull": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 779,
+     "ml_sobre_umbral": 2.2,
+     "suvmax": 19.91,
+     "suvpico": 9.22
+    },
+    "2026-07-10": {
+     "hu_media": 756,
+     "ml_sobre_umbral": 14.1,
+     "suvmax": 7.8,
+     "suvpico": 6.6
+    },
+    "2026-09-08": {
+     "hu_media": 741,
+     "ml_sobre_umbral": 9.3,
+     "suvmax": 7.61,
+     "suvpico": 6.45
+    },
+    "2026-12-01": {
+     "hu_media": 612,
+     "ml_sobre_umbral": 3.1,
+     "suvmax": 20.52,
+     "suvpico": 8.17
+    }
+   },
+   "no_fiable": true
+  },
+  "sternum": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 197,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.3,
+     "suvpico": 1.88
+    },
+    "2026-07-10": {
+     "hu_media": 184,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.48,
+     "suvpico": 1.19
+    },
+    "2026-09-08": {
+     "hu_media": 182,
+     "ml_sobre_umbral": 0.6,
+     "suvmax": 5.14,
+     "suvpico": 3.41
+    },
+    "2026-12-01": {
+     "hu_media": 223,
+     "ml_sobre_umbral": 3.4,
+     "suvmax": 10.41,
+     "suvpico": 6.15
+    }
+   }
+  },
+  "vertebrae_C1": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 531,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.34,
+     "suvpico": 1.74
+    },
+    "2026-07-10": {
+     "hu_media": 484,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.39,
+     "suvpico": 2.11
+    },
+    "2026-09-08": {
+     "hu_media": 455,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.93,
+     "suvpico": 2.38
+    },
+    "2026-12-01": {
+     "hu_media": 492,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 6.47,
+     "suvpico": 3.39
+    }
+   }
+  },
+  "vertebrae_C2": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 472,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 3.03,
+     "suvpico": 2.02
+    },
+    "2026-07-10": {
+     "hu_media": 433,
+     "ml_sobre_umbral": 0.4,
+     "suvmax": 2.85,
+     "suvpico": 2.29
+    },
+    "2026-09-08": {
+     "hu_media": 425,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 3.33,
+     "suvpico": 2.59
+    },
+    "2026-12-01": {
+     "hu_media": 491,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 6.03,
+     "suvpico": 2.87
+    }
+   }
+  },
+  "vertebrae_C3": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 433,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.43,
+     "suvpico": 1.96
+    },
+    "2026-07-10": {
+     "hu_media": 400,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.36,
+     "suvpico": 1.91
+    },
+    "2026-09-08": {
+     "hu_media": 386,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.94,
+     "suvpico": 2.35
+    },
+    "2026-12-01": {
+     "hu_media": 466,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 3.65,
+     "suvpico": 2.41
+    }
+   }
+  },
+  "vertebrae_C4": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 456,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.48,
+     "suvpico": 2.12
+    },
+    "2026-07-10": {
+     "hu_media": 407,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.17,
+     "suvpico": 1.87
+    },
+    "2026-09-08": {
+     "hu_media": 403,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.14,
+     "suvpico": 1.91
+    },
+    "2026-12-01": {
+     "hu_media": 459,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 5.11,
+     "suvpico": 2.85
+    }
+   }
+  },
+  "vertebrae_C5": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 491,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.65,
+     "suvpico": 2.01
+    },
+    "2026-07-10": {
+     "hu_media": 479,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.19,
+     "suvpico": 1.81
+    },
+    "2026-09-08": {
+     "hu_media": 427,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.42,
+     "suvpico": 2.04
+    },
+    "2026-12-01": {
+     "hu_media": 484,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 6.75,
+     "suvpico": 2.87
+    }
+   }
+  },
+  "vertebrae_C6": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 405,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.8,
+     "suvpico": 2.81
+    },
+    "2026-07-10": {
+     "hu_media": 400,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.95,
+     "suvpico": 1.7
+    },
+    "2026-09-08": {
+     "hu_media": 366,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.37,
+     "suvpico": 2.03
+    },
+    "2026-12-01": {
+     "hu_media": 411,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 3.82,
+     "suvpico": 3.07
+    }
+   }
+  },
+  "vertebrae_C7": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 315,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 3.05,
+     "suvpico": 2.18
+    },
+    "2026-07-10": {
+     "hu_media": 330,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.07,
+     "suvpico": 1.94
+    },
+    "2026-09-08": {
+     "hu_media": 322,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.87,
+     "suvpico": 2.46
+    },
+    "2026-12-01": {
+     "hu_media": 351,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 3.79,
+     "suvpico": 2.8
+    }
+   }
+  },
+  "vertebrae_L1": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 513,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 6.84,
+     "suvpico": 3.07
+    },
+    "2026-07-10": {
+     "hu_media": 489,
+     "ml_sobre_umbral": 2.0,
+     "suvmax": 3.25,
+     "suvpico": 2.67
+    },
+    "2026-09-08": {
+     "hu_media": 481,
+     "ml_sobre_umbral": 5.2,
+     "suvmax": 6.06,
+     "suvpico": 4.54
+    },
+    "2026-12-01": {
+     "hu_media": 497,
+     "ml_sobre_umbral": 8.6,
+     "suvmax": 10.12,
+     "suvpico": 6.41
+    }
+   }
+  },
+  "vertebrae_L2": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 399,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.3,
+     "suvpico": 1.78
+    },
+    "2026-07-10": {
+     "hu_media": 384,
+     "ml_sobre_umbral": 0.7,
+     "suvmax": 3.11,
+     "suvpico": 2.51
+    },
+    "2026-09-08": {
+     "hu_media": 396,
+     "ml_sobre_umbral": 11.0,
+     "suvmax": 7.49,
+     "suvpico": 6.0
+    },
+    "2026-12-01": {
+     "hu_media": 473,
+     "ml_sobre_umbral": 3.5,
+     "suvmax": 10.99,
+     "suvpico": 5.98
+    }
+   }
+  },
+  "vertebrae_L3": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 514,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.94,
+     "suvpico": 1.87
+    },
+    "2026-07-10": {
+     "hu_media": 484,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.26,
+     "suvpico": 1.11
+    },
+    "2026-09-08": {
+     "hu_media": 495,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.83,
+     "suvpico": 1.47
+    },
+    "2026-12-01": {
+     "hu_media": 497,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 4.37,
+     "suvpico": 2.92
+    }
+   }
+  },
+  "vertebrae_L4": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 361,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.86,
+     "suvpico": 1.77
+    },
+    "2026-07-10": {
+     "hu_media": 345,
+     "ml_sobre_umbral": 1.3,
+     "suvmax": 4.57,
+     "suvpico": 3.14
+    },
+    "2026-09-08": {
+     "hu_media": 352,
+     "ml_sobre_umbral": 2.4,
+     "suvmax": 5.48,
+     "suvpico": 4.29
+    },
+    "2026-12-01": {
+     "hu_media": 397,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 6.26,
+     "suvpico": 3.57
+    }
+   }
+  },
+  "vertebrae_L5": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 615,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 5.82,
+     "suvpico": 3.24
+    },
+    "2026-07-10": {
+     "hu_media": 609,
+     "ml_sobre_umbral": 9.4,
+     "suvmax": 4.41,
+     "suvpico": 3.62
+    },
+    "2026-09-08": {
+     "hu_media": 624,
+     "ml_sobre_umbral": 11.3,
+     "suvmax": 5.75,
+     "suvpico": 4.51
+    },
+    "2026-12-01": {
+     "hu_media": 673,
+     "ml_sobre_umbral": 1.4,
+     "suvmax": 7.33,
+     "suvpico": 4.7
+    }
+   }
+  },
+  "vertebrae_S1": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 342,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.91,
+     "suvpico": 1.48
+    },
+    "2026-07-10": {
+     "hu_media": 338,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.6,
+     "suvpico": 2.3
+    },
+    "2026-09-08": {
+     "hu_media": 343,
+     "ml_sobre_umbral": 1.9,
+     "suvmax": 5.09,
+     "suvpico": 3.95
+    },
+    "2026-12-01": {
+     "hu_media": 371,
+     "ml_sobre_umbral": 3.1,
+     "suvmax": 10.31,
+     "suvpico": 6.95
+    }
+   }
+  },
+  "vertebrae_T1": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 351,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 6.97,
+     "suvpico": 2.96
+    },
+    "2026-07-10": {
+     "hu_media": 371,
+     "ml_sobre_umbral": 1.2,
+     "suvmax": 3.28,
+     "suvpico": 2.69
+    },
+    "2026-09-08": {
+     "hu_media": 354,
+     "ml_sobre_umbral": 1.3,
+     "suvmax": 3.92,
+     "suvpico": 3.28
+    },
+    "2026-12-01": {
+     "hu_media": 461,
+     "ml_sobre_umbral": 0.7,
+     "suvmax": 7.41,
+     "suvpico": 4.32
+    }
+   }
+  },
+  "vertebrae_T10": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 349,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.63,
+     "suvpico": 1.57
+    },
+    "2026-07-10": {
+     "hu_media": 310,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.78,
+     "suvpico": 1.82
+    },
+    "2026-09-08": {
+     "hu_media": 319,
+     "ml_sobre_umbral": 0.2,
+     "suvmax": 3.4,
+     "suvpico": 2.62
+    },
+    "2026-12-01": {
+     "hu_media": 329,
+     "ml_sobre_umbral": 1.0,
+     "suvmax": 6.69,
+     "suvpico": 4.57
+    }
+   }
+  },
+  "vertebrae_T11": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 459,
+     "ml_sobre_umbral": 3.4,
+     "suvmax": 7.37,
+     "suvpico": 5.73
+    },
+    "2026-07-10": {
+     "hu_media": 436,
+     "ml_sobre_umbral": 7.6,
+     "suvmax": 4.08,
+     "suvpico": 3.65
+    },
+    "2026-09-08": {
+     "hu_media": 506,
+     "ml_sobre_umbral": 2.6,
+     "suvmax": 3.93,
+     "suvpico": 3.47
+    },
+    "2026-12-01": {
+     "hu_media": 531,
+     "ml_sobre_umbral": 1.2,
+     "suvmax": 6.74,
+     "suvpico": 3.92
+    }
+   }
+  },
+  "vertebrae_T12": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 355,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 3.54,
+     "suvpico": 2.39
+    },
+    "2026-07-10": {
+     "hu_media": 340,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.41,
+     "suvpico": 2.02
+    },
+    "2026-09-08": {
+     "hu_media": 339,
+     "ml_sobre_umbral": 1.3,
+     "suvmax": 4.09,
+     "suvpico": 3.15
+    },
+    "2026-12-01": {
+     "hu_media": 361,
+     "ml_sobre_umbral": 1.3,
+     "suvmax": 7.33,
+     "suvpico": 4.71
+    }
+   }
+  },
+  "vertebrae_T2": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 318,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.83,
+     "suvpico": 1.97
+    },
+    "2026-07-10": {
+     "hu_media": 315,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.63,
+     "suvpico": 1.43
+    },
+    "2026-09-08": {
+     "hu_media": 310,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.72,
+     "suvpico": 2.26
+    },
+    "2026-12-01": {
+     "hu_media": 343,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 4.79,
+     "suvpico": 2.72
+    }
+   }
+  },
+  "vertebrae_T3": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 352,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 3.01,
+     "suvpico": 2.42
+    },
+    "2026-07-10": {
+     "hu_media": 340,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.75,
+     "suvpico": 1.54
+    },
+    "2026-09-08": {
+     "hu_media": 341,
+     "ml_sobre_umbral": 0.6,
+     "suvmax": 3.83,
+     "suvpico": 2.98
+    },
+    "2026-12-01": {
+     "hu_media": 384,
+     "ml_sobre_umbral": 0.4,
+     "suvmax": 6.54,
+     "suvpico": 3.55
+    }
+   }
+  },
+  "vertebrae_T4": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 411,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 3.88,
+     "suvpico": 2.62
+    },
+    "2026-07-10": {
+     "hu_media": 390,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.33,
+     "suvpico": 2.1
+    },
+    "2026-09-08": {
+     "hu_media": 402,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 3.16,
+     "suvpico": 2.95
+    },
+    "2026-12-01": {
+     "hu_media": 415,
+     "ml_sobre_umbral": 0.4,
+     "suvmax": 6.86,
+     "suvpico": 3.55
+    }
+   }
+  },
+  "vertebrae_T5": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 367,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.97,
+     "suvpico": 2.27
+    },
+    "2026-07-10": {
+     "hu_media": 343,
+     "ml_sobre_umbral": 2.4,
+     "suvmax": 3.8,
+     "suvpico": 3.13
+    },
+    "2026-09-08": {
+     "hu_media": 347,
+     "ml_sobre_umbral": 3.8,
+     "suvmax": 6.01,
+     "suvpico": 4.83
+    },
+    "2026-12-01": {
+     "hu_media": 390,
+     "ml_sobre_umbral": 0.4,
+     "suvmax": 5.81,
+     "suvpico": 3.77
+    }
+   }
+  },
+  "vertebrae_T6": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 313,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.51,
+     "suvpico": 1.96
+    },
+    "2026-07-10": {
+     "hu_media": 292,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.99,
+     "suvpico": 1.79
+    },
+    "2026-09-08": {
+     "hu_media": 297,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.42,
+     "suvpico": 2.07
+    },
+    "2026-12-01": {
+     "hu_media": 313,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 4.68,
+     "suvpico": 2.65
+    }
+   }
+  },
+  "vertebrae_T7": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 323,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.61,
+     "suvpico": 2.49
+    },
+    "2026-07-10": {
+     "hu_media": 295,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.28,
+     "suvpico": 1.99
+    },
+    "2026-09-08": {
+     "hu_media": 313,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 3.2,
+     "suvpico": 2.62
+    },
+    "2026-12-01": {
+     "hu_media": 337,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 5.62,
+     "suvpico": 3.33
+    }
+   }
+  },
+  "vertebrae_T8": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 381,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.91,
+     "suvpico": 1.86
+    },
+    "2026-07-10": {
+     "hu_media": 342,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.66,
+     "suvpico": 1.42
+    },
+    "2026-09-08": {
+     "hu_media": 361,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.91,
+     "suvpico": 1.64
+    },
+    "2026-12-01": {
+     "hu_media": 381,
+     "ml_sobre_umbral": 0.1,
+     "suvmax": 4.98,
+     "suvpico": 3.33
+    }
+   }
+  },
+  "vertebrae_T9": {
+   "fechas": {
+    "2026-03-24": {
+     "hu_media": 530,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 2.01,
+     "suvpico": 1.53
+    },
+    "2026-07-10": {
+     "hu_media": 482,
+     "ml_sobre_umbral": 0.0,
+     "suvmax": 1.91,
+     "suvpico": 1.47
+    },
+    "2026-09-08": {
+     "hu_media": 505,
+     "ml_sobre_umbral": 2.6,
+     "suvmax": 7.02,
+     "suvpico": 4.97
+    },
+    "2026-12-01": {
+     "hu_media": 551,
+     "ml_sobre_umbral": 0.3,
+     "suvmax": 5.15,
+     "suvpico": 3.17
+    }
+   }
+  }
+ },
+ "focos": {
+  "2026-03-24": [
+   {
+    "hueso": "skull",
+    "hu_media": 481,
+    "no_fiable": true,
+    "ml": 0.4,
+    "suvmax": 19.91,
+    "suvpico": 9.22
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 390,
+    "no_fiable": true,
+    "ml": 0.3,
+    "suvmax": 14.71,
+    "suvpico": 6.45
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 393,
+    "no_fiable": true,
+    "ml": 1.2,
+    "suvmax": 10.34,
+    "suvpico": 6.6
+   },
+   {
+    "hueso": "femur_right",
+    "hu_media": 272,
+    "ml": 2.1,
+    "suvmax": 9.43,
+    "suvpico": 5.94
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 342,
+    "ml": 0.9,
+    "suvmax": 7.71,
+    "suvpico": 5.26
+   },
+   {
+    "hueso": "vertebrae_T11",
+    "hu_media": 437,
+    "ml": 3.4,
+    "suvmax": 7.37,
+    "suvpico": 5.73
+   }
+  ],
+  "2026-07-10": [
+   {
+    "hueso": "skull",
+    "hu_media": 1133,
+    "no_fiable": true,
+    "ml": 4.4,
+    "suvmax": 7.8,
+    "suvpico": 6.6
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 1127,
+    "no_fiable": true,
+    "ml": 0.6,
+    "suvmax": 6.93,
+    "suvpico": 5.89
+   },
+   {
+    "hueso": "femur_right",
+    "hu_media": 324,
+    "ml": 29.2,
+    "suvmax": 6.45,
+    "suvpico": 5.48
+   },
+   {
+    "hueso": "femur_left",
+    "hu_media": 201,
+    "ml": 2.5,
+    "suvmax": 5.48,
+    "suvpico": 3.97
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 946,
+    "no_fiable": true,
+    "ml": 0.4,
+    "suvmax": 5.17,
+    "suvpico": 5.19
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 944,
+    "no_fiable": true,
+    "ml": 0.2,
+    "suvmax": 5.1,
+    "suvpico": 4.76
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 405,
+    "no_fiable": true,
+    "ml": 0.3,
+    "suvmax": 4.88,
+    "suvpico": 4.3
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 357,
+    "ml": 5.3,
+    "suvmax": 4.57,
+    "suvpico": 3.83
+   },
+   {
+    "hueso": "vertebrae_L4",
+    "hu_media": 209,
+    "ml": 1.3,
+    "suvmax": 4.57,
+    "suvpico": 3.14
+   },
+   {
+    "hueso": "vertebrae_L5",
+    "hu_media": 546,
+    "ml": 2.9,
+    "suvmax": 4.41,
+    "suvpico": 3.26
+   },
+   {
+    "hueso": "vertebrae_T11",
+    "hu_media": 494,
+    "ml": 7.6,
+    "suvmax": 4.08,
+    "suvpico": 3.65
+   },
+   {
+    "hueso": "vertebrae_L5",
+    "hu_media": 512,
+    "ml": 5.8,
+    "suvmax": 4.08,
+    "suvpico": 3.62
+   },
+   {
+    "hueso": "sacrum",
+    "hu_media": 343,
+    "ml": 2.6,
+    "suvmax": 3.99,
+    "suvpico": 3.26
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 1221,
+    "no_fiable": true,
+    "ml": 0.3,
+    "suvmax": 3.96,
+    "suvpico": 3.55
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 407,
+    "ml": 16.6,
+    "suvmax": 3.92,
+    "suvpico": 3.33
+   },
+   {
+    "hueso": "hip_left",
+    "hu_media": 483,
+    "ml": 2.0,
+    "suvmax": 3.84,
+    "suvpico": 3.0
+   },
+   {
+    "hueso": "vertebrae_T5",
+    "hu_media": 530,
+    "ml": 2.4,
+    "suvmax": 3.8,
+    "suvpico": 3.13
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 466,
+    "no_fiable": true,
+    "ml": 1.7,
+    "suvmax": 3.45,
+    "suvpico": 2.95
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 515,
+    "no_fiable": true,
+    "ml": 0.4,
+    "suvmax": 3.31,
+    "suvpico": 2.48
+   },
+   {
+    "hueso": "vertebrae_T1",
+    "hu_media": 442,
+    "ml": 1.2,
+    "suvmax": 3.28,
+    "suvpico": 2.69
+   },
+   {
+    "hueso": "vertebrae_L1",
+    "hu_media": 486,
+    "ml": 2.0,
+    "suvmax": 3.25,
+    "suvpico": 2.67
+   },
+   {
+    "hueso": "sacrum",
+    "hu_media": 172,
+    "ml": 0.3,
+    "suvmax": 3.23,
+    "suvpico": 2.16
+   },
+   {
+    "hueso": "vertebrae_L2",
+    "hu_media": 461,
+    "ml": 0.7,
+    "suvmax": 3.11,
+    "suvpico": 2.51
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 242,
+    "ml": 0.3,
+    "suvmax": 3.05,
+    "suvpico": 2.29
+   },
+   {
+    "hueso": "vertebrae_L5",
+    "hu_media": 947,
+    "ml": 0.6,
+    "suvmax": 2.95,
+    "suvpico": 2.45
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 1003,
+    "no_fiable": true,
+    "ml": 0.2,
+    "suvmax": 2.92,
+    "suvpico": 2.23
+   },
+   {
+    "hueso": "hip_left",
+    "hu_media": 514,
+    "ml": 0.5,
+    "suvmax": 2.88,
+    "suvpico": 2.34
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 1230,
+    "no_fiable": true,
+    "ml": 0.3,
+    "suvmax": 2.86,
+    "suvpico": 2.34
+   },
+   {
+    "hueso": "vertebrae_C2",
+    "hu_media": 675,
+    "ml": 0.4,
+    "suvmax": 2.85,
+    "suvpico": 2.29
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 1185,
+    "no_fiable": true,
+    "ml": 0.3,
+    "suvmax": 2.73,
+    "suvpico": 2.12
+   }
+  ],
+  "2026-09-08": [
+   {
+    "hueso": "skull",
+    "hu_media": 1099,
+    "no_fiable": true,
+    "ml": 1.7,
+    "suvmax": 7.61,
+    "suvpico": 6.45
+   },
+   {
+    "hueso": "vertebrae_L2",
+    "hu_media": 327,
+    "ml": 11.0,
+    "suvmax": 7.49,
+    "suvpico": 6.0
+   },
+   {
+    "hueso": "sacrum",
+    "hu_media": 180,
+    "ml": 4.5,
+    "suvmax": 7.39,
+    "suvpico": 5.65
+   },
+   {
+    "hueso": "vertebrae_T9",
+    "hu_media": 401,
+    "ml": 2.0,
+    "suvmax": 7.02,
+    "suvpico": 4.97
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 1112,
+    "no_fiable": true,
+    "ml": 1.3,
+    "suvmax": 6.92,
+    "suvpico": 5.7
+   },
+   {
+    "hueso": "femur_left",
+    "hu_media": 240,
+    "ml": 6.3,
+    "suvmax": 6.84,
+    "suvpico": 5.57
+   },
+   {
+    "hueso": "femur_right",
+    "hu_media": 274,
+    "ml": 22.9,
+    "suvmax": 6.81,
+    "suvpico": 6.1
+   },
+   {
+    "hueso": "hip_left",
+    "hu_media": 406,
+    "ml": 5.4,
+    "suvmax": 6.73,
+    "suvpico": 5.45
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 436,
+    "no_fiable": true,
+    "ml": 0.5,
+    "suvmax": 6.4,
+    "suvpico": 5.42
+   },
+   {
+    "hueso": "femur_left",
+    "hu_media": 114,
+    "ml": 2.5,
+    "suvmax": 6.28,
+    "suvpico": 4.52
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 306,
+    "ml": 20.1,
+    "suvmax": 6.17,
+    "suvpico": 5.3
+   },
+   {
+    "hueso": "vertebrae_L1",
+    "hu_media": 369,
+    "ml": 4.8,
+    "suvmax": 6.06,
+    "suvpico": 4.54
+   },
+   {
+    "hueso": "vertebrae_T5",
+    "hu_media": 384,
+    "ml": 3.8,
+    "suvmax": 6.01,
+    "suvpico": 4.83
+   },
+   {
+    "hueso": "vertebrae_L5",
+    "hu_media": 586,
+    "ml": 10.8,
+    "suvmax": 5.75,
+    "suvpico": 4.51
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 362,
+    "ml": 22.9,
+    "suvmax": 5.54,
+    "suvpico": 4.58
+   },
+   {
+    "hueso": "vertebrae_L4",
+    "hu_media": 178,
+    "ml": 2.0,
+    "suvmax": 5.48,
+    "suvpico": 4.29
+   },
+   {
+    "hueso": "hip_left",
+    "hu_media": 420,
+    "ml": 2.0,
+    "suvmax": 5.35,
+    "suvpico": 4.18
+   },
+   {
+    "hueso": "hip_left",
+    "hu_media": 319,
+    "ml": 2.2,
+    "suvmax": 5.16,
+    "suvpico": 4.03
+   },
+   {
+    "hueso": "sternum",
+    "hu_media": 165,
+    "ml": 0.6,
+    "suvmax": 5.14,
+    "suvpico": 3.41
+   },
+   {
+    "hueso": "rib_left_6",
+    "hu_media": 216,
+    "ml": 0.4,
+    "suvmax": 4.79,
+    "suvpico": 2.97
+   },
+   {
+    "hueso": "hip_left",
+    "hu_media": 260,
+    "ml": 2.7,
+    "suvmax": 4.75,
+    "suvpico": 3.81
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 836,
+    "no_fiable": true,
+    "ml": 3.0,
+    "suvmax": 4.55,
+    "suvpico": 3.71
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 264,
+    "ml": 0.7,
+    "suvmax": 4.47,
+    "suvpico": 2.99
+   },
+   {
+    "hueso": "hip_left",
+    "hu_media": 403,
+    "ml": 3.7,
+    "suvmax": 4.47,
+    "suvpico": 3.81
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 515,
+    "no_fiable": true,
+    "ml": 0.6,
+    "suvmax": 4.45,
+    "suvpico": 3.52
+   },
+   {
+    "hueso": "sacrum",
+    "hu_media": 249,
+    "ml": 2.7,
+    "suvmax": 4.34,
+    "suvpico": 3.5
+   },
+   {
+    "hueso": "vertebrae_S1",
+    "hu_media": 264,
+    "ml": 1.1,
+    "suvmax": 4.2,
+    "suvpico": 3.4
+   },
+   {
+    "hueso": "femur_right",
+    "hu_media": 199,
+    "ml": 2.5,
+    "suvmax": 4.17,
+    "suvpico": 3.54
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 497,
+    "ml": 0.6,
+    "suvmax": 4.12,
+    "suvpico": 2.95
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 275,
+    "ml": 0.9,
+    "suvmax": 4.1,
+    "suvpico": 3.09
+   },
+   {
+    "hueso": "vertebrae_T12",
+    "hu_media": 284,
+    "ml": 1.3,
+    "suvmax": 4.09,
+    "suvpico": 3.15
+   },
+   {
+    "hueso": "hip_left",
+    "hu_media": 412,
+    "ml": 0.8,
+    "suvmax": 4.07,
+    "suvpico": 3.06
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 283,
+    "ml": 0.5,
+    "suvmax": 4.01,
+    "suvpico": 3.0
+   },
+   {
+    "hueso": "femur_left",
+    "hu_media": 280,
+    "ml": 0.4,
+    "suvmax": 4.0,
+    "suvpico": 2.8
+   },
+   {
+    "hueso": "vertebrae_T11",
+    "hu_media": 586,
+    "ml": 2.6,
+    "suvmax": 3.93,
+    "suvpico": 3.47
+   },
+   {
+    "hueso": "vertebrae_T1",
+    "hu_media": 347,
+    "ml": 1.3,
+    "suvmax": 3.92,
+    "suvpico": 3.28
+   },
+   {
+    "hueso": "hip_left",
+    "hu_media": 492,
+    "ml": 0.8,
+    "suvmax": 3.88,
+    "suvpico": 3.01
+   },
+   {
+    "hueso": "vertebrae_L4",
+    "hu_media": 188,
+    "ml": 0.4,
+    "suvmax": 3.86,
+    "suvpico": 2.77
+   },
+   {
+    "hueso": "vertebrae_T3",
+    "hu_media": 406,
+    "ml": 0.6,
+    "suvmax": 3.83,
+    "suvpico": 2.98
+   },
+   {
+    "hueso": "vertebrae_T9",
+    "hu_media": 265,
+    "ml": 0.3,
+    "suvmax": 3.81,
+    "suvpico": 2.83
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 332,
+    "no_fiable": true,
+    "ml": 0.8,
+    "suvmax": 3.69,
+    "suvpico": 3.18
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 301,
+    "ml": 0.5,
+    "suvmax": 3.62,
+    "suvpico": 2.86
+   },
+   {
+    "hueso": "femur_left",
+    "hu_media": 212,
+    "ml": 0.5,
+    "suvmax": 3.56,
+    "suvpico": 2.96
+   },
+   {
+    "hueso": "vertebrae_L1",
+    "hu_media": 416,
+    "ml": 0.5,
+    "suvmax": 3.45,
+    "suvpico": 2.79
+   },
+   {
+    "hueso": "vertebrae_T9",
+    "hu_media": 561,
+    "ml": 0.3,
+    "suvmax": 3.43,
+    "suvpico": 2.68
+   },
+   {
+    "hueso": "vertebrae_T10",
+    "hu_media": 317,
+    "ml": 0.2,
+    "suvmax": 3.4,
+    "suvpico": 2.51
+   },
+   {
+    "hueso": "vertebrae_L5",
+    "hu_media": 918,
+    "ml": 0.5,
+    "suvmax": 3.29,
+    "suvpico": 2.93
+   }
+  ],
+  "2026-12-01": [
+   {
+    "hueso": "skull",
+    "hu_media": 504,
+    "no_fiable": true,
+    "ml": 0.5,
+    "suvmax": 20.52,
+    "suvpico": 8.17
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 377,
+    "ml": 2.4,
+    "suvmax": 13.24,
+    "suvpico": 6.16
+   },
+   {
+    "hueso": "hip_left",
+    "hu_media": 388,
+    "ml": 16.3,
+    "suvmax": 13.21,
+    "suvpico": 7.66
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 560,
+    "no_fiable": true,
+    "ml": 0.5,
+    "suvmax": 11.25,
+    "suvpico": 6.6
+   },
+   {
+    "hueso": "rib_left_6",
+    "hu_media": 383,
+    "ml": 0.8,
+    "suvmax": 11.12,
+    "suvpico": 5.39
+   },
+   {
+    "hueso": "vertebrae_L2",
+    "hu_media": 444,
+    "ml": 1.5,
+    "suvmax": 10.99,
+    "suvpico": 5.98
+   },
+   {
+    "hueso": "sacrum",
+    "hu_media": 256,
+    "ml": 7.0,
+    "suvmax": 10.49,
+    "suvpico": 6.97
+   },
+   {
+    "hueso": "sternum",
+    "hu_media": 222,
+    "ml": 0.3,
+    "suvmax": 10.41,
+    "suvpico": 4.34
+   },
+   {
+    "hueso": "femur_left",
+    "hu_media": 272,
+    "ml": 2.0,
+    "suvmax": 10.4,
+    "suvpico": 7.51
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 420,
+    "ml": 1.5,
+    "suvmax": 10.35,
+    "suvpico": 5.22
+   },
+   {
+    "hueso": "vertebrae_L1",
+    "hu_media": 487,
+    "ml": 8.2,
+    "suvmax": 10.12,
+    "suvpico": 6.41
+   },
+   {
+    "hueso": "rib_left_11",
+    "hu_media": 217,
+    "ml": 0.4,
+    "suvmax": 9.75,
+    "suvpico": 3.36
+   },
+   {
+    "hueso": "vertebrae_S1",
+    "hu_media": 678,
+    "ml": 0.3,
+    "suvmax": 9.53,
+    "suvpico": 3.65
+   },
+   {
+    "hueso": "scapula_right",
+    "hu_media": 308,
+    "ml": 0.6,
+    "suvmax": 9.24,
+    "suvpico": 4.71
+   },
+   {
+    "hueso": "femur_left",
+    "hu_media": 301,
+    "ml": 3.4,
+    "suvmax": 9.24,
+    "suvpico": 6.61
+   },
+   {
+    "hueso": "sternum",
+    "hu_media": 285,
+    "ml": 3.1,
+    "suvmax": 8.99,
+    "suvpico": 6.15
+   },
+   {
+    "hueso": "femur_right",
+    "hu_media": 263,
+    "ml": 32.3,
+    "suvmax": 8.9,
+    "suvpico": 6.75
+   },
+   {
+    "hueso": "hip_left",
+    "hu_media": 287,
+    "ml": 3.4,
+    "suvmax": 8.77,
+    "suvpico": 6.69
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 269,
+    "ml": 2.4,
+    "suvmax": 8.55,
+    "suvpico": 5.88
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 189,
+    "ml": 0.6,
+    "suvmax": 8.55,
+    "suvpico": 4.8
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 328,
+    "ml": 2.4,
+    "suvmax": 8.42,
+    "suvpico": 5.41
+   },
+   {
+    "hueso": "vertebrae_S1",
+    "hu_media": 356,
+    "ml": 1.5,
+    "suvmax": 8.14,
+    "suvpico": 5.2
+   },
+   {
+    "hueso": "sacrum",
+    "hu_media": 245,
+    "ml": 2.8,
+    "suvmax": 8.11,
+    "suvpico": 5.63
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 278,
+    "ml": 0.8,
+    "suvmax": 8.09,
+    "suvpico": 4.16
+   },
+   {
+    "hueso": "femur_left",
+    "hu_media": 271,
+    "ml": 1.6,
+    "suvmax": 7.94,
+    "suvpico": 5.13
+   },
+   {
+    "hueso": "hip_left",
+    "hu_media": 301,
+    "ml": 0.8,
+    "suvmax": 7.53,
+    "suvpico": 4.32
+   },
+   {
+    "hueso": "hip_left",
+    "hu_media": 440,
+    "ml": 0.3,
+    "suvmax": 7.42,
+    "suvpico": 3.75
+   },
+   {
+    "hueso": "vertebrae_T1",
+    "hu_media": 601,
+    "ml": 0.7,
+    "suvmax": 7.41,
+    "suvpico": 4.32
+   },
+   {
+    "hueso": "vertebrae_L5",
+    "hu_media": 480,
+    "ml": 0.3,
+    "suvmax": 7.33,
+    "suvpico": 4.7
+   },
+   {
+    "hueso": "vertebrae_T12",
+    "hu_media": 483,
+    "ml": 1.3,
+    "suvmax": 7.33,
+    "suvpico": 4.71
+   },
+   {
+    "hueso": "vertebrae_L2",
+    "hu_media": 408,
+    "ml": 1.9,
+    "suvmax": 7.16,
+    "suvpico": 5.3
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 222,
+    "no_fiable": true,
+    "ml": 0.3,
+    "suvmax": 7.07,
+    "suvpico": 5.11
+   },
+   {
+    "hueso": "vertebrae_L5",
+    "hu_media": 368,
+    "ml": 0.4,
+    "suvmax": 7.04,
+    "suvpico": 4.02
+   },
+   {
+    "hueso": "humerus_right",
+    "hu_media": 69,
+    "ml": 0.3,
+    "suvmax": 7.03,
+    "suvpico": 3.86
+   },
+   {
+    "hueso": "vertebrae_T4",
+    "hu_media": 467,
+    "ml": 0.3,
+    "suvmax": 6.86,
+    "suvpico": 3.55
+   },
+   {
+    "hueso": "vertebrae_T11",
+    "hu_media": 411,
+    "ml": 0.4,
+    "suvmax": 6.74,
+    "suvpico": 3.92
+   },
+   {
+    "hueso": "vertebrae_T10",
+    "hu_media": 331,
+    "ml": 1.0,
+    "suvmax": 6.69,
+    "suvpico": 4.57
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 233,
+    "ml": 0.4,
+    "suvmax": 6.67,
+    "suvpico": 4.49
+   },
+   {
+    "hueso": "vertebrae_L1",
+    "hu_media": 422,
+    "ml": 0.2,
+    "suvmax": 6.65,
+    "suvpico": 3.56
+   },
+   {
+    "hueso": "scapula_right",
+    "hu_media": 291,
+    "ml": 0.2,
+    "suvmax": 6.53,
+    "suvpico": 2.77
+   },
+   {
+    "hueso": "skull",
+    "hu_media": 314,
+    "no_fiable": true,
+    "ml": 0.2,
+    "suvmax": 6.36,
+    "suvpico": 3.79
+   },
+   {
+    "hueso": "vertebrae_T11",
+    "hu_media": 731,
+    "ml": 0.2,
+    "suvmax": 6.2,
+    "suvpico": 3.62
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 437,
+    "ml": 0.9,
+    "suvmax": 6.15,
+    "suvpico": 4.03
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 349,
+    "ml": 0.4,
+    "suvmax": 6.11,
+    "suvpico": 3.8
+   },
+   {
+    "hueso": "vertebrae_L5",
+    "hu_media": 292,
+    "ml": 0.4,
+    "suvmax": 6.01,
+    "suvpico": 3.6
+   },
+   {
+    "hueso": "vertebrae_T11",
+    "hu_media": 449,
+    "ml": 0.5,
+    "suvmax": 5.82,
+    "suvpico": 3.87
+   },
+   {
+    "hueso": "hip_right",
+    "hu_media": 376,
+    "ml": 0.7,
+    "suvmax": 5.78,
+    "suvpico": 4.22
+   },
+   {
+    "hueso": "vertebrae_T3",
+    "hu_media": 480,
+    "ml": 0.2,
+    "suvmax": 5.63,
+    "suvpico": 3.53
+   },
+   {
+    "hueso": "femur_left",
+    "hu_media": 300,
+    "ml": 0.5,
+    "suvmax": 5.54,
+    "suvpico": 4.37
+   }
+  ]
+ },
+ "avisos": [
+  "Medidas automáticas sobre la imagen; no son un informe.",
+  "Solo son comparables las fechas del mismo grupo.",
+  "Captación (SUV, ml) y densidad (HU) son cosas distintas.",
+  "Un foco no tiene identidad entre fechas."
+ ]
+}
