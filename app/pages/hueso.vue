@@ -46,7 +46,7 @@ const notaPrueba = computed(() => {
   const c = companeras(fecha.value)
   return c.length
     ? L(`Hecho en el mismo equipo que el del ${c.map(corta).join(', ')}: entre ellos sí se compara.`, `Done on the same scanner as the ${c.map(corta).join(', ')} one: those can be compared.`)
-    : L('Es el único de su equipo: sus cifras se leen solas, sin restarlas de las de otra fecha.', 'The only one from its scanner: its figures stand alone and are not subtracted from another date’s.')
+    : L('Es el único de su equipo: sus cifras se leen solas.', 'The only one from its scanner: its figures are read on their own.')
 })
 
 // la lista arranca con los huesos que tienen algún foco en alguna fecha; el resto se despliega
@@ -121,9 +121,9 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
       <p class="hue__nota">{{ notaPrueba }}</p>
       <details class="hue__como">
         <summary>{{ L('Cómo se lee', 'How to read it') }}</summary>
-        <p>{{ L(`Son medidas automáticas sobre la imagen del PET y de su TC. No son un informe ni dicen cómo va el tratamiento.`, `These are automatic measurements on the PET image and its CT. They are not a report and do not say how treatment is going.`) }}</p>
+        <p>{{ L(`Son medidas automáticas sobre la imagen del PET y de su TC. El informe y la lectura clínica son de sus médicos.`, `These are automatic measurements on the PET image and its CT. The report and the clinical reading belong to her doctors.`) }}</p>
         <p>{{ L(`Entre dos pruebas del mismo equipo, un cambio de SUVmax entre −${-BANDA_RUIDO.baja} % y +${BANDA_RUIDO.sube} % sale como «sin cambio medible»: es lo que varía la medida por sí sola en un mismo escáner, según un estudio de 38 lesiones óseas en 9 pacientes, con dos PET en 14 días. Aquí se aplica al hueso entero y a meses de distancia: es un mínimo.`, `Between two scans on the same scanner, a SUVmax change between −${-BANDA_RUIDO.baja}% and +${BANDA_RUIDO.sube}% is shown as “no measurable change”: that is how much the measurement varies on its own on one scanner, in a study of 38 bone lesions in 9 patients, with two PETs 14 days apart. Here it is applied to whole bones and months apart: it is a floor.`) }}</p>
-        <p>{{ L('Un foco es una zona que capta más que su alrededor. No se sigue de una fecha a otra. El cráneo no se fía: su medida se mezcla con la del cerebro, que tiene pegado.', 'A focus is an area with more uptake than its surroundings. It is not tracked from one date to the next. The skull is not reliable: its measurement mixes with that of the brain right next to it.') }}</p>
+        <p>{{ L('Un foco es una zona que capta más que su alrededor. No se sigue de una fecha a otra. El cráneo sale poco fiable: su medida se mezcla con la del cerebro, que está pegado.', 'A focus is an area with more uptake than its surroundings. It is not tracked from one date to the next. The skull is unreliable: its reading picks up the brain right next to it.') }}</p>
       </details>
     </div>
 
@@ -136,7 +136,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
             :class="{ 'hue__marca--foco': m.foco, 'hue__marca--suya': elegido === m.h }" @click="alterna(m.h)" />
         </g>
       </svg>
-      <p class="hue__pie">{{ L('Figura de atlas, no su cuerpo; las medidas sí son suyas. Círculo relleno: hueso con foco ese día. Círculo hueco: tuvo foco en otra fecha. El tamaño compara huesos dentro de este PET, no una fecha con otra.', 'An atlas figure, not her body; the measurements are hers. Filled circle: bone with a focus that day. Hollow circle: it had a focus on another date. Size compares bones within this PET, not one date with another.') }}</p>
+      <p class="hue__pie">{{ L('La figura es de atlas; las medidas, de Miriam. Círculo relleno: hueso con foco ese día. Círculo hueco: tuvo foco en otra fecha. El tamaño del círculo compara los huesos de este PET entre sí.', 'The figure is from an atlas; the measurements are Miriam’s. Filled circle: bone with a focus that day. Hollow circle: it had a focus on another date. Circle size compares the bones within this PET.') }}</p>
     </div>
 
     <div class="hue__panel">
@@ -165,7 +165,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
 
       <template v-if="pestana === 'huesos'">
         <p id="hueso-lista" class="hue__rotulo">{{ todos ? L(`Los ${filas.length} huesos medidos · SUVmax`, `All ${filas.length} bones measured · SUVmax`) : L(`${filas.length} huesos con algún foco · SUVmax, de mayor a menor el ${corta(fecha)}`, `${filas.length} bones with a focus · SUVmax, highest first on ${corta(fecha)}`) }}</p>
-        <p class="hue__nota">{{ pareja ? L(`Dos PET del mismo equipo. Bajo cada hueso con foco, su cambio del ${corta(pareja[0])} al ${corta(pareja[1])}.`, `Two PETs on the same scanner. Under each bone with a focus, its change from ${corta(pareja[0])} to ${corta(pareja[1])}.`) : L('Este PET se lee solo: sus cifras salen sin las de otras fechas.', 'This PET is read on its own: its figures are shown without those of other dates.') }}</p>
+        <p class="hue__nota">{{ pareja ? L(`Dos PET del mismo equipo. Bajo cada hueso con foco, su cambio del ${corta(pareja[0])} al ${corta(pareja[1])}.`, `Two PETs on the same scanner. Under each bone with a focus, its change from ${corta(pareja[0])} to ${corta(pareja[1])}.`) : L('Es el único PET de su equipo, así que se lee solo.', 'The only PET from its scanner, so it’s read on its own.') }}</p>
         <p class="hue__fila--tabla hue__columnas" aria-hidden="true">
           <span>{{ L('Hueso', 'Bone') }}</span>
           <span class="hue__hist"><span v-for="f in columnas" :key="f" :class="{ 'hue__suya': f === fecha }">{{ corta(f) }}</span></span>
@@ -186,7 +186,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
 
       <template v-else>
         <p id="hueso-focos" class="hue__rotulo">{{ L(`${listaFocos.length} focos el ${corta(fecha)}, de mayor a menor captación`, `${listaFocos.length} foci on ${corta(fecha)}, highest uptake first`) }}</p>
-        <p class="hue__nota">{{ L('Cuántos focos salen depende también del equipo: el número de una fecha no se compara con el de otra de equipo distinto.', 'How many foci show also depends on the scanner: one date’s count is not compared with another from a different scanner.') }}</p>
+        <p class="hue__nota">{{ L('El número de focos depende también del equipo: solo se compara entre PET del mismo.', 'The number of foci also depends on the scanner: it’s only compared between PETs from the same one.') }}</p>
         <ol class="hue__filas" aria-labelledby="hueso-focos">
           <li v-for="(f, i) in listaFocos" :key="i">
             <button type="button" class="hue__fila hue__fila--tabla" :aria-pressed="elegido === f.hueso" @click="alterna(f.hueso)">
