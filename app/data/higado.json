@@ -175,6 +175,20 @@
    }
   },
   {
+   "n": 13,
+   "mm": 5.4,
+   "segmento": 8,
+   "centro": [
+    57.97,
+    45.77,
+    53.93
+   ],
+   "sin_confirmar": true,
+   "pet": {
+    "suvmax": 3.3
+   }
+  },
+  {
    "n": 14,
    "mm": 5.2,
    "segmento": 8,
@@ -2186,7 +2200,7 @@
     "estado": [
      "no",
      "medida",
-     "no"
+     "auto"
     ],
     "mm": [
      null,
