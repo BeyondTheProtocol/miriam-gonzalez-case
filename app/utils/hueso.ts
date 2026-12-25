@@ -80,3 +80,8 @@ export function parejasComparables(d: DatosHueso): [string, string][] {
   }
   return out
 }
+
+/** Un hueso en 3D en una fecha (`visor3d web-hueso-3d`): su malla y sus focos, en mm relativos al centro del propio hueso. */
+export interface FocoHueso3D { suvmax: number; suvpico: number; ml: number; centro: [number, number, number]; caras: [number, number]; toca?: string[]; elipsoide?: boolean }
+export interface PiezaHueso3D { malla: string; focos_malla: string; tamano_mm: [number, number, number]; focos: FocoHueso3D[] }
+export interface DatosHueso3D { version: number; fechas: Record<string, Record<string, PiezaHueso3D>>; avisos: string[] }

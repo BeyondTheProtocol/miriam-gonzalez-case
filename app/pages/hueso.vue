@@ -7,9 +7,11 @@
  */
 import datos from '~/data/hueso.json'
 import ESQ from '~/data/esqueleto.json'
-import { cambioHueso, nombreHueso, ordenHueso, parejasComparables, BANDA_RUIDO, SIN_DIBUJO, type DatosHueso } from '~/utils/hueso'
+import datos3d from '~/data/hueso3d.json'
+import { cambioHueso, nombreHueso, ordenHueso, parejasComparables, BANDA_RUIDO, SIN_DIBUJO, type DatosHueso, type DatosHueso3D } from '~/utils/hueso'
 
 const d = datos as unknown as DatosHueso
+const d3 = datos3d as unknown as DatosHueso3D
 const POS = ESQ.huesos as Record<string, { u: number; v: number }>
 const { locale } = useI18n()
 const L = (es: string, en: string) => (locale.value === 'en' ? en : es)
@@ -82,6 +84,10 @@ const listaFocos = computed(() => {
   for (const f of l) total[f.hueso] = (total[f.hueso] ?? 0) + 1
   return l.map((f) => ({ ...f, k: (va[f.hueso] = (va[f.hueso] ?? 0) + 1), de: total[f.hueso]! }))
 })
+// el hueso elegido en 3D, con los focos de ESA fecha: cada PET enseña su hueso y sus focos, sin enlazar fechas
+const pieza = computed(() => (elegido.value ? d3.fechas[fecha.value]?.[elegido.value] ?? null : null))
+const foco = ref<number | null>(null)
+watch([elegido, fecha], () => { foco.value = null })
 const ficha = computed(() => {
   const h = elegido.value
   if (!h || !d.huesos[h]) return null
@@ -104,7 +110,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
 </script>
 
 <template>
-  <section class="hue visor" data-tema="oscuro" data-visor="hueso" aria-labelledby="hueso-titulo">
+  <section class="hue visor" :class="{ 'hue--abierta': !!ficha }" data-tema="oscuro" data-visor="hueso" aria-labelledby="hueso-titulo">
     <header class="hue__cabeza">
       <h1 id="hueso-titulo" class="h3-seccion">{{ titulo() }}</h1>
       <p>{{ L('Cuánto trazador capta cada hueso en cada PET, medido sobre la imagen. Solo se comparan las pruebas hechas en el mismo equipo.', 'How much tracer each bone takes up on each PET, measured on the image. Only scans done on the same scanner are compared.') }}</p>
@@ -139,10 +145,26 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
       <p class="hue__pie">{{ L('La figura es de atlas; las medidas, de Miriam. Círculo relleno: hueso con foco ese día. Círculo hueco: tuvo foco en otra fecha. El tamaño del círculo compara los huesos de este PET entre sí.', 'The figure is from an atlas; the measurements are Miriam’s. Filled circle: bone with a focus that day. Hollow circle: it had a focus on another date. Circle size compares the bones within this PET.') }}</p>
     </div>
 
-    <div class="hue__panel">
+    <div class="hue__panel" :class="{ 'hue__panel--abierta': !!ficha }">
       <div v-if="ficha" class="hue__ficha" aria-live="polite">
-        <p class="hue__rotulo">{{ nombreHueso(ficha.h, locale) }} · {{ corta(fecha) }}<template v-if="ficha.no_fiable"> · {{ L('no fiable', 'not reliable') }}</template></p>
+        <p class="hue__rotulo">{{ ficha.h.startsWith('vertebrae_') ? L('Vértebra ', 'Vertebra ') : '' }}{{ nombreHueso(ficha.h, locale) }} · {{ corta(fecha) }}<template v-if="ficha.no_fiable"> · {{ L('no fiable', 'not reliable') }}</template></p>
         <p v-if="SIN_DIBUJO.includes(ficha.h)" class="hue__nota">{{ L('No se dibuja: la figura de atlas no lo separa.', 'Not drawn: the atlas figure does not separate it.') }}</p>
+        <div v-if="pieza" class="hue__3d">
+          <div class="hue__lienzo">
+            <HuesoSolo :key="`${fecha}-${ficha.h}`" v-model="foco" base="/hueso-3d/" :pieza="pieza"
+              :alt="L(`${nombreHueso(ficha.h, locale)} en 3D con ${pieza.focos.length} ${pieza.focos.length === 1 ? 'foco' : 'focos'} del PET del ${larga(fecha)}`, `${nombreHueso(ficha.h, locale)} in 3D with ${pieza.focos.length} ${pieza.focos.length === 1 ? 'focus' : 'foci'} from the PET of ${larga(fecha)}`)" />
+          </div>
+          <ol class="hue__filas hue__suyos" :aria-label="L('Focos de este hueso', 'Foci in this bone')">
+            <li v-for="(f, i) in pieza.focos" :key="i">
+              <button type="button" class="hue__fila hue__fila--tabla" :aria-pressed="foco === i" @click="foco = foco === i ? null : i">
+                <span class="hue__nombre">{{ L('Foco', 'Focus') }} {{ i + 1 }}<small v-if="f.toca?.length">{{ L('toca también', 'also touches') }} {{ f.toca.map((h) => nombreHueso(h, locale)).join(', ') }}</small><small v-if="f.elipsoide">{{ L('forma aproximada', 'approximate shape') }}</small></span>
+                <span class="hue__foco">SUVmax {{ num(f.suvmax) }} · {{ num(f.ml) }} ml</span>
+              </button>
+            </li>
+          </ol>
+          <p class="hue__nota">{{ L(`Hueso y focos medidos sobre su TC y su PET del ${corta(fecha)}. La forma y los ml de cada foco son la zona de hueso que pasa el umbral de captación de ese día. Los focos se numeran de nuevo en cada fecha. El hueso se dibuja hasta donde llega la imagen de ese día.`, `Bone and foci measured on her CT and PET of ${corta(fecha)}. Each focus’s shape and ml are the area of bone above that day’s uptake threshold. Foci are numbered afresh on each date. The bone is drawn as far as that day’s image reaches.`) }}</p>
+        </div>
+        <p v-else-if="!ficha.no_fiable" class="hue__nota">{{ L(`Este hueso sale en 3D los días con algún foco propio. El ${corta(fecha)} no tiene ninguno medido.`, `This bone shows in 3D on days with a focus of its own. None measured on ${corta(fecha)}.`) }}</p>
         <div class="hue__cajas">
           <dl class="hue__caja hue__caja--capta">
             <dt>{{ L('Captación · cuánto trazador toma', 'Uptake · how much tracer it takes') }}</dt>
@@ -230,6 +252,9 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
 .hue__panel > * { width: 100%; }
 .hue .hue__rotulo { font: 600 var(--texto-sm) / 1.3 var(--font-body); color: inherit; }
 .hue__ficha { display: grid; gap: var(--sp-8); }
+.hue__3d { display: grid; gap: var(--sp-8); }
+.hue__suyos { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); column-gap: var(--sp-16); }
+.hue__lienzo { height: min(24rem, 58vh); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); overflow: hidden; }
 .hue__cajas { display: grid; gap: var(--sp-8); grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
 .hue__caja { margin: 0; padding: var(--sp-12); border-radius: var(--radius-btn); font-size: var(--texto-xs); line-height: 1.5; }
 .hue__caja dd { margin: 0; font-variant-numeric: tabular-nums; }
@@ -263,6 +288,10 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
   .hue__dibujo svg { max-height: 33rem; }
   .hue__panel { grid-area: 3 / 2; min-height: 0; contain: size; }
   /* la lista se desvanece al final: se ve que sigue, sin una fila cortada por la mitad */
+  /* con un hueso abierto baja el panel entero, no solo la lista */
+  .hue--abierta { grid-template-rows: auto auto auto; }
+  .hue__panel--abierta { contain: none; }
+  .hue__panel--abierta .hue__filas { flex: none; overflow: visible; padding-bottom: 0; mask-image: none; }
   .hue__filas { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: var(--sp-32); mask-image: linear-gradient(to bottom, var(--escena-fondo) calc(100% - 3rem), transparent); }
 }
 </style>

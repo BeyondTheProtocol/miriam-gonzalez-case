@@ -1,0 +1,2160 @@
+{
+ "version": 1,
+ "fechas": {
+  "2026-03-24": {
+   "femur_right": {
+    "malla": "2026-03-24/femur_right.ply",
+    "focos_malla": "2026-03-24/femur_right.focos.ply",
+    "tamano_mm": [
+     70,
+     106,
+     165
+    ],
+    "focos": [
+     {
+      "suvmax": 9.43,
+      "suvpico": 5.94,
+      "ml": 2.1,
+      "centro": [
+       5.4,
+       -18.3,
+       8.3
+      ],
+      "caras": [
+       0,
+       1958
+      ]
+     }
+    ]
+   },
+   "hip_right": {
+    "malla": "2026-03-24/hip_right.ply",
+    "focos_malla": "2026-03-24/hip_right.focos.ply",
+    "tamano_mm": [
+     116,
+     136,
+     203
+    ],
+    "focos": [
+     {
+      "suvmax": 7.71,
+      "suvpico": 5.26,
+      "ml": 0.9,
+      "centro": [
+       9.5,
+       -25.4,
+       56.0
+      ],
+      "caras": [
+       0,
+       868
+      ]
+     }
+    ]
+   },
+   "vertebrae_T11": {
+    "malla": "2026-03-24/vertebrae_T11.ply",
+    "focos_malla": "2026-03-24/vertebrae_T11.focos.ply",
+    "tamano_mm": [
+     50,
+     64,
+     40
+    ],
+    "focos": [
+     {
+      "suvmax": 7.37,
+      "suvpico": 5.73,
+      "ml": 3.4,
+      "centro": [
+       -3.4,
+       8.3,
+       -3.2
+      ],
+      "caras": [
+       0,
+       3512
+      ]
+     }
+    ]
+   }
+  },
+  "2026-07-10": {
+   "femur_left": {
+    "malla": "2026-07-10/femur_left.ply",
+    "focos_malla": "2026-07-10/femur_left.focos.ply",
+    "tamano_mm": [
+     86,
+     97,
+     240
+    ],
+    "focos": [
+     {
+      "suvmax": 5.48,
+      "suvpico": 3.97,
+      "ml": 2.5,
+      "centro": [
+       -0.6,
+       -15.3,
+       73.8
+      ],
+      "caras": [
+       0,
+       1528
+      ]
+     }
+    ]
+   },
+   "femur_right": {
+    "malla": "2026-07-10/femur_right.ply",
+    "focos_malla": "2026-07-10/femur_right.focos.ply",
+    "tamano_mm": [
+     70,
+     94,
+     242
+    ],
+    "focos": [
+     {
+      "suvmax": 6.45,
+      "suvpico": 5.48,
+      "ml": 29.2,
+      "centro": [
+       11.1,
+       -14.7,
+       57.7
+      ],
+      "caras": [
+       0,
+       9466
+      ]
+     }
+    ]
+   },
+   "hip_left": {
+    "malla": "2026-07-10/hip_left.ply",
+    "focos_malla": "2026-07-10/hip_left.focos.ply",
+    "tamano_mm": [
+     122,
+     132,
+     202
+    ],
+    "focos": [
+     {
+      "suvmax": 3.84,
+      "suvpico": 3.0,
+      "ml": 2.0,
+      "centro": [
+       -13.9,
+       15.3,
+       2.4
+      ],
+      "caras": [
+       0,
+       1206
+      ]
+     },
+     {
+      "suvmax": 2.88,
+      "suvpico": 2.34,
+      "ml": 0.5,
+      "centro": [
+       -13.9,
+       -4.6,
+       -10.1
+      ],
+      "caras": [
+       1206,
+       450
+      ]
+     }
+    ]
+   },
+   "hip_right": {
+    "malla": "2026-07-10/hip_right.ply",
+    "focos_malla": "2026-07-10/hip_right.focos.ply",
+    "tamano_mm": [
+     120,
+     132,
+     201
+    ],
+    "focos": [
+     {
+      "suvmax": 4.57,
+      "suvpico": 3.83,
+      "ml": 5.3,
+      "centro": [
+       8.1,
+       -3.6,
+       -10.6
+      ],
+      "caras": [
+       0,
+       2704
+      ]
+     },
+     {
+      "suvmax": 3.92,
+      "suvpico": 3.33,
+      "ml": 16.6,
+      "centro": [
+       -0.1,
+       -10.6,
+       41.9
+      ],
+      "caras": [
+       2704,
+       9062
+      ]
+     },
+     {
+      "suvmax": 3.05,
+      "suvpico": 2.29,
+      "ml": 0.3,
+      "centro": [
+       19.8,
+       24.5,
+       6.9
+      ],
+      "caras": [
+       11766,
+       368
+      ]
+     }
+    ]
+   },
+   "sacrum": {
+    "malla": "2026-07-10/sacrum.ply",
+    "focos_malla": "2026-07-10/sacrum.focos.ply",
+    "tamano_mm": [
+     114,
+     81,
+     123
+    ],
+    "focos": [
+     {
+      "suvmax": 3.99,
+      "suvpico": 3.26,
+      "ml": 2.6,
+      "centro": [
+       34.0,
+       16.3,
+       28.3
+      ],
+      "toca": [
+       "vertebrae_S1"
+      ],
+      "caras": [
+       0,
+       1626
+      ]
+     },
+     {
+      "suvmax": 3.23,
+      "suvpico": 2.16,
+      "ml": 0.3,
+      "centro": [
+       2.4,
+       9.2,
+       20.8
+      ],
+      "caras": [
+       1626,
+       318
+      ]
+     }
+    ]
+   },
+   "vertebrae_C2": {
+    "malla": "2026-07-10/vertebrae_C2.ply",
+    "focos_malla": "2026-07-10/vertebrae_C2.focos.ply",
+    "tamano_mm": [
+     52,
+     49,
+     37
+    ],
+    "focos": [
+     {
+      "suvmax": 2.85,
+      "suvpico": 2.29,
+      "ml": 0.4,
+      "centro": [
+       3.4,
+       -10.1,
+       -2.6
+      ],
+      "caras": [
+       0,
+       356
+      ]
+     }
+    ]
+   },
+   "vertebrae_L1": {
+    "malla": "2026-07-10/vertebrae_L1.ply",
+    "focos_malla": "2026-07-10/vertebrae_L1.focos.ply",
+    "tamano_mm": [
+     69,
+     74,
+     48
+    ],
+    "focos": [
+     {
+      "suvmax": 3.25,
+      "suvpico": 2.67,
+      "ml": 2.0,
+      "centro": [
+       -5.3,
+       33.3,
+       11.3
+      ],
+      "caras": [
+       0,
+       1848
+      ]
+     }
+    ]
+   },
+   "vertebrae_L2": {
+    "malla": "2026-07-10/vertebrae_L2.ply",
+    "focos_malla": "2026-07-10/vertebrae_L2.focos.ply",
+    "tamano_mm": [
+     64,
+     77,
+     52
+    ],
+    "focos": [
+     {
+      "suvmax": 3.11,
+      "suvpico": 2.51,
+      "ml": 0.7,
+      "centro": [
+       0.7,
+       27.5,
+       17.1
+      ],
+      "caras": [
+       0,
+       582
+      ]
+     }
+    ]
+   },
+   "vertebrae_L4": {
+    "malla": "2026-07-10/vertebrae_L4.ply",
+    "focos_malla": "2026-07-10/vertebrae_L4.focos.ply",
+    "tamano_mm": [
+     69,
+     74,
+     45
+    ],
+    "focos": [
+     {
+      "suvmax": 4.57,
+      "suvpico": 3.14,
+      "ml": 1.3,
+      "centro": [
+       3.4,
+       34.5,
+       -1.1
+      ],
+      "caras": [
+       0,
+       962
+      ]
+     }
+    ]
+   },
+   "vertebrae_L5": {
+    "malla": "2026-07-10/vertebrae_L5.ply",
+    "focos_malla": "2026-07-10/vertebrae_L5.focos.ply",
+    "tamano_mm": [
+     91,
+     68,
+     44
+    ],
+    "focos": [
+     {
+      "suvmax": 4.41,
+      "suvpico": 3.26,
+      "ml": 2.9,
+      "centro": [
+       25.1,
+       5.8,
+       4.2
+      ],
+      "caras": [
+       0,
+       1772
+      ]
+     },
+     {
+      "suvmax": 4.08,
+      "suvpico": 3.62,
+      "ml": 5.8,
+      "centro": [
+       -22.9,
+       14.0,
+       -0.8
+      ],
+      "caras": [
+       1772,
+       3104
+      ]
+     },
+     {
+      "suvmax": 2.95,
+      "suvpico": 2.45,
+      "ml": 0.6,
+      "centro": [
+       16.9,
+       25.7,
+       -8.3
+      ],
+      "caras": [
+       4876,
+       532
+      ]
+     }
+    ]
+   },
+   "vertebrae_T1": {
+    "malla": "2026-07-10/vertebrae_T1.ply",
+    "focos_malla": "2026-07-10/vertebrae_T1.focos.ply",
+    "tamano_mm": [
+     69,
+     62,
+     37
+    ],
+    "focos": [
+     {
+      "suvmax": 3.28,
+      "suvpico": 2.69,
+      "ml": 1.2,
+      "centro": [
+       5.2,
+       28.8,
+       -2.6
+      ],
+      "caras": [
+       0,
+       956
+      ]
+     }
+    ]
+   },
+   "vertebrae_T11": {
+    "malla": "2026-07-10/vertebrae_T11.ply",
+    "focos_malla": "2026-07-10/vertebrae_T11.focos.ply",
+    "tamano_mm": [
+     49,
+     64,
+     39
+    ],
+    "focos": [
+     {
+      "suvmax": 4.08,
+      "suvpico": 3.65,
+      "ml": 7.6,
+      "centro": [
+       -1.8,
+       15.3,
+       3.4
+      ],
+      "caras": [
+       0,
+       3628
+      ]
+     }
+    ]
+   },
+   "vertebrae_T5": {
+    "malla": "2026-07-10/vertebrae_T5.ply",
+    "focos_malla": "2026-07-10/vertebrae_T5.focos.ply",
+    "tamano_mm": [
+     62,
+     60,
+     33
+    ],
+    "focos": [
+     {
+      "suvmax": 3.8,
+      "suvpico": 3.13,
+      "ml": 2.4,
+      "centro": [
+       4.4,
+       21.1,
+       1.1
+      ],
+      "caras": [
+       0,
+       1546
+      ]
+     }
+    ]
+   }
+  },
+  "2026-09-08": {
+   "femur_left": {
+    "malla": "2026-09-08/femur_left.ply",
+    "focos_malla": "2026-09-08/femur_left.focos.ply",
+    "tamano_mm": [
+     89,
+     75,
+     185
+    ],
+    "focos": [
+     {
+      "suvmax": 6.84,
+      "suvpico": 5.57,
+      "ml": 6.3,
+      "centro": [
+       1.6,
+       -0.4,
+       53.8
+      ],
+      "caras": [
+       0,
+       3176
+      ]
+     },
+     {
+      "suvmax": 6.28,
+      "suvpico": 4.52,
+      "ml": 2.5,
+      "centro": [
+       -10.1,
+       -0.4,
+       -3.7
+      ],
+      "caras": [
+       3176,
+       1658
+      ]
+     },
+     {
+      "suvmax": 4.0,
+      "suvpico": 2.8,
+      "ml": 0.4,
+      "centro": [
+       29.7,
+       14.8,
+       61.3
+      ],
+      "caras": [
+       4834,
+       410
+      ]
+     },
+     {
+      "suvmax": 3.56,
+      "suvpico": 2.96,
+      "ml": 0.5,
+      "centro": [
+       13.3,
+       3.1,
+       63.8
+      ],
+      "caras": [
+       5244,
+       518
+      ]
+     }
+    ]
+   },
+   "femur_right": {
+    "malla": "2026-09-08/femur_right.ply",
+    "focos_malla": "2026-09-08/femur_right.focos.ply",
+    "tamano_mm": [
+     72,
+     84,
+     188
+    ],
+    "focos": [
+     {
+      "suvmax": 6.81,
+      "suvpico": 6.1,
+      "ml": 22.9,
+      "centro": [
+       7.8,
+       -9.7,
+       47.5
+      ],
+      "caras": [
+       0,
+       8604
+      ]
+     },
+     {
+      "suvmax": 4.17,
+      "suvpico": 3.54,
+      "ml": 2.5,
+      "centro": [
+       16.0,
+       2.0,
+       -7.5
+      ],
+      "caras": [
+       8604,
+       1914
+      ]
+     }
+    ]
+   },
+   "hip_left": {
+    "malla": "2026-09-08/hip_left.ply",
+    "focos_malla": "2026-09-08/hip_left.focos.ply",
+    "tamano_mm": [
+     123,
+     133,
+     205
+    ],
+    "focos": [
+     {
+      "suvmax": 6.73,
+      "suvpico": 5.45,
+      "ml": 5.4,
+      "centro": [
+       -13.3,
+       -6.8,
+       -13.9
+      ],
+      "caras": [
+       0,
+       2806
+      ]
+     },
+     {
+      "suvmax": 5.35,
+      "suvpico": 4.18,
+      "ml": 2.0,
+      "centro": [
+       -13.3,
+       -15.0,
+       -71.4
+      ],
+      "caras": [
+       2806,
+       1336
+      ]
+     },
+     {
+      "suvmax": 5.16,
+      "suvpico": 4.03,
+      "ml": 2.2,
+      "centro": [
+       -0.4,
+       -18.5,
+       33.6
+      ],
+      "caras": [
+       4142,
+       1464
+      ]
+     },
+     {
+      "suvmax": 4.75,
+      "suvpico": 3.81,
+      "ml": 2.7,
+      "centro": [
+       -48.4,
+       29.5,
+       73.6
+      ],
+      "caras": [
+       5606,
+       2002
+      ]
+     },
+     {
+      "suvmax": 4.47,
+      "suvpico": 3.81,
+      "ml": 3.7,
+      "centro": [
+       -20.3,
+       29.5,
+       1.1
+      ],
+      "caras": [
+       7608,
+       2338
+      ]
+     },
+     {
+      "suvmax": 4.07,
+      "suvpico": 3.06,
+      "ml": 0.8,
+      "centro": [
+       -0.4,
+       1.4,
+       -43.9
+      ],
+      "caras": [
+       9946,
+       762
+      ]
+     },
+     {
+      "suvmax": 3.88,
+      "suvpico": 3.01,
+      "ml": 0.8,
+      "centro": [
+       -33.2,
+       44.7,
+       26.1
+      ],
+      "caras": [
+       10708,
+       764
+      ]
+     }
+    ]
+   },
+   "hip_right": {
+    "malla": "2026-09-08/hip_right.ply",
+    "focos_malla": "2026-09-08/hip_right.focos.ply",
+    "tamano_mm": [
+     118,
+     131,
+     202
+    ],
+    "focos": [
+     {
+      "suvmax": 6.17,
+      "suvpico": 5.3,
+      "ml": 20.1,
+      "centro": [
+       9.1,
+       -4.2,
+       -12.7
+      ],
+      "caras": [
+       0,
+       8090
+      ]
+     },
+     {
+      "suvmax": 5.54,
+      "suvpico": 4.58,
+      "ml": 22.9,
+      "centro": [
+       9.1,
+       -24.1,
+       87.3
+      ],
+      "toca": [
+       "sacrum"
+      ],
+      "caras": [
+       8090,
+       12608
+      ]
+     },
+     {
+      "suvmax": 4.47,
+      "suvpico": 2.99,
+      "ml": 0.7,
+      "centro": [
+       45.4,
+       47.3,
+       59.8
+      ],
+      "caras": [
+       20698,
+       708
+      ]
+     },
+     {
+      "suvmax": 4.12,
+      "suvpico": 2.95,
+      "ml": 0.6,
+      "centro": [
+       13.8,
+       -15.9,
+       -72.7
+      ],
+      "caras": [
+       21406,
+       464
+      ]
+     },
+     {
+      "suvmax": 4.1,
+      "suvpico": 3.09,
+      "ml": 0.9,
+      "centro": [
+       -6.1,
+       32.1,
+       -32.7
+      ],
+      "caras": [
+       21870,
+       816
+      ]
+     },
+     {
+      "suvmax": 4.01,
+      "suvpico": 3.0,
+      "ml": 0.5,
+      "centro": [
+       25.5,
+       19.2,
+       34.8
+      ],
+      "caras": [
+       22686,
+       536
+      ]
+     },
+     {
+      "suvmax": 3.62,
+      "suvpico": 2.86,
+      "ml": 0.5,
+      "centro": [
+       33.7,
+       23.9,
+       47.3
+      ],
+      "caras": [
+       23222,
+       564
+      ]
+     }
+    ]
+   },
+   "rib_left_6": {
+    "malla": "2026-09-08/rib_left_6.ply",
+    "focos_malla": "2026-09-08/rib_left_6.focos.ply",
+    "tamano_mm": [
+     77,
+     142,
+     139
+    ],
+    "focos": [
+     {
+      "suvmax": 4.79,
+      "suvpico": 2.97,
+      "ml": 0.4,
+      "centro": [
+       1.7,
+       65.6,
+       -62.9
+      ],
+      "caras": [
+       0,
+       430
+      ]
+     }
+    ]
+   },
+   "sacrum": {
+    "malla": "2026-09-08/sacrum.ply",
+    "focos_malla": "2026-09-08/sacrum.focos.ply",
+    "tamano_mm": [
+     113,
+     79,
+     118
+    ],
+    "focos": [
+     {
+      "suvmax": 7.39,
+      "suvpico": 5.65,
+      "ml": 4.5,
+      "centro": [
+       -4.1,
+       2.5,
+       15.5
+      ],
+      "toca": [
+       "vertebrae_S1"
+      ],
+      "caras": [
+       0,
+       2820
+      ]
+     },
+     {
+      "suvmax": 4.34,
+      "suvpico": 3.5,
+      "ml": 2.7,
+      "centro": [
+       24.0,
+       22.5,
+       30.5
+      ],
+      "toca": [
+       "vertebrae_S1"
+      ],
+      "caras": [
+       2820,
+       1894
+      ]
+     }
+    ]
+   },
+   "sternum": {
+    "malla": "2026-09-08/sternum.ply",
+    "focos_malla": "2026-09-08/sternum.focos.ply",
+    "tamano_mm": [
+     50,
+     48,
+     152
+    ],
+    "focos": [
+     {
+      "suvmax": 5.14,
+      "suvpico": 3.41,
+      "ml": 0.6,
+      "centro": [
+       -10.4,
+       23.4,
+       -25.1
+      ],
+      "caras": [
+       0,
+       572
+      ]
+     }
+    ]
+   },
+   "vertebrae_L1": {
+    "malla": "2026-09-08/vertebrae_L1.ply",
+    "focos_malla": "2026-09-08/vertebrae_L1.focos.ply",
+    "tamano_mm": [
+     68,
+     73,
+     47
+    ],
+    "focos": [
+     {
+      "suvmax": 6.06,
+      "suvpico": 4.54,
+      "ml": 4.8,
+      "centro": [
+       -17.6,
+       -4.6,
+       10.0
+      ],
+      "caras": [
+       0,
+       3656
+      ]
+     },
+     {
+      "suvmax": 3.45,
+      "suvpico": 2.79,
+      "ml": 0.5,
+      "centro": [
+       2.3,
+       -16.3,
+       -5.0
+      ],
+      "caras": [
+       3656,
+       440
+      ]
+     }
+    ]
+   },
+   "vertebrae_L2": {
+    "malla": "2026-09-08/vertebrae_L2.ply",
+    "focos_malla": "2026-09-08/vertebrae_L2.focos.ply",
+    "tamano_mm": [
+     67,
+     76,
+     52
+    ],
+    "focos": [
+     {
+      "suvmax": 7.49,
+      "suvpico": 6.0,
+      "ml": 11.0,
+      "centro": [
+       11.2,
+       26.2,
+       12.3
+      ],
+      "caras": [
+       0,
+       4784
+      ]
+     }
+    ]
+   },
+   "vertebrae_L4": {
+    "malla": "2026-09-08/vertebrae_L4.ply",
+    "focos_malla": "2026-09-08/vertebrae_L4.focos.ply",
+    "tamano_mm": [
+     68,
+     74,
+     46
+    ],
+    "focos": [
+     {
+      "suvmax": 5.48,
+      "suvpico": 4.29,
+      "ml": 2.0,
+      "centro": [
+       -2.6,
+       33.2,
+       1.9
+      ],
+      "caras": [
+       0,
+       1444
+      ]
+     },
+     {
+      "suvmax": 3.86,
+      "suvpico": 2.77,
+      "ml": 0.4,
+      "centro": [
+       25.5,
+       -0.8,
+       9.4
+      ],
+      "caras": [
+       1444,
+       380
+      ]
+     }
+    ]
+   },
+   "vertebrae_L5": {
+    "malla": "2026-09-08/vertebrae_L5.ply",
+    "focos_malla": "2026-09-08/vertebrae_L5.focos.ply",
+    "tamano_mm": [
+     91,
+     69,
+     44
+    ],
+    "focos": [
+     {
+      "suvmax": 5.75,
+      "suvpico": 4.51,
+      "ml": 10.8,
+      "centro": [
+       27.6,
+       0.3,
+       8.6
+      ],
+      "caras": [
+       0,
+       7196
+      ]
+     },
+     {
+      "suvmax": 3.29,
+      "suvpico": 2.93,
+      "ml": 0.5,
+      "centro": [
+       12.4,
+       28.4,
+       -8.9
+      ],
+      "caras": [
+       7196,
+       448
+      ]
+     }
+    ]
+   },
+   "vertebrae_S1": {
+    "malla": "2026-09-08/vertebrae_S1.ply",
+    "focos_malla": "2026-09-08/vertebrae_S1.focos.ply",
+    "tamano_mm": [
+     58,
+     58,
+     44
+    ],
+    "focos": [
+     {
+      "suvmax": 4.2,
+      "suvpico": 3.4,
+      "ml": 1.1,
+      "centro": [
+       12.3,
+       13.7,
+       -3.2
+      ],
+      "caras": [
+       0,
+       832
+      ]
+     }
+    ]
+   },
+   "vertebrae_T1": {
+    "malla": "2026-09-08/vertebrae_T1.ply",
+    "focos_malla": "2026-09-08/vertebrae_T1.focos.ply",
+    "tamano_mm": [
+     69,
+     60,
+     34
+    ],
+    "focos": [
+     {
+      "suvmax": 3.92,
+      "suvpico": 3.28,
+      "ml": 1.3,
+      "centro": [
+       7.0,
+       27.7,
+       -6.1
+      ],
+      "caras": [
+       0,
+       1236
+      ]
+     }
+    ]
+   },
+   "vertebrae_T10": {
+    "malla": "2026-09-08/vertebrae_T10.ply",
+    "focos_malla": "2026-09-08/vertebrae_T10.focos.ply",
+    "tamano_mm": [
+     57,
+     63,
+     43
+    ],
+    "focos": [
+     {
+      "suvmax": 3.4,
+      "suvpico": 2.51,
+      "ml": 0.2,
+      "centro": [
+       -8.2,
+       12.3,
+       1.2
+      ],
+      "elipsoide": true,
+      "caras": [
+       0,
+       396
+      ]
+     }
+    ]
+   },
+   "vertebrae_T11": {
+    "malla": "2026-09-08/vertebrae_T11.ply",
+    "focos_malla": "2026-09-08/vertebrae_T11.focos.ply",
+    "tamano_mm": [
+     50,
+     64,
+     40
+    ],
+    "focos": [
+     {
+      "suvmax": 3.93,
+      "suvpico": 3.47,
+      "ml": 2.6,
+      "centro": [
+       4.8,
+       18.7,
+       1.3
+      ],
+      "caras": [
+       0,
+       1850
+      ]
+     }
+    ]
+   },
+   "vertebrae_T12": {
+    "malla": "2026-09-08/vertebrae_T12.ply",
+    "focos_malla": "2026-09-08/vertebrae_T12.focos.ply",
+    "tamano_mm": [
+     49,
+     68,
+     45
+    ],
+    "focos": [
+     {
+      "suvmax": 4.09,
+      "suvpico": 3.15,
+      "ml": 1.3,
+      "centro": [
+       -0.2,
+       25.1,
+       -2.7
+      ],
+      "caras": [
+       0,
+       1026
+      ]
+     }
+    ]
+   },
+   "vertebrae_T3": {
+    "malla": "2026-09-08/vertebrae_T3.ply",
+    "focos_malla": "2026-09-08/vertebrae_T3.focos.ply",
+    "tamano_mm": [
+     59,
+     60,
+     33
+    ],
+    "focos": [
+     {
+      "suvmax": 3.83,
+      "suvpico": 2.98,
+      "ml": 0.6,
+      "centro": [
+       7.0,
+       20.4,
+       -3.3
+      ],
+      "caras": [
+       0,
+       508
+      ]
+     }
+    ]
+   },
+   "vertebrae_T5": {
+    "malla": "2026-09-08/vertebrae_T5.ply",
+    "focos_malla": "2026-09-08/vertebrae_T5.focos.ply",
+    "tamano_mm": [
+     62,
+     62,
+     32
+    ],
+    "focos": [
+     {
+      "suvmax": 6.01,
+      "suvpico": 4.83,
+      "ml": 3.8,
+      "centro": [
+       -5.3,
+       16.7,
+       -0.4
+      ],
+      "toca": [
+       "vertebrae_T4"
+      ],
+      "caras": [
+       0,
+       2306
+      ]
+     }
+    ]
+   },
+   "vertebrae_T9": {
+    "malla": "2026-09-08/vertebrae_T9.ply",
+    "focos_malla": "2026-09-08/vertebrae_T9.focos.ply",
+    "tamano_mm": [
+     56,
+     64,
+     45
+    ],
+    "focos": [
+     {
+      "suvmax": 7.02,
+      "suvpico": 4.97,
+      "ml": 2.0,
+      "centro": [
+       0.3,
+       -10.9,
+       -0.9
+      ],
+      "caras": [
+       0,
+       1564
+      ]
+     },
+     {
+      "suvmax": 3.81,
+      "suvpico": 2.83,
+      "ml": 0.3,
+      "centro": [
+       19.1,
+       -8.5,
+       6.6
+      ],
+      "caras": [
+       1564,
+       406
+      ]
+     },
+     {
+      "suvmax": 3.43,
+      "suvpico": 2.68,
+      "ml": 0.3,
+      "centro": [
+       12.0,
+       13.8,
+       6.6
+      ],
+      "elipsoide": true,
+      "caras": [
+       1970,
+       442
+      ]
+     }
+    ]
+   }
+  },
+  "2026-12-01": {
+   "femur_left": {
+    "malla": "2026-12-01/femur_left.ply",
+    "focos_malla": "2026-12-01/femur_left.focos.ply",
+    "tamano_mm": [
+     72,
+     97,
+     140
+    ],
+    "focos": [
+     {
+      "suvmax": 10.4,
+      "suvpico": 7.51,
+      "ml": 2.0,
+      "centro": [
+       -8.3,
+       -17.7,
+       32.5
+      ],
+      "caras": [
+       0,
+       1022
+      ]
+     },
+     {
+      "suvmax": 9.24,
+      "suvpico": 6.61,
+      "ml": 3.4,
+      "centro": [
+       -15.9,
+       0.5,
+       -27.5
+      ],
+      "caras": [
+       1022,
+       1850
+      ]
+     },
+     {
+      "suvmax": 7.94,
+      "suvpico": 5.13,
+      "ml": 1.6,
+      "centro": [
+       -15.9,
+       -13.2,
+       7.5
+      ],
+      "caras": [
+       2872,
+       1024
+      ]
+     },
+     {
+      "suvmax": 5.54,
+      "suvpico": 4.37,
+      "ml": 0.5,
+      "centro": [
+       3.9,
+       -17.7,
+       47.5
+      ],
+      "caras": [
+       3896,
+       290
+      ]
+     }
+    ]
+   },
+   "femur_right": {
+    "malla": "2026-12-01/femur_right.ply",
+    "focos_malla": "2026-12-01/femur_right.focos.ply",
+    "tamano_mm": [
+     69,
+     95,
+     140
+    ],
+    "focos": [
+     {
+      "suvmax": 8.9,
+      "suvpico": 6.75,
+      "ml": 32.3,
+      "centro": [
+       8.4,
+       -14.4,
+       37.5
+      ],
+      "caras": [
+       0,
+       15010
+      ]
+     }
+    ]
+   },
+   "hip_left": {
+    "malla": "2026-12-01/hip_left.ply",
+    "focos_malla": "2026-12-01/hip_left.focos.ply",
+    "tamano_mm": [
+     123,
+     126,
+     205
+    ],
+    "focos": [
+     {
+      "suvmax": 13.21,
+      "suvpico": 7.66,
+      "ml": 16.3,
+      "centro": [
+       3.3,
+       12.3,
+       -14.9
+      ],
+      "caras": [
+       0,
+       7824
+      ]
+     },
+     {
+      "suvmax": 8.77,
+      "suvpico": 6.69,
+      "ml": 3.4,
+      "centro": [
+       -7.4,
+       -6.0,
+       25.1
+      ],
+      "caras": [
+       7824,
+       1684
+      ]
+     },
+     {
+      "suvmax": 7.53,
+      "suvpico": 4.32,
+      "ml": 0.8,
+      "centro": [
+       -10.4,
+       -19.7,
+       85.1
+      ],
+      "caras": [
+       9508,
+       482
+      ]
+     },
+     {
+      "suvmax": 7.42,
+      "suvpico": 3.75,
+      "ml": 0.3,
+      "centro": [
+       -33.3,
+       0.1,
+       75.1
+      ],
+      "caras": [
+       9990,
+       182
+      ]
+     }
+    ]
+   },
+   "hip_right": {
+    "malla": "2026-12-01/hip_right.ply",
+    "focos_malla": "2026-12-01/hip_right.focos.ply",
+    "tamano_mm": [
+     118,
+     135,
+     204
+    ],
+    "focos": [
+     {
+      "suvmax": 13.24,
+      "suvpico": 6.16,
+      "ml": 2.4,
+      "centro": [
+       -8.4,
+       21.1,
+       -48.6
+      ],
+      "caras": [
+       0,
+       1414
+      ]
+     },
+     {
+      "suvmax": 10.35,
+      "suvpico": 5.22,
+      "ml": 1.5,
+      "centro": [
+       13.0,
+       -23.1,
+       -63.6
+      ],
+      "caras": [
+       1414,
+       1044
+      ]
+     },
+     {
+      "suvmax": 8.55,
+      "suvpico": 5.88,
+      "ml": 2.4,
+      "centro": [
+       0.8,
+       -10.9,
+       -18.6
+      ],
+      "caras": [
+       2458,
+       1340
+      ]
+     },
+     {
+      "suvmax": 8.55,
+      "suvpico": 4.8,
+      "ml": 0.6,
+      "centro": [
+       5.3,
+       -12.4,
+       16.4
+      ],
+      "caras": [
+       3798,
+       412
+      ]
+     },
+     {
+      "suvmax": 8.42,
+      "suvpico": 5.41,
+      "ml": 2.4,
+      "centro": [
+       0.8,
+       -56.6,
+       51.4
+      ],
+      "caras": [
+       4210,
+       1412
+      ]
+     },
+     {
+      "suvmax": 8.09,
+      "suvpico": 4.16,
+      "ml": 0.8,
+      "centro": [
+       23.6,
+       12.0,
+       26.4
+      ],
+      "caras": [
+       5622,
+       540
+      ]
+     },
+     {
+      "suvmax": 6.67,
+      "suvpico": 4.49,
+      "ml": 0.4,
+      "centro": [
+       46.5,
+       36.4,
+       66.4
+      ],
+      "caras": [
+       6162,
+       250
+      ]
+     },
+     {
+      "suvmax": 6.15,
+      "suvpico": 4.03,
+      "ml": 0.9,
+      "centro": [
+       25.1,
+       10.5,
+       -8.6
+      ],
+      "caras": [
+       6412,
+       432
+      ]
+     },
+     {
+      "suvmax": 6.11,
+      "suvpico": 3.8,
+      "ml": 0.4,
+      "centro": [
+       46.5,
+       15.0,
+       81.4
+      ],
+      "caras": [
+       6844,
+       230
+      ]
+     },
+     {
+      "suvmax": 5.78,
+      "suvpico": 4.22,
+      "ml": 0.7,
+      "centro": [
+       43.4,
+       48.5,
+       56.4
+      ],
+      "caras": [
+       7074,
+       450
+      ]
+     }
+    ]
+   },
+   "humerus_right": {
+    "malla": "2026-12-01/humerus_right.ply",
+    "focos_malla": "2026-12-01/humerus_right.focos.ply",
+    "tamano_mm": [
+     102,
+     165,
+     185
+    ],
+    "focos": [
+     {
+      "suvmax": 7.03,
+      "suvpico": 3.86,
+      "ml": 0.3,
+      "centro": [
+       -33.6,
+       -57.9,
+       -65.0
+      ],
+      "elipsoide": true,
+      "caras": [
+       0,
+       368
+      ]
+     }
+    ]
+   },
+   "rib_left_11": {
+    "malla": "2026-12-01/rib_left_11.ply",
+    "focos_malla": "2026-12-01/rib_left_11.focos.ply",
+    "tamano_mm": [
+     75,
+     47,
+     104
+    ],
+    "focos": [
+     {
+      "suvmax": 9.75,
+      "suvpico": 3.36,
+      "ml": 0.4,
+      "centro": [
+       -34.3,
+       11.7,
+       -43.1
+      ],
+      "caras": [
+       0,
+       226
+      ]
+     }
+    ]
+   },
+   "rib_left_6": {
+    "malla": "2026-12-01/rib_left_6.ply",
+    "focos_malla": "2026-12-01/rib_left_6.focos.ply",
+    "tamano_mm": [
+     77,
+     133,
+     144
+    ],
+    "focos": [
+     {
+      "suvmax": 11.12,
+      "suvpico": 5.39,
+      "ml": 0.8,
+      "centro": [
+       -10.6,
+       54.1,
+       -59.7
+      ],
+      "caras": [
+       0,
+       628
+      ]
+     }
+    ]
+   },
+   "sacrum": {
+    "malla": "2026-12-01/sacrum.ply",
+    "focos_malla": "2026-12-01/sacrum.focos.ply",
+    "tamano_mm": [
+     113,
+     81,
+     123
+    ],
+    "focos": [
+     {
+      "suvmax": 10.49,
+      "suvpico": 6.97,
+      "ml": 7.0,
+      "centro": [
+       27.3,
+       21.7,
+       35.3
+      ],
+      "toca": [
+       "vertebrae_S1"
+      ],
+      "caras": [
+       0,
+       3326
+      ]
+     },
+     {
+      "suvmax": 8.11,
+      "suvpico": 5.63,
+      "ml": 2.8,
+      "centro": [
+       -6.2,
+       4.9,
+       20.3
+      ],
+      "caras": [
+       3326,
+       1634
+      ]
+     }
+    ]
+   },
+   "scapula_right": {
+    "malla": "2026-12-01/scapula_right.ply",
+    "focos_malla": "2026-12-01/scapula_right.focos.ply",
+    "tamano_mm": [
+     80,
+     80,
+     169
+    ],
+    "focos": [
+     {
+      "suvmax": 9.24,
+      "suvpico": 4.71,
+      "ml": 0.6,
+      "centro": [
+       29.0,
+       13.5,
+       37.1
+      ],
+      "caras": [
+       0,
+       364
+      ]
+     },
+     {
+      "suvmax": 6.53,
+      "suvpico": 2.77,
+      "ml": 0.2,
+      "centro": [
+       3.1,
+       30.3,
+       52.1
+      ],
+      "elipsoide": true,
+      "caras": [
+       364,
+       364
+      ]
+     }
+    ]
+   },
+   "sternum": {
+    "malla": "2026-12-01/sternum.ply",
+    "focos_malla": "2026-12-01/sternum.focos.ply",
+    "tamano_mm": [
+     50,
+     41,
+     154
+    ],
+    "focos": [
+     {
+      "suvmax": 10.41,
+      "suvpico": 4.34,
+      "ml": 0.3,
+      "centro": [
+       19.5,
+       -13.6,
+       59.2
+      ],
+      "caras": [
+       0,
+       186
+      ]
+     },
+     {
+      "suvmax": 8.99,
+      "suvpico": 6.15,
+      "ml": 3.1,
+      "centro": [
+       -6.4,
+       16.8,
+       -20.8
+      ],
+      "caras": [
+       186,
+       1432
+      ]
+     }
+    ]
+   },
+   "vertebrae_L1": {
+    "malla": "2026-12-01/vertebrae_L1.ply",
+    "focos_malla": "2026-12-01/vertebrae_L1.focos.ply",
+    "tamano_mm": [
+     65,
+     72,
+     47
+    ],
+    "focos": [
+     {
+      "suvmax": 10.12,
+      "suvpico": 6.41,
+      "ml": 8.2,
+      "centro": [
+       -0.7,
+       12.1,
+       6.9
+      ],
+      "caras": [
+       0,
+       4250
+      ]
+     },
+     {
+      "suvmax": 6.65,
+      "suvpico": 3.56,
+      "ml": 0.2,
+      "centro": [
+       0.9,
+       -16.8,
+       -3.1
+      ],
+      "elipsoide": true,
+      "caras": [
+       4250,
+       436
+      ]
+     }
+    ]
+   },
+   "vertebrae_L2": {
+    "malla": "2026-12-01/vertebrae_L2.ply",
+    "focos_malla": "2026-12-01/vertebrae_L2.focos.ply",
+    "tamano_mm": [
+     49,
+     75,
+     51
+    ],
+    "focos": [
+     {
+      "suvmax": 10.99,
+      "suvpico": 5.98,
+      "ml": 1.5,
+      "centro": [
+       -10.2,
+       23.5,
+       7.9
+      ],
+      "caras": [
+       0,
+       964
+      ]
+     },
+     {
+      "suvmax": 7.16,
+      "suvpico": 5.3,
+      "ml": 1.9,
+      "centro": [
+       3.5,
+       22.0,
+       7.9
+      ],
+      "caras": [
+       964,
+       1018
+      ]
+     }
+    ]
+   },
+   "vertebrae_L5": {
+    "malla": "2026-12-01/vertebrae_L5.ply",
+    "focos_malla": "2026-12-01/vertebrae_L5.focos.ply",
+    "tamano_mm": [
+     87,
+     67,
+     43
+    ],
+    "focos": [
+     {
+      "suvmax": 7.33,
+      "suvpico": 4.7,
+      "ml": 0.3,
+      "centro": [
+       29.6,
+       10.6,
+       -4.1
+      ],
+      "caras": [
+       0,
+       88
+      ]
+     },
+     {
+      "suvmax": 7.04,
+      "suvpico": 4.02,
+      "ml": 0.4,
+      "centro": [
+       23.6,
+       -1.6,
+       10.9
+      ],
+      "caras": [
+       88,
+       226
+      ]
+     },
+     {
+      "suvmax": 6.01,
+      "suvpico": 3.6,
+      "ml": 0.4,
+      "centro": [
+       38.8,
+       4.5,
+       0.9
+      ],
+      "caras": [
+       314,
+       234
+      ]
+     }
+    ]
+   },
+   "vertebrae_S1": {
+    "malla": "2026-12-01/vertebrae_S1.ply",
+    "focos_malla": "2026-12-01/vertebrae_S1.focos.ply",
+    "tamano_mm": [
+     58,
+     54,
+     41
+    ],
+    "focos": [
+     {
+      "suvmax": 9.53,
+      "suvpico": 3.65,
+      "ml": 0.3,
+      "centro": [
+       -22.1,
+       17.6,
+       -2.7
+      ],
+      "caras": [
+       0,
+       152
+      ]
+     },
+     {
+      "suvmax": 8.14,
+      "suvpico": 5.2,
+      "ml": 1.5,
+      "centro": [
+       3.8,
+       14.6,
+       -7.7
+      ],
+      "caras": [
+       152,
+       956
+      ]
+     }
+    ]
+   },
+   "vertebrae_T1": {
+    "malla": "2026-12-01/vertebrae_T1.ply",
+    "focos_malla": "2026-12-01/vertebrae_T1.focos.ply",
+    "tamano_mm": [
+     68,
+     54,
+     34
+    ],
+    "focos": [
+     {
+      "suvmax": 7.41,
+      "suvpico": 4.32,
+      "ml": 0.7,
+      "centro": [
+       4.2,
+       14.1,
+       -5.6
+      ],
+      "caras": [
+       0,
+       456
+      ]
+     }
+    ]
+   },
+   "vertebrae_T10": {
+    "malla": "2026-12-01/vertebrae_T10.ply",
+    "focos_malla": "2026-12-01/vertebrae_T10.focos.ply",
+    "tamano_mm": [
+     55,
+     63,
+     40
+    ],
+    "focos": [
+     {
+      "suvmax": 6.69,
+      "suvpico": 4.57,
+      "ml": 1.0,
+      "centro": [
+       -11.1,
+       8.1,
+       -2.8
+      ],
+      "caras": [
+       0,
+       592
+      ]
+     }
+    ]
+   },
+   "vertebrae_T11": {
+    "malla": "2026-12-01/vertebrae_T11.ply",
+    "focos_malla": "2026-12-01/vertebrae_T11.focos.ply",
+    "tamano_mm": [
+     47,
+     63,
+     39
+    ],
+    "focos": [
+     {
+      "suvmax": 6.74,
+      "suvpico": 3.92,
+      "ml": 0.4,
+      "centro": [
+       16.2,
+       10.0,
+       -7.0
+      ],
+      "caras": [
+       0,
+       292
+      ]
+     },
+     {
+      "suvmax": 6.2,
+      "suvpico": 3.62,
+      "ml": 0.2,
+      "centro": [
+       -12.7,
+       -6.7,
+       8.0
+      ],
+      "elipsoide": true,
+      "caras": [
+       292,
+       410
+      ]
+     },
+     {
+      "suvmax": 5.82,
+      "suvpico": 3.87,
+      "ml": 0.5,
+      "centro": [
+       11.6,
+       17.7,
+       8.0
+      ],
+      "caras": [
+       702,
+       284
+      ]
+     }
+    ]
+   },
+   "vertebrae_T12": {
+    "malla": "2026-12-01/vertebrae_T12.ply",
+    "focos_malla": "2026-12-01/vertebrae_T12.focos.ply",
+    "tamano_mm": [
+     46,
+     67,
+     43
+    ],
+    "focos": [
+     {
+      "suvmax": 7.33,
+      "suvpico": 4.71,
+      "ml": 1.3,
+      "centro": [
+       -10.8,
+       17.2,
+       -0.1
+      ],
+      "caras": [
+       0,
+       812
+      ]
+     }
+    ]
+   },
+   "vertebrae_T3": {
+    "malla": "2026-12-01/vertebrae_T3.ply",
+    "focos_malla": "2026-12-01/vertebrae_T3.focos.ply",
+    "tamano_mm": [
+     58,
+     55,
+     30
+    ],
+    "focos": [
+     {
+      "suvmax": 5.63,
+      "suvpico": 3.53,
+      "ml": 0.2,
+      "centro": [
+       1.4,
+       20.9,
+       -2.4
+      ],
+      "elipsoide": true,
+      "caras": [
+       0,
+       488
+      ]
+     }
+    ]
+   },
+   "vertebrae_T4": {
+    "malla": "2026-12-01/vertebrae_T4.ply",
+    "focos_malla": "2026-12-01/vertebrae_T4.focos.ply",
+    "tamano_mm": [
+     59,
+     56,
+     33
+    ],
+    "focos": [
+     {
+      "suvmax": 6.86,
+      "suvpico": 3.55,
+      "ml": 0.3,
+      "centro": [
+       4.5,
+       17.9,
+       -0.9
+      ],
+      "caras": [
+       0,
+       128
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "avisos": [
+  "Hueso y focos medidos sobre el TC y el PET de cada fecha.",
+  "La forma de un foco depende del umbral de esa fecha.",
+  "Un foco no tiene identidad entre fechas."
+ ]
+}
