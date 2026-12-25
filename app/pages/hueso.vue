@@ -26,7 +26,8 @@ const HOY = fechas.length - 1
 const dia = ref(HOY)
 const fecha = computed(() => fechas[dia.value]!)
 const enFecha = (f: string, o: Intl.DateTimeFormatOptions) => new Date(f + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { ...o, timeZone: 'UTC' })
-const corta = (f: string) => enFecha(f, { day: 'numeric', month: 'short' })
+// espacio duro: «8 sept» nunca se parte en dos líneas
+const corta = (f: string) => enFecha(f, { day: 'numeric', month: 'short' }).replace(' ', '\u00a0')
 const larga = (f: string) => enFecha(f, { day: 'numeric', month: 'long', year: 'numeric' })
 const num = (v: number | undefined, dec = 1) => (v == null ? '—' : v.toLocaleString(locale.value, { minimumFractionDigits: dec, maximumFractionDigits: dec }))
 function teclaFecha(e: KeyboardEvent) {
@@ -114,7 +115,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
       <div class="hue__fechas" role="radiogroup" :aria-label="L('Fecha del PET', 'PET date')" @keydown="teclaFecha">
         <button v-for="(f, i) in fechas" :id="`hue-fecha-${i}`" :key="f" type="button" role="radio" :aria-checked="i === dia" :tabindex="i === dia ? 0 : -1"
           :class="{ 'hue__fecha--junta': companeras(f).length }" @click="dia = i">
-          {{ corta(f) }}<span class="hue__grupo">{{ companeras(f).length ? L(`se compara con ${companeras(f).map(corta).join(', ')}`, `compares with ${companeras(f).map(corta).join(', ')}`) : L('se lee sola', 'read on its own') }}</span>
+          {{ corta(f) }}<span class="hue__grupo">{{ companeras(f).length ? L(`con ${companeras(f).map(corta).join(', ')}`, `with ${companeras(f).map(corta).join(', ')}`) : L('se lee sola', 'read on its own') }}</span>
         </button>
       </div>
       <p class="hue__nota">{{ notaPrueba }}</p>
@@ -260,6 +261,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
   .hue__dibujo { grid-area: 3 / 1; align-content: start; min-height: 0; }
   .hue__dibujo svg { max-height: 33rem; }
   .hue__panel { grid-area: 3 / 2; min-height: 0; contain: size; }
-  .hue__filas { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  /* la lista se desvanece al final: se ve que sigue, sin una fila cortada por la mitad */
+  .hue__filas { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: var(--sp-32); mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent); }
 }
 </style>
