@@ -201,8 +201,8 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
 </template>
 
 <style scoped>
-/* captación en violeta (trazo continuo) y densidad en crema (trazo discontinuo): nunca el mismo color ni el mismo trazo */
-.hue { --hue-capta: var(--color-miriam-claro); display: grid; gap: var(--sp-16); padding: var(--sp-16); border-radius: 0; grid-template-columns: minmax(0, 1fr); }
+/* captación en el tono de lesión de /higado (trazo continuo) y densidad en crema (trazo discontinuo): nunca el mismo color ni el mismo trazo */
+.hue { --hue-capta: color-mix(in srgb, var(--color-cta) 34%, var(--color-bg)); display: grid; gap: var(--sp-16); padding: var(--sp-16); border-radius: 0; grid-template-columns: minmax(0, 1fr); }
 .hue p { margin: 0; }
 .hue__cabeza p { max-width: 44rem; font-size: var(--texto-sm); line-height: 1.5; }
 .hue__banda { display: grid; gap: var(--sp-8); padding: var(--sp-12) var(--sp-16); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); }
@@ -211,7 +211,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
 .hue__fechas button { display: grid; gap: 2px; min-height: var(--control-min); padding: var(--sp-8) var(--sp-4); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); background: transparent; color: inherit; font: 600 var(--texto-sm) / 1.2 var(--font-body); cursor: pointer; }
 .hue__fechas button[aria-checked="true"] { background: var(--seleccionado-bg); color: var(--seleccionado-text); border-color: currentColor; }
 .hue__fechas button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
-/* las pruebas del mismo equipo comparten el trazo violeta por debajo: se ve cuáles van juntas sin leer */
+/* las pruebas del mismo equipo comparten el trazo de color por debajo: se ve cuáles van juntas sin leer */
 .hue__fechas .hue__fecha--junta { border-bottom: 3px solid var(--hue-capta); }
 .hue__grupo { font: 400 var(--texto-xs) / 1.2 var(--font-body); }
 .hue .hue__nota, .hue__como, .hue .hue__pie { font-size: var(--texto-xs); line-height: 1.5; }
@@ -262,6 +262,6 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
   .hue__dibujo svg { max-height: 33rem; }
   .hue__panel { grid-area: 3 / 2; min-height: 0; contain: size; }
   /* la lista se desvanece al final: se ve que sigue, sin una fila cortada por la mitad */
-  .hue__filas { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: var(--sp-32); mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent); }
+  .hue__filas { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: var(--sp-32); mask-image: linear-gradient(to bottom, var(--escena-fondo) calc(100% - 3rem), transparent); }
 }
 </style>
