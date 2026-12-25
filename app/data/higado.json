@@ -463,12 +463,12 @@
     "segmento": 2,
     "estado": [
      "medida",
-     "auto",
+     "medida",
      "medida"
     ],
     "mm": [
      20.4,
-     18.9,
+     27.0,
      10.4
     ],
     "centros": [
@@ -478,9 +478,9 @@
       43.21
      ],
      [
-      -91.96,
-      13.96,
-      44.43
+      -87.05,
+      12.57,
+      44.08
      ],
      [
       -93.03,
@@ -1517,12 +1517,12 @@
     "segmento": 4,
     "estado": [
      "medida",
-     "estimada",
+     "medida",
      "no"
     ],
     "mm": [
      5.5,
-     null,
+     7.2,
      null
     ],
     "centros": [
