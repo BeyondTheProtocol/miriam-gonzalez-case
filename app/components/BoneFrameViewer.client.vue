@@ -29,6 +29,8 @@ const frame = ref(3)
 const display = ref('')               // url cruda o dataURL realzado
 const imgFailed = ref(false)
 const visible = ref<HTMLImageElement | null>(null)
+const imagePending = ref(true)
+let pendingEnhance: HTMLImageElement | null = null
 const enhCache = new Map<number, string>()
 
 const rawSrc = (i: number) =>
@@ -84,24 +86,53 @@ function enhanceMorfo(img: HTMLImageElement): string {
   return cv.toDataURL('image/png')
 }
 
+function cancelEnhance() {
+  if (!pendingEnhance) return
+  const img = pendingEnhance
+  pendingEnhance = null
+  img.onload = null
+  img.onerror = null
+  img.removeAttribute('src')
+}
+
 function setDisplay() {
+  cancelEnhance()
   const i = frame.value
   if (!props.meshKey) { display.value = ''; return }
   if (!props.enhance) { display.value = rawSrc(i); return }
   const cached = enhCache.get(i)
   if (cached) { display.value = cached; return }
   const img = new Image()
+  pendingEnhance = img
   img.onload = () => {
+    if (pendingEnhance !== img) return
+    pendingEnhance = null
     try { const out = enhanceMorfo(img); enhCache.set(i, out); if (frame.value === i) display.value = out }
     catch { if (frame.value === i) display.value = rawSrc(i) }   // realce falla → fotograma crudo, digno
   }
-  img.onerror = () => { if (frame.value === i) { imgFailed.value = true } }
+  img.onerror = () => {
+    if (pendingEnhance !== img) return
+    pendingEnhance = null
+    if (frame.value === i) imgFailed.value = true
+  }
   img.src = rawSrc(i)
 }
 
-watch(() => [props.meshKey, props.kind, props.enhance], () => { enhCache.clear(); imgFailed.value = false; setDisplay() })
+// El elemento con :key cambia de foco: retiramos también su descarga pendiente.
+watch(visible, (_, old) => old?.removeAttribute('src'))
+watch([() => props.meshKey, () => props.kind, () => props.enhance], () => {
+  enhCache.clear()
+  imgFailed.value = false
+  display.value = ''
+  imagePending.value = true
+  setDisplay()
+})
 watch(frame, setDisplay)
 onMounted(setDisplay)
+onBeforeUnmount(() => {
+  cancelEnhance()
+  visible.value?.removeAttribute('src')
+})
 
 /* ---------- arrastrar para girar ---------- */
 let drag = false, lx = 0, acc = 0
@@ -137,15 +168,16 @@ const dragHint = computed(() => L('arrastra o usa ←/→ para girar', 'drag or 
     >
       <img
         v-if="display"
-        :key="kind + ':' + meshKey"
+        :key="kind + ':' + meshKey + ':' + Boolean(enhance)"
         ref="visible"
         :src="display"
         alt=""
         class="absolute inset-0 w-full h-full pointer-events-none"
         style="object-fit:contain;background:var(--escena-fondo)"
+        @load="$event.target === visible && (imagePending = false)"
         @error="$event.target === visible && (imgFailed = true)"
       >
-      <div v-else class="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <div v-if="!display || imagePending" class="absolute inset-0 flex items-center justify-center pointer-events-none">
         <span class="bfv-spin anima-esencial" />
       </div>
       <span class="bfv-hint">{{ dragHint }}</span>
