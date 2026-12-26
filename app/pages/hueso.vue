@@ -67,9 +67,9 @@ const notaPrueba = computed(() => {
 
 // avisos de un foco: describen lo que se ve, no deciden si es lesión
 function textoAviso(a: AvisoFoco, f: FocoHueso) {
-  if (a === 'fuera') return L('Al lado, fuera del hueso, hay algo que capta más.', 'Next to it, outside the bone, something takes up more.')
+  if (a === 'fuera') return L('Al lado, fuera del hueso, hay algo que capta más.', 'Something nearby, outside the bone, takes up more tracer.')
   if (a === 'concentrada') return L('Captación concentrada en poco volumen: el SUVmax pasa del doble del SUVpico.', 'Uptake concentrated in a small volume: SUVmax is more than twice SUVpeak.')
-  return L(`Baja densidad en el TC en su punto máximo${f.hu_max != null ? ` (${f.hu_max} HU)` : ''}: puede ser médula, lesión lítica o un desajuste entre PET y TC.`,
+  return L(`Baja densidad en el TC en el punto de máxima captación${f.hu_max != null ? ` (${f.hu_max} HU)` : ''}: puede ser médula, lesión lítica o un desajuste entre PET y TC.`,
     `Low density on the CT at its point of maximum uptake${f.hu_max != null ? ` (${f.hu_max} HU)` : ''}: it may be marrow, a lytic lesion or a PET-CT misalignment.`)
 }
 
@@ -175,7 +175,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
 
     <details class="hue__informe" :open="fecha === INFORME.fechas[1]">
       <summary id="hueso-informe" class="hue__rotulo">{{ L(`Del informe del radiólogo · PET del ${corta(INFORME.fechas[0])} y del ${corta(INFORME.fechas[1])}`, `From the radiologist’s report · PETs of ${corta(INFORME.fechas[0])} and ${corta(INFORME.fechas[1])}`) }}</summary>
-      <p>{{ L(`Comparando el ${corta(INFORME.fechas[1])} con el ${corta(INFORME.fechas[0])}, el radiólogo ve que en conjunto las lesiones captan menos y no ve con claridad lesiones nuevas. Las fracturas de L1 y L3, sin cambios significativos.`, `Comparing ${corta(INFORME.fechas[1])} with ${corta(INFORME.fechas[0])}, the radiologist sees less uptake in the lesions overall and no clear new lesions. The L1 and L3 fractures show no significant change.`) }}</p>
+      <p>{{ L(`Al comparar el ${corta(INFORME.fechas[1])} con el ${corta(INFORME.fechas[0])}, el radiólogo describe menos captación en conjunto y ninguna lesión nueva clara. En las fracturas de L1 y L3 no describe cambios de peso.`, `Comparing ${corta(INFORME.fechas[1])} with ${corta(INFORME.fechas[0])}, the radiologist describes less uptake overall, no clear new lesions and no meaningful change in the L1 and L3 fractures.`) }}</p>
       <div class="hue__tablabox">
       <table class="hue__tabla">
         <caption class="sr-only">{{ L('Lesiones óseas de referencia del informe, con su SUVmax en cada fecha', 'Reference bone lesions from the report, with their SUVmax on each date') }}</caption>
@@ -191,14 +191,14 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
             <th scope="row">{{ L(x.es, x.en) }}</th>
             <td v-for="(v, i) in x.valores" :key="i" :data-l="`SUVmax · ${corta(INFORME.fechas[i]!)}`">{{ numInf(v) }}</td>
             <td class="hue__ident">
-              <template v-if="x.foco">{{ L(`Casa con el foco de ${numInf(x.valores[1]!)} de ${nombreHueso(x.hueso, locale)}`, `Matches the ${numInf(x.valores[1]!)} focus in ${nombreHueso(x.hueso, locale)}`) }}</template>
-              <template v-else>{{ L(`No se identifica entre los focos medidos. El máximo de ese hueso, ${num(x.max, 2)}, está en otro punto.`, `Not identified among the measured foci. That bone’s maximum, ${num(x.max, 2)}, is at a different spot.`) }}</template>
+              <template v-if="x.foco">{{ L(`Casa con el foco de ${numInf(x.valores[1]!)} (${nombreHueso(x.hueso, locale)})`, `Matches the ${numInf(x.valores[1]!)} focus (${nombreHueso(x.hueso, locale)})`) }}</template>
+              <template v-else>{{ L(`Ningún foco medido casa con ella. El máximo de ese hueso, ${num(x.max, 2)}, está en otro punto.`, `No measured focus matches it. That bone’s maximum, ${num(x.max, 2)}, is at another spot.`) }}</template>
             </td>
           </tr>
         </tbody>
       </table>
       </div>
-      <p class="hue__nota">{{ L(`Cifras copiadas del informe, sin pasar por esta herramienta. No consta si el PET del ${corta(INFORME.fechas[0])} se hizo en el mismo equipo que el del ${corta(INFORME.fechas[1])}.`, `Figures copied from the report, not run through this tool. The report does not say whether the ${corta(INFORME.fechas[0])} PET was done on the same scanner as the ${corta(INFORME.fechas[1])} one.`) }}</p>
+      <p class="hue__nota">{{ L(`Cifras copiadas del informe, sin pasar por esta herramienta. El informe no dice si el PET del ${corta(INFORME.fechas[0])} se hizo en el mismo equipo que el del ${corta(INFORME.fechas[1])}.`, `Figures copied from the report, not run through this tool. The report does not say whether the ${corta(INFORME.fechas[0])} PET was done on the same scanner as the ${corta(INFORME.fechas[1])} one.`) }}</p>
     </details>
 
     <div class="hue__dibujo">
@@ -217,7 +217,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
       <div v-if="ficha" class="hue__ficha" aria-live="polite">
         <p class="hue__rotulo">{{ ficha.h.startsWith('vertebrae_') ? L('Vértebra ', 'Vertebra ') : '' }}{{ nombreHueso(ficha.h, locale) }} · {{ corta(fecha) }}<template v-if="ficha.no_fiable"> · {{ L('no fiable', 'not reliable') }}</template></p>
         <p v-if="SIN_DIBUJO.includes(ficha.h)" class="hue__nota">{{ L('No se dibuja: la figura de atlas no lo separa.', 'Not drawn: the atlas figure does not separate it.') }}</p>
-        <p v-if="ficha.informe" class="hue__nota hue__nota--informe">{{ L(`En el informe, lesión de referencia: SUVmax ${numInf(ficha.informe.valores[0]!)} el ${corta(INFORME.fechas[0])} y ${numInf(ficha.informe.valores[1]!)} el ${corta(INFORME.fechas[1])}.`, `In the report, reference lesion: SUVmax ${numInf(ficha.informe.valores[0]!)} on ${corta(INFORME.fechas[0])} and ${numInf(ficha.informe.valores[1]!)} on ${corta(INFORME.fechas[1])}.`) }}<template v-if="!focoDelInforme(d, ficha.h, ficha.informe.valores[1]!)">{{ L(' No se identifica entre los focos medidos de este hueso.', ' Not identified among this bone’s measured foci.') }}</template></p>
+        <p v-if="ficha.informe" class="hue__nota hue__nota--informe">{{ L(`En el informe, lesión de referencia: SUVmax ${numInf(ficha.informe.valores[0]!)} el ${corta(INFORME.fechas[0])} y ${numInf(ficha.informe.valores[1]!)} el ${corta(INFORME.fechas[1])}.`, `In the report, reference lesion: SUVmax ${numInf(ficha.informe.valores[0]!)} on ${corta(INFORME.fechas[0])} and ${numInf(ficha.informe.valores[1]!)} on ${corta(INFORME.fechas[1])}.`) }}<template v-if="!focoDelInforme(d, ficha.h, ficha.informe.valores[1]!)">{{ L(' Ningún foco medido de este hueso casa con ella.', ' None of this bone’s measured foci matches it.') }}</template></p>
         <div v-if="pieza" class="hue__3d">
           <div class="hue__lienzo">
             <HuesoSolo :key="`${fecha}-${ficha.h}`" v-model="foco" base="/hueso-3d/" :pieza="pieza"
@@ -289,7 +289,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
         </ol>
         <template v-if="focosAviso.length">
           <p id="hueso-avisos" class="hue__rotulo hue__rotulo--aparte">{{ L(`Con aviso (${focosAviso.length})`, `With a note (${focosAviso.length})`) }}</p>
-          <p class="hue__nota">{{ L('Focos medidos igual que los demás, con algo en la imagen que conviene saber al leer su cifra.', 'Foci measured like the others, with something in the image worth knowing when reading their figure.') }}</p>
+          <p class="hue__nota">{{ L('Medidos igual que los demás. En la imagen hay algo que conviene saber al leer su cifra.', 'Measured like the others. Something in the image is worth knowing when reading their figure.') }}</p>
           <dl class="hue__leyenda">
             <template v-for="a in avisosHoy" :key="a"><dt>{{ etiquetaAviso(a, {} as FocoHueso) }}</dt><dd>{{ textoAviso(a, {} as FocoHueso) }}</dd></template>
           </dl>
