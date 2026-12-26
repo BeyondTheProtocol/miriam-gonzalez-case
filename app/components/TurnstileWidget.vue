@@ -116,6 +116,7 @@ function renderWidget() {
     callback: (token: string) => {
       settled = true
       tieneToken = true
+      loadError.value = false
       clearResolveTimer()
       emit('token', token)
     },
