@@ -326,6 +326,9 @@ function resize() {
   // y aparece descentrado / cortado / pegado arriba. Conservamos la orientación actual
   // del orbit (keepDir) para no resetear la rotación del usuario al redimensionar.
   if (sharedGeo) frameObject(FILL, true)
+  // Un dibujo puntual tras cambiar el tamaño conserva el canvas al imprimir,
+  // incluso si el visor nunca ha entrado en pantalla. No reanuda el bucle.
+  if (!framePending && canDrawSnapshot()) renderScenes()
 }
 
 /* aspecto de la cámara = aspecto de UNA celda (no del canvas entero), para que el
@@ -444,6 +447,22 @@ function canRender() {
   return renderLoopReady && inViewport && !document.hidden && !failed.value && !noMesh.value
 }
 
+function canDrawSnapshot() {
+  return renderLoopReady && !!sharedGeo && !loading.value && !failed.value && !noMesh.value
+}
+
+function renderForPrint() {
+  if (!canDrawSnapshot()) return
+  if (!host.value) return
+  const size = renderer.getSize(new THREE.Vector2())
+  if (size.x !== host.value.clientWidth || size.y !== host.value.clientHeight) {
+    resize()
+    if (!framePending) return   // resize ya dibujó la instantánea
+  }
+  // No esperar al próximo RAF ni reencuadrar si el tamaño no cambió.
+  renderScenes()
+}
+
 function tick() {
   framePending = false
   if (!canRender()) return
@@ -478,6 +497,7 @@ function startRenderLoop(el: HTMLElement) {
   }
   renderLoopReady = true
   document.addEventListener('visibilitychange', syncRenderLoop)
+  window.addEventListener('beforeprint', renderForPrint)
   syncRenderLoop()
 }
 
@@ -486,6 +506,7 @@ function stopRenderLoop() {
   syncRenderLoop()
   io?.disconnect()
   document.removeEventListener('visibilitychange', syncRenderLoop)
+  window.removeEventListener('beforeprint', renderForPrint)
 }
 
 /* render: UN canvas, 3 viewports (setViewport + setScissor). Cada celda dibuja su
