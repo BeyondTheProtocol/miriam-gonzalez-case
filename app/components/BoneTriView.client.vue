@@ -326,6 +326,9 @@ function resize() {
   // y aparece descentrado / cortado / pegado arriba. Conservamos la orientación actual
   // del orbit (keepDir) para no resetear la rotación del usuario al redimensionar.
   if (sharedGeo) frameObject(FILL, true)
+  // Un dibujo puntual tras cambiar el tamaño conserva el canvas al imprimir,
+  // incluso si el visor nunca ha entrado en pantalla. No reanuda el bucle.
+  if (!framePending && canDrawSnapshot()) renderScenes()
 }
 
 /* aspecto de la cámara = aspecto de UNA celda (no del canvas entero), para que el
@@ -431,8 +434,79 @@ function init() {
 
   resize()
   ro = new ResizeObserver(resize); ro.observe(el)
-  const tick = () => { raf = requestAnimationFrame(tick); controls.update(); renderScenes() }
-  tick()
+  startRenderLoop(el)
+}
+
+/* Mantiene el comportamiento continuo (damping y pulso) solo si el visor se ve. */
+let io: IntersectionObserver | null = null
+let inViewport = true
+let renderLoopReady = false
+let framePending = false
+
+function canRender() {
+  return renderLoopReady && inViewport && !document.hidden && !failed.value && !noMesh.value
+}
+
+function canDrawSnapshot() {
+  return renderLoopReady && !!sharedGeo && !loading.value && !failed.value && !noMesh.value
+}
+
+function renderForPrint() {
+  if (!canDrawSnapshot()) return
+  if (!host.value) return
+  const size = renderer.getSize(new THREE.Vector2())
+  if (size.x !== host.value.clientWidth || size.y !== host.value.clientHeight) {
+    resize()
+    if (!framePending) return   // resize ya dibujó la instantánea
+  }
+  // No esperar al próximo RAF ni reencuadrar si el tamaño no cambió.
+  renderScenes()
+}
+
+function tick() {
+  framePending = false
+  if (!canRender()) return
+  controls.update()
+  renderScenes()
+  syncRenderLoop()
+}
+
+function syncRenderLoop() {
+  if (canRender()) {
+    if (!framePending) {
+      raf = requestAnimationFrame(tick)
+      framePending = true
+    }
+  } else if (framePending) {
+    cancelAnimationFrame(raf)
+    framePending = false
+  }
+}
+
+function startRenderLoop(el: HTMLElement) {
+  // Sin IntersectionObserver, solo se aplica la visibilidad de la pestaña.
+  if (typeof IntersectionObserver !== 'undefined') {
+    inViewport = false
+    io = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1]
+      if (!entry) return
+      inViewport = entry.isIntersecting
+      syncRenderLoop()
+    })
+    io.observe(el)
+  }
+  renderLoopReady = true
+  document.addEventListener('visibilitychange', syncRenderLoop)
+  window.addEventListener('beforeprint', renderForPrint)
+  syncRenderLoop()
+}
+
+function stopRenderLoop() {
+  renderLoopReady = false
+  syncRenderLoop()
+  io?.disconnect()
+  document.removeEventListener('visibilitychange', syncRenderLoop)
+  window.removeEventListener('beforeprint', renderForPrint)
 }
 
 /* render: UN canvas, 3 viewports (setViewport + setScissor). Cada celda dibuja su
@@ -992,9 +1066,11 @@ watch(() => props.biopsied, (b) => { if (!b) { showBiopsy.value = false; buildBi
 watch(showBiopsy, () => { buildBiopsyNeedle() })
 watch(showTarget, () => { buildTargetMarker() })
 watch(() => props.noTarget, () => buildTargetMarker())
+watch([failed, noMesh], syncRenderLoop)
 onBeforeUnmount(() => {
   sueltaRueda()
-  cancelAnimationFrame(raf); ro?.disconnect()
+  stopRenderLoop()
+  ro?.disconnect()
   if (rmQuery && rmListener) rmQuery.removeEventListener('change', rmListener)
   const dom = renderer?.domElement
   if (dom) {
