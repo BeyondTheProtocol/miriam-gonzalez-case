@@ -73,6 +73,8 @@ function textoAviso(a: AvisoFoco, f: FocoHueso) {
     `Low density on the CT at its point of maximum uptake${f.hu_max != null ? ` (${f.hu_max} HU)` : ''}: it may be marrow, a lytic lesion or a PET-CT misalignment.`)
 }
 
+const etiquetaAviso = (a: AvisoFoco, f: FocoHueso) => a === 'fuera' ? L('captación fuera', 'uptake outside') : a === 'concentrada' ? L('concentrada', 'concentrated')
+  : L(`densidad baja${f.hu_max != null ? ` (${f.hu_max} HU)` : ''}`, `low density${f.hu_max != null ? ` (${f.hu_max} HU)` : ''}`)
 // la lista arranca con los huesos que tienen foco en esta fecha o en una del mismo equipo; el resto se despliega
 const focosDe = (f: string) => (d.focos[f] ?? [])
 const tieneFoco = (h: string, f: string) => focosDe(f).some((x) => x.hueso === h && !x.no_fiable)
@@ -110,6 +112,7 @@ const ordenados = computed(() => [...focosDe(fecha.value)].sort((a, b) => (b.suv
 const fiables = computed(() => ordenados.value.filter((f) => !f.no_fiable))
 const focosLimpios = computed(() => fiables.value.filter((f) => !f.aviso?.length))
 const focosAviso = computed(() => fiables.value.filter((f) => f.aviso?.length))
+const avisosHoy = computed(() => [...new Set(focosAviso.value.flatMap((f) => f.aviso ?? []))])
 const focosNoFiables = computed(() => ordenados.value.filter((f) => f.no_fiable))
 // el hueso elegido en 3D, con los focos de ESA fecha: cada PET enseña su hueso y sus focos, sin enlazar fechas
 const pieza = computed(() => (elegido.value ? d3.fechas[fecha.value]?.[elegido.value] ?? null : null))
@@ -170,8 +173,8 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
       </details>
     </div>
 
-    <section class="hue__informe" aria-labelledby="hueso-informe">
-      <p id="hueso-informe" class="hue__rotulo">{{ L(`Del informe del radiólogo · PET del ${corta(INFORME.fechas[0])} y del ${corta(INFORME.fechas[1])}`, `From the radiologist’s report · PETs of ${corta(INFORME.fechas[0])} and ${corta(INFORME.fechas[1])}`) }}</p>
+    <details class="hue__informe" :open="fecha === INFORME.fechas[1]">
+      <summary id="hueso-informe" class="hue__rotulo">{{ L(`Del informe del radiólogo · PET del ${corta(INFORME.fechas[0])} y del ${corta(INFORME.fechas[1])}`, `From the radiologist’s report · PETs of ${corta(INFORME.fechas[0])} and ${corta(INFORME.fechas[1])}`) }}</summary>
       <p>{{ L(`Comparando el ${corta(INFORME.fechas[1])} con el ${corta(INFORME.fechas[0])}, el radiólogo ve que en conjunto las lesiones captan menos y no ve con claridad lesiones nuevas. Las fracturas de L1 y L3, sin cambios significativos.`, `Comparing ${corta(INFORME.fechas[1])} with ${corta(INFORME.fechas[0])}, the radiologist sees less uptake in the lesions overall and no clear new lesions. The L1 and L3 fractures show no significant change.`) }}</p>
       <div class="hue__tablabox">
       <table class="hue__tabla">
@@ -196,7 +199,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
       </table>
       </div>
       <p class="hue__nota">{{ L(`Cifras copiadas del informe, sin pasar por esta herramienta. No consta si el PET del ${corta(INFORME.fechas[0])} se hizo en el mismo equipo que el del ${corta(INFORME.fechas[1])}.`, `Figures copied from the report, not run through this tool. The report does not say whether the ${corta(INFORME.fechas[0])} PET was done on the same scanner as the ${corta(INFORME.fechas[1])} one.`) }}</p>
-    </section>
+    </details>
 
     <div class="hue__dibujo">
       <p class="hue__lado"><span>{{ L('Dcha. del cuerpo', 'Body’s right') }}</span><span>{{ L('Izq. del cuerpo', 'Body’s left') }}</span></p>
@@ -287,11 +290,14 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
         <template v-if="focosAviso.length">
           <p id="hueso-avisos" class="hue__rotulo hue__rotulo--aparte">{{ L(`Con aviso (${focosAviso.length})`, `With a note (${focosAviso.length})`) }}</p>
           <p class="hue__nota">{{ L('Focos medidos igual que los demás, con algo en la imagen que conviene saber al leer su cifra.', 'Foci measured like the others, with something in the image worth knowing when reading their figure.') }}</p>
+          <dl class="hue__leyenda">
+            <template v-for="a in avisosHoy" :key="a"><dt>{{ etiquetaAviso(a, {} as FocoHueso) }}</dt><dd>{{ textoAviso(a, {} as FocoHueso) }}</dd></template>
+          </dl>
           <ol class="hue__filas hue__marcados" aria-labelledby="hueso-avisos">
             <li v-for="(f, i) in focosAviso" :key="i">
               <button type="button" class="hue__fila hue__fila--tabla" :aria-pressed="elegido === f.hueso" @click="alterna(f.hueso)">
                 <span class="hue__nombre">{{ nombreHueso(f.hueso, locale) }}
-                  <small v-for="a in f.aviso" :key="a" class="hue__motivo">{{ textoAviso(a, f) }}</small></span>
+                  <small class="hue__motivo">{{ (f.aviso ?? []).map((a) => etiquetaAviso(a, f)).join(' · ') }}</small></span>
                 <span class="hue__foco">SUVpico {{ num(f.suvpico) }} · SUVmax {{ num(f.suvmax) }} · {{ num(f.ml) }} ml</span>
               </button>
             </li>
@@ -322,7 +328,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
 .hue .hue__prueba { font-size: var(--texto-sm); }
 .hue__fechas { display: grid; grid-template-columns: repeat(var(--hue-n), minmax(0, 1fr)); gap: var(--sp-8); max-width: 40rem; }
 /* el PET sin imagen: en su sitio de la serie, sin botón y con trazo discontinuo */
-.hue .hue__hueco { display: grid; gap: 2px; align-content: center; min-height: var(--control-min); padding: var(--sp-8) var(--sp-4); border: 1px dashed var(--trazo-interactivo); border-radius: var(--radius-btn); font: 600 var(--texto-sm) / 1.2 var(--font-body); text-align: center; opacity: 0.85; }
+.hue .hue__hueco { display: grid; gap: 2px; align-content: center; min-height: var(--control-min); padding: var(--sp-8) var(--sp-4); border: 1px dashed var(--trazo-interactivo); border-radius: var(--radius-btn); font: 600 var(--texto-sm) / 1.2 var(--font-body); text-align: center; }
 .hue__fechas button { display: grid; gap: 2px; min-height: var(--control-min); padding: var(--sp-8) var(--sp-4); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); background: transparent; color: inherit; font: 600 var(--texto-sm) / 1.2 var(--font-body); cursor: pointer; }
 .hue__fechas button[aria-checked="true"] { background: var(--seleccionado-bg); color: var(--seleccionado-text); border-color: currentColor; }
 .hue__fechas button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
@@ -351,6 +357,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
 .hue__tabla { width: 100%; border-collapse: collapse; font-size: var(--texto-xs); font-variant-numeric: tabular-nums; }
 .hue__tabla th, .hue__tabla td { padding: var(--sp-4) var(--sp-8); border-bottom: 1px solid var(--trazo-interactivo); text-align: left; vertical-align: top; }
 .hue__tabla thead th { font-weight: 600; }
+.hue__tabla thead th:not(:first-child):not(:last-child) { text-align: right; }
 .hue__tabla td:not(.hue__ident) { text-align: right; white-space: nowrap; }
 .hue__ident { min-width: 12rem; }
 /* en pantalla estrecha cada lesión es una tarjeta: la columna que dice si se identifica nunca queda fuera de la vista */
@@ -362,7 +369,20 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
   .hue__tabla td:not(.hue__ident) { text-align: left; }
   .hue__tabla td[data-l]::before { content: attr(data-l) " "; display: block; font-weight: 400; opacity: 0.8; }
 }
-.hue .hue__rotulo--aparte { margin-top: var(--sp-8); }
+.hue .hue__rotulo--aparte { margin-top: var(--sp-16); padding-top: var(--sp-8); border-top: 1px solid var(--trazo-interactivo); }
+.hue__leyenda { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-4) var(--sp-8); margin: 0; font-size: var(--texto-xs); line-height: 1.5; }
+.hue__leyenda dt { font-style: italic; }
+.hue__leyenda dd { margin: 0; }
+.hue__informe > summary { display: flex; align-items: center; min-height: var(--control-min); cursor: pointer; }
+.hue__informe > summary:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
+.hue__informe:not([open]) { gap: 0; }
+/* en pantalla estrecha la cifra baja bajo el nombre: el nombre y el aviso nunca quedan en una columna de una palabra */
+@media (max-width: 30rem) {
+  .hue__fila--tabla:has(.hue__foco) { grid-template-columns: minmax(0, 1fr); }
+  .hue__fila--tabla .hue__foco { text-align: left; }
+}
+.hue__suyos .hue__fila--tabla { grid-template-columns: minmax(0, 1fr); }
+.hue__suyos .hue__foco { text-align: left; }
 .hue__motivo, .hue__conmotivo { font-style: italic; }
 .hue__marcados .hue__fila--tabla { align-items: start; }
 .hue__ficha { display: grid; gap: var(--sp-8); }
