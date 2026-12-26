@@ -124,7 +124,7 @@
       <div
         v-if="mobileOpen && !minimo"
         id="mobile-nav"
-        class="menu:hidden barra-fija"
+        class="menu:hidden barra-fija nav-movil"
         style="border-top: 1px solid rgb(var(--color-text-rgb) / 0.08)"
       >
         <nav
@@ -241,4 +241,7 @@ onClickOutside(headerRef, () => {
    a 11 px rompía el suelo. El nombre sigue ahí; la línea de abajo solo repite el dominio. */
 .nav-dominio { font-size: var(--texto-xs); }
 @media (max-width: 359.98px) { .nav-dominio { display: none; } }
+/* El menú abierto cuelga de la cabecera fija: con el teléfono en horizontal, o la letra al 200 %, no cabía y al deslizar se movía la
+   página de detrás. 7rem es lo que ocupa la cabecera por encima (--cabecera-alto no vale: incluye el menú abierto). */
+.nav-movil { max-height: calc(100dvh - 7rem); overflow-y: auto; overscroll-behavior: contain; }
 </style>
