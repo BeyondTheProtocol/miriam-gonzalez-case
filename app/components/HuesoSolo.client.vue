@@ -53,11 +53,11 @@ const COLOR_FOCO = new THREE.Color(), COLOR_HUESO = new THREE.Color()
 const info = computed(() => {
   const k = debajo.value ?? elegido.value
   const f = k == null ? null : props.pieza.focos[k]
-  return f ? { k, titulo: `${L('Foco', 'Focus')} ${k! + 1}`, dato: `SUVmax ${num(f.suvmax)} · ${num(f.ml)} ml` } : null
+  return f ? { k, titulo: `${L('Foco', 'Focus')} ${k! + 1}`, dato: `SUVpico ${num(f.suvpico)} · SUVmax ${num(f.suvmax)} · ${num(f.ml)} ml` } : null
 })
 const voz = computed(() => {
   const k = elegido.value, f = k == null ? null : props.pieza.focos[k]
-  return f ? `${L('Foco', 'Focus')} ${k! + 1}, SUVmax ${num(f.suvmax)}, ${num(f.ml)} ml` : L('Hueso entero', 'Whole bone')
+  return f ? `${L('Foco', 'Focus')} ${k! + 1}, SUVpico ${num(f.suvpico)}, SUVmax ${num(f.suvmax)}, ${num(f.ml)} ml` : L('Hueso entero', 'Whole bone')
 })
 
 const centro = (m: THREE.Mesh) => m.geometry.boundingSphere!.center.clone()

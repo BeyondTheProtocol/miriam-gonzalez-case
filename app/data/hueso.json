@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "pruebas": [
   {
    "fecha": "2026-03-24",
@@ -1763,6 +1763,9 @@
     "hueso": "skull",
     "hu_media": 481,
     "no_fiable": true,
+    "aviso": [
+     "concentrada"
+    ],
     "ml": 0.4,
     "suvmax": 19.91,
     "suvpico": 9.22
@@ -1771,6 +1774,9 @@
     "hueso": "skull",
     "hu_media": 390,
     "no_fiable": true,
+    "aviso": [
+     "concentrada"
+    ],
     "ml": 0.3,
     "suvmax": 14.71,
     "suvpico": 6.45
@@ -1810,6 +1816,9 @@
     "hueso": "skull",
     "hu_media": 1133,
     "no_fiable": true,
+    "aviso": [
+     "fuera"
+    ],
     "ml": 4.4,
     "suvmax": 7.8,
     "suvpico": 6.6
@@ -1818,6 +1827,9 @@
     "hueso": "skull",
     "hu_media": 1127,
     "no_fiable": true,
+    "aviso": [
+     "fuera"
+    ],
     "ml": 0.6,
     "suvmax": 6.93,
     "suvpico": 5.89
@@ -1840,6 +1852,9 @@
     "hueso": "skull",
     "hu_media": 946,
     "no_fiable": true,
+    "aviso": [
+     "fuera"
+    ],
     "ml": 0.4,
     "suvmax": 5.17,
     "suvpico": 5.19
@@ -1848,6 +1863,9 @@
     "hueso": "skull",
     "hu_media": 944,
     "no_fiable": true,
+    "aviso": [
+     "fuera"
+    ],
     "ml": 0.2,
     "suvmax": 5.1,
     "suvpico": 4.76
@@ -1856,6 +1874,9 @@
     "hueso": "skull",
     "hu_media": 405,
     "no_fiable": true,
+    "aviso": [
+     "fuera"
+    ],
     "ml": 0.3,
     "suvmax": 4.88,
     "suvpico": 4.3
@@ -1906,6 +1927,9 @@
     "hueso": "skull",
     "hu_media": 1221,
     "no_fiable": true,
+    "aviso": [
+     "fuera"
+    ],
     "ml": 0.3,
     "suvmax": 3.96,
     "suvpico": 3.55
@@ -2033,6 +2057,9 @@
     "hueso": "skull",
     "hu_media": 1099,
     "no_fiable": true,
+    "aviso": [
+     "fuera"
+    ],
     "ml": 1.7,
     "suvmax": 7.61,
     "suvpico": 6.45
@@ -2062,6 +2089,9 @@
     "hueso": "skull",
     "hu_media": 1112,
     "no_fiable": true,
+    "aviso": [
+     "fuera"
+    ],
     "ml": 1.3,
     "suvmax": 6.92,
     "suvpico": 5.7
@@ -2069,6 +2099,10 @@
    {
     "hueso": "femur_left",
     "hu_media": 240,
+    "aviso": [
+     "densidad_baja"
+    ],
+    "hu_max": 98,
     "ml": 6.3,
     "suvmax": 6.84,
     "suvpico": 5.57
@@ -2091,6 +2125,9 @@
     "hueso": "skull",
     "hu_media": 436,
     "no_fiable": true,
+    "aviso": [
+     "fuera"
+    ],
     "ml": 0.5,
     "suvmax": 6.4,
     "suvpico": 5.42
@@ -2205,6 +2242,9 @@
     "hueso": "skull",
     "hu_media": 515,
     "no_fiable": true,
+    "aviso": [
+     "fuera"
+    ],
     "ml": 0.6,
     "suvmax": 4.45,
     "suvpico": 3.52
@@ -2226,6 +2266,10 @@
    {
     "hueso": "femur_right",
     "hu_media": 199,
+    "aviso": [
+     "densidad_baja"
+    ],
+    "hu_max": 79,
     "ml": 2.5,
     "suvmax": 4.17,
     "suvpico": 3.54
@@ -2310,6 +2354,10 @@
    {
     "hueso": "vertebrae_T9",
     "hu_media": 265,
+    "aviso": [
+     "densidad_baja"
+    ],
+    "hu_max": 90,
     "ml": 0.3,
     "suvmax": 3.81,
     "suvpico": 2.83
@@ -2318,6 +2366,9 @@
     "hueso": "skull",
     "hu_media": 332,
     "no_fiable": true,
+    "aviso": [
+     "fuera"
+    ],
     "ml": 0.8,
     "suvmax": 3.69,
     "suvpico": 3.18
@@ -2370,6 +2421,9 @@
     "hueso": "skull",
     "hu_media": 504,
     "no_fiable": true,
+    "aviso": [
+     "concentrada"
+    ],
     "ml": 0.5,
     "suvmax": 20.52,
     "suvpico": 8.17
@@ -2377,6 +2431,9 @@
    {
     "hueso": "hip_right",
     "hu_media": 377,
+    "aviso": [
+     "concentrada"
+    ],
     "ml": 2.4,
     "suvmax": 13.24,
     "suvpico": 6.16
@@ -2392,6 +2449,9 @@
     "hueso": "skull",
     "hu_media": 560,
     "no_fiable": true,
+    "aviso": [
+     "fuera"
+    ],
     "ml": 0.5,
     "suvmax": 11.25,
     "suvpico": 6.6
@@ -2399,6 +2459,9 @@
    {
     "hueso": "rib_left_6",
     "hu_media": 383,
+    "aviso": [
+     "concentrada"
+    ],
     "ml": 0.8,
     "suvmax": 11.12,
     "suvpico": 5.39
@@ -2420,6 +2483,9 @@
    {
     "hueso": "sternum",
     "hu_media": 222,
+    "aviso": [
+     "concentrada"
+    ],
     "ml": 0.3,
     "suvmax": 10.41,
     "suvpico": 4.34
@@ -2448,6 +2514,9 @@
    {
     "hueso": "rib_left_11",
     "hu_media": 217,
+    "aviso": [
+     "concentrada"
+    ],
     "ml": 0.4,
     "suvmax": 9.75,
     "suvpico": 3.36
@@ -2455,6 +2524,9 @@
    {
     "hueso": "vertebrae_S1",
     "hu_media": 678,
+    "aviso": [
+     "concentrada"
+    ],
     "ml": 0.3,
     "suvmax": 9.53,
     "suvpico": 3.65
@@ -2603,6 +2675,10 @@
    {
     "hueso": "humerus_right",
     "hu_media": 69,
+    "aviso": [
+     "densidad_baja"
+    ],
+    "hu_max": 56,
     "ml": 0.3,
     "suvmax": 7.03,
     "suvpico": 3.86
@@ -2645,6 +2721,9 @@
    {
     "hueso": "scapula_right",
     "hu_media": 291,
+    "aviso": [
+     "concentrada"
+    ],
     "ml": 0.2,
     "suvmax": 6.53,
     "suvpico": 2.77

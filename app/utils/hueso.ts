@@ -3,7 +3,9 @@
  * La página no decide qué se compara: dos pruebas son comparables solo si llevan el mismo `grupo` (mismo equipo).
  */
 export interface MedidaHueso { suvmax?: number; suvpico?: number; ml_sobre_umbral?: number; hu_media?: number }
-export interface FocoHueso { hueso: string; suvmax?: number; suvpico?: number; ml?: number; hu_media?: number; no_fiable?: boolean }
+/** `aviso`: códigos de `visor3d foco_dudoso` (la página pone el texto); `hu_max` solo viene con `densidad_baja`. */
+export type AvisoFoco = 'fuera' | 'concentrada' | 'densidad_baja'
+export interface FocoHueso { hueso: string; suvmax?: number; suvpico?: number; ml?: number; hu_media?: number; no_fiable?: boolean; aviso?: AvisoFoco[]; hu_max?: number }
 export interface DatosHueso {
   version: number
   pruebas: { fecha: string; grupo: string | null }[]
@@ -12,9 +14,42 @@ export interface DatosHueso {
   avisos: string[]
 }
 
-// Variación de la propia medida de SUVmax en un mismo escáner (metástasis óseas de mama, 9 pacientes, PMID 38536511):
-// por debajo de esto un cambio no se distingue del ruido. Es un mínimo: se aplica solo entre pruebas del mismo grupo.
-export const BANDA_RUIDO = { baja: -17, sube: 20 }
+// Variación de la propia medida de SUVmax en un mismo escáner (metástasis óseas de mama, 9 pacientes, 38 lesiones, PMID 38536511):
+// por debajo de esto un cambio no se distingue del ruido. Cifras del estudio, sin redondear. Es un mínimo y vale solo dentro del
+// mismo equipo: entre equipos distintos no hay banda, hay «no comparable».
+export const BANDA_RUIDO = { baja: -16.3, sube: 19.4 }
+
+/**
+ * PET que existen y cuya imagen no está en el archivo: salen en la serie como hueco, con su motivo, y no se miden.
+ * El del 5 oct es con el que compara el radiólogo el del 1 dic; de él solo hay informe.
+ */
+export const HUECOS: { fecha: string; motivo: 'solo_informe' }[] = [{ fecha: '2026-10-05', motivo: 'solo_informe' }]
+
+/**
+ * Las cuatro lesiones óseas de referencia del informe del PET del 1 dic, que compara con el del 5 oct: SUVmax tal como los da el
+ * informe, sin pasar por esta herramienta. Cotejadas contra el informe por la ventanilla clínica de Polaris (auditoría del 26 dic).
+ * `hueso` es el hueso de la medida donde cae; si un foco de ese hueso tiene el mismo SUVmax el 1 dic, la lesión se identifica.
+ */
+export const INFORME = {
+  fechas: ['2026-10-05', '2026-12-01'] as const,
+  lesiones: [
+    { hueso: 'sacrum', es: 'Hemisacro derecho', en: 'Right hemisacrum', valores: [14.2, 10.49] },
+    { hueso: 'hip_right', es: 'Ilíaco derecho', en: 'Right hip bone', valores: [9.9, 4.62] },
+    { hueso: 'sternum', es: 'Cuerpo del esternón', en: 'Body of the sternum', valores: [16, 8.99] },
+    { hueso: 'vertebrae_L2', es: 'L2', en: 'L2', valores: [16, 10.99] },
+  ],
+}
+
+/** La lesión del informe que cae en este hueso, solo en la fecha del informe que tiene imagen (1 dic): en otra fecha sería poner
+ *  cifras de otro equipo junto a las de ese día. */
+export function informeEnFecha(hueso: string, fecha: string) {
+  return fecha === INFORME.fechas[1] ? INFORME.lesiones.find((x) => x.hueso === hueso) ?? null : null
+}
+
+/** El foco del 1 dic que es la lesión del informe (mismo hueso, mismo SUVmax a dos decimales), o null si no se identifica. */
+export function focoDelInforme(d: DatosHueso, hueso: string, valor: number): FocoHueso | null {
+  return (d.focos[INFORME.fechas[1]] ?? []).find((f) => f.hueso === hueso && !f.no_fiable && f.suvmax != null && Math.abs(f.suvmax - valor) < 0.005) ?? null
+}
 
 // Huesos medidos que el esqueleto de atlas no separa: salen en la lista y en su ficha, y no se dibujan (no se les inventa un sitio).
 export const SIN_DIBUJO = ['skull', 'vertebrae_S1']
@@ -58,7 +93,7 @@ export function ordenHueso(id: string): number {
 
 /**
  * El cambio de SUVmax entre dos pruebas DEL MISMO GRUPO, o null si no se puede decir nada: grupos distintos, hueso no
- * fiable o sin cifra en alguna de las dos. `pct` va redondeado; `dentro` dice si cae en la banda de ruido.
+ * fiable o sin cifra en alguna de las dos. `dentro` se decide con el cambio exacto; `pct` va a dos decimales, solo para enseñarlo.
  */
 export function cambioHueso(d: DatosHueso, hueso: string, de: string, a: string): { pct: number; dentro: boolean } | null {
   const g = (f: string) => d.pruebas.find((p) => p.fecha === f)?.grupo ?? null
@@ -66,8 +101,9 @@ export function cambioHueso(d: DatosHueso, hueso: string, de: string, a: string)
   if (!h || h.no_fiable || !g(de) || g(de) !== g(a) || de === a) return null
   const x = h.fechas[de]?.suvmax, y = h.fechas[a]?.suvmax
   if (x == null || y == null || x <= 0) return null
-  const pct = Math.round((y / x - 1) * 100)
-  return { pct, dentro: pct >= BANDA_RUIDO.baja && pct <= BANDA_RUIDO.sube }
+  const exacto = (y / x - 1) * 100
+  // a dos decimales: la página lo enseña a uno, y a dos solo si a uno parecería dentro de la banda sin estarlo
+  return { pct: Math.round(exacto * 100) / 100, dentro: exacto >= BANDA_RUIDO.baja && exacto <= BANDA_RUIDO.sube }
 }
 
 /** Parejas de pruebas consecutivas que comparten grupo: las únicas entre las que la página enseña un cambio. */
