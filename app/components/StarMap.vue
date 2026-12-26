@@ -230,10 +230,10 @@
  *  · A11Y: lienzo aria-hidden + resumen sr-only; la tabla de DonationsWall es
  *    la vía accesible a los datos. Animaciones con prefers-reduced-motion.
  */
-import type { PublicDonationSafe } from '../../utils/donationsPublic'
+import { maskDonorDisplayName, type PublicDonationSafe } from '../../utils/donationsPublic'
 import { resolveDonorCount } from '../../utils/donorCount'
 
-const props = defineProps<{ donations: PublicDonationSafe[]; total?: string }>()
+const props = defineProps<{ donations: PublicDonationSafe[]; total?: string; count?: number }>()
 const { t, locale } = useI18n()
 const { GOFUNDME_URL, trackSupport } = useSupport()
 
@@ -540,6 +540,12 @@ function findIdByName(query: string): string | null {
   const all = [...anchorMarkers.value, ...fieldStars.value]
   const exact = all.find((s) => normName(s.name) === q)
   if (exact) return exact.id
+  // Los apellidos se publican como iniciales («Lucía P. R.»): el nombre completo, «como aparece en GoFundMe», se busca con esa misma forma.
+  if (/\s/.test(q)) {
+    const publicado = normName(maskDonorDisplayName(query))
+    const mismo = all.find((s) => normName(s.name) === publicado) ?? all.find((s) => normName(s.name).startsWith(publicado))
+    if (mismo) return mismo.id
+  }
   const incl = all.find((s) => normName(s.name).includes(q))
   if (incl) return incl.id
   const words = q.split(/\s+/).filter(Boolean)
@@ -601,9 +607,10 @@ function focusById(id: string | number): boolean {
   return false
 }
 
-function focusByName(query: string): boolean {
+/** Id de la estrella encontrada (el mismo de la fila de la tabla), o null. */
+function focusByName(query: string): string | null {
   const id = findIdByName(query)
-  return id ? flyToId(id) : false
+  return id && flyToId(id) ? id : null
 }
 
 defineExpose({ focusById, focusByName })
