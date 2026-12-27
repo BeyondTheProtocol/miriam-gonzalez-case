@@ -4,10 +4,11 @@
  * hígado: el hueso va translúcido para que se vea dónde cae cada foco, y los focos, opacos. Una fecha cada vez: la malla es la del
  * TC de ese PET y los focos, los de ese día; aquí no se alinea ni se empareja nada entre fechas.
  *
- * Fase C (27-dic-2026): cada foco lleva dos capas que se encienden y apagan aparte. La CAPTACIÓN es el PET real recortado
- * alrededor del foco (proyección de máxima intensidad dentro de su caja, borde difuso como el del dato, escala fija); la ZONA
- * MEDIDA es la malla de lo que pasó el umbral: suave si conserva su volumen (±10 %) y, si no, en los vóxeles del TC.
- * Ninguna cifra sale de la textura: las pone la página desde hueso.json.
+ * Tres vistas del mismo hueso (27-dic-2026, tras ver el visor de /lesiones): CAPTACIÓN FDG y DENSIDAD DEL TC pintan el hueso
+ * opaco, un valor por vértice (el SUV más alto y la densidad media en sus primeros 10 mm hacia dentro, solo dentro de este hueso;
+ * lo emite visor3d.py); la FDG con la misma escala que los cortes. ZONA MEDIDA deja el hueso translúcido con la malla de lo que
+ * pasó el umbral dentro: suave si conserva su volumen (±10 %) y, si no, en los vóxeles del TC.
+ * Ninguna cifra sale de aquí: las pone la página desde hueso.json.
  *
  * Se gira arrastrando, se acerca con pellizco o Ctrl/⌘ + rueda; tocar un foco lo elige y la cámara va a él; tocar fuera, o Escape,
  * vuelve al hueso entero. Con teclado: flechas giran, + y - acercan, Intro recorre los focos. La lista de focos vive en la página
@@ -21,8 +22,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import type { PiezaHueso3D } from '~/utils/hueso'
 
 // cifras: el texto de cada foco ya hecho por la página desde hueso.json (fuente única); el 3D no pinta cifras propias
-const props = defineProps<{ base: string; pieza: PiezaHueso3D; alt: string; tope?: number; rampa?: [number, number]; cifras: (string | null)[] }>()
-const sinPet = ref(false)
+const props = defineProps<{ base: string; pieza: PiezaHueso3D; alt: string; rampa?: [number, number]; cifras: (string | null)[] }>()
+const sinPinta = ref(false)
 const emit = defineEmits<{ fallo: [] }>()
 const elegido = defineModel<number | null>({ default: null })
 const idAyuda = useId()
@@ -54,13 +55,13 @@ const camara = new THREE.PerspectiveCamera(26, 1, 1, 5000)
 const rayo = new THREE.Raycaster()
 const focos: THREE.Mesh[] = []
 let contorno: THREE.Mesh | null = null
-const cajasPet: THREE.Mesh[] = []
-const verPet = ref(true)
-const verZona = ref(true)
-const hayPet = ref(false)
+const translucidos: THREE.Mesh[] = []
+let pintado: THREE.Mesh | null = null
+const colores: Partial<Record<'fdg' | 'hu', THREE.BufferAttribute>> = {}
+type Vista = 'fdg' | 'hu' | 'zona'
+const vista = ref<Vista>('zona')
+const hayPinta = ref(false)
 const COLOR_FOCO = new THREE.Color(), COLOR_HUESO = new THREE.Color()
-// el shader del PET escribe sin codificar: necesita los bytes sRGB tal cual (con el color linealizado salía un rojo más oscuro que el coral)
-const COLOR_FOCO_S = new THREE.Color()
 
 const info = computed(() => {
   const k = debajo.value ?? elegido.value
@@ -93,24 +94,26 @@ function pintaEleccion() {
     // el elegido no depende solo del color: los demás se vuelven translúcidos y él lleva contorno. Con el PET encendido la
     // zona medida va translúcida para que se vea la captación de dentro.
     const mat = m.material as THREE.MeshStandardMaterial, suyo = elegido.value == null || elegido.value === i
-    const op = (suyo ? 1 : 0.5) * (hayPet.value && verPet.value ? 0.32 : 1)
+    const op = suyo ? 1 : 0.5
     mat.transparent = op < 1; mat.opacity = op; mat.depthWrite = op === 1; mat.needsUpdate = true
-    m.visible = verZona.value
+    m.visible = !pintada()
   })
-  cajasPet.forEach((c, i) => {
-    c.visible = verPet.value
-    ;(c.material as THREE.ShaderMaterial).uniforms.uOpaco!.value = elegido.value == null || elegido.value === i ? 1 : 0.45
-  })
+  translucidos.forEach((m) => { m.visible = !pintada() })
+  if (pintado) {
+    pintado.visible = pintada()
+    if (pintada()) { pintado.geometry.setAttribute('color', colores[vista.value as 'fdg' | 'hu']!) }
+  }
   const m = elegido.value == null ? null : focos[elegido.value]
   if (contorno) {
     contorno.visible = !!m
     // la malla del foco, un 6 % más grande desde su centro y pintada por la cara de detrás (las mallas llegan con el giro invertido): queda un filo claro alrededor
     if (m) { contorno.geometry = m.geometry; contorno.scale.setScalar(1.06); contorno.position.copy(centro(m)).multiplyScalar(-0.06) }
-    if (!verZona.value) contorno.visible = false
+    if (pintada()) contorno.visible = false
   }
   pinta = true
 }
-watch([verPet, verZona], () => pintaEleccion())
+function pintada() { return vista.value !== 'zona' && !!pintado }
+watch(vista, () => pintaEleccion())
 watch(elegido, (k) => {
   if (cargando.value) return
   pintaEleccion()
@@ -125,6 +128,8 @@ function mueve(giro: number, inclina: number, escala = 1) {
   s.radius = Math.min(controls.maxDistance, Math.max(controls.minDistance, s.radius * escala))
   vuelo = null; camara.position.setFromSpherical(s).add(controls.target); pinta = true
 }
+const opciones = computed<{ v: Vista; t: string }[]>(() => [
+  { v: 'fdg', t: L('Captación FDG', 'FDG uptake') }, { v: 'hu', t: L('Densidad del TC', 'CT density') }, { v: 'zona', t: L('Zona medida', 'Measured zone') }])
 const mandos = computed(() => [
   { t: L('Acercar', 'Zoom in'), d: 'M9 3v12M3 9h12', y: 0, z: 0.8 },
   { t: L('Alejar', 'Zoom out'), d: 'M3 9h12', y: 0, z: 1.25 },
@@ -179,52 +184,55 @@ function tecla(e: KeyboardEvent) {
   } else if (paso) { e.preventDefault(); mueve(...paso) }
 }
 
-// La captación de un foco: proyección de máxima intensidad de su recorte del PET dentro de su caja, en el color de los focos y
-// con la opacidad que sube con el SUV (de 1,5, transparente, a 10, pleno: la misma rampa que los cortes).
-const PET_VERT = /* glsl */ `
-out vec3 vPos;
-void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`
-const PET_FRAG = /* glsl */ `
-precision highp float; precision highp sampler3D;
-uniform sampler3D uVol; uniform vec3 uCam; uniform vec3 uColor; uniform float uPasos; uniform float uOpaco; uniform vec2 uRampa;
-in vec3 vPos; out vec4 color;
-void main() {
-  vec3 d = normalize(vPos - uCam), inv = 1.0 / d;
-  vec3 tmax = max((vec3(-0.5) - vPos) * inv, (vec3(0.5) - vPos) * inv);
-  float sal = min(min(tmax.x, tmax.y), tmax.z), paso = sal / uPasos, m = 0.0;
-  for (int i = 0; i < 256; i++) {
-    if (float(i) >= uPasos) break;
-    m = max(m, texture(uVol, vPos + d * ((float(i) + 0.5) * paso) + 0.5).r);
-  }
-  float a = clamp((m - uRampa.x) / (uRampa.y - uRampa.x), 0.0, 1.0) * 0.9 * uOpaco;
-  if (a < 0.01) discard;
-  color = vec4(uColor, a);
-}`
+// El hueso pintado: rampas de /lesiones (BoneTriView), lineales. La FDG va con la escala de los cortes (SUV 1,5 claro → 10 pleno),
+// así que la médula normal (~SUV 2-3) apenas se tiñe; la densidad, de 50 a 700 HU como en /lesiones.
+type Parada = [number, [number, number, number]]
+const RAMPA_FDG: Parada[] = [[0, [222, 221, 214]], [0.18, [214, 198, 168]], [0.42, [232, 168, 92]], [0.68, [214, 110, 28]], [1, [150, 64, 10]]]
+const RAMPA_HU: Parada[] = [[0, [226, 219, 204]], [0.22, [206, 184, 148]], [0.45, [183, 142, 92]], [0.68, [138, 94, 50]], [0.86, [96, 60, 30]], [1, [58, 34, 16]]]
+const HU_RAMPA: [number, number] = [50, 700]
+function enRampa(p: Parada[], t: number): THREE.Color {
+  t = Math.min(Math.max(t, 0), 1)
+  let k = 0
+  while (k < p.length - 2 && t > p[k + 1]![0]) k++
+  const [ta, ca] = p[k]!, [tb, cb] = p[k + 1]!, f = (t - ta) / (tb - ta || 1)
+  const a = new THREE.Color().setRGB(ca[0] / 255, ca[1] / 255, ca[2] / 255, THREE.SRGBColorSpace)
+  const b = new THREE.Color().setRGB(cb[0] / 255, cb[1] / 255, cb[2] / 255, THREE.SRGBColorSpace)
+  return a.lerp(b, f)
+}
+const rampaFdg = computed<[number, number]>(() => props.rampa ?? [1.5, 10])
+/** La barra de la leyenda sale de la MISMA función que pinta el hueso (11 muestras). */
+const leyenda = computed(() => {
+  if (vista.value === 'zona') return null
+  const p = vista.value === 'fdg' ? RAMPA_FDG : RAMPA_HU
+  const pasos = Array.from({ length: 11 }, (_, i) => `#${enRampa(p, i / 10).getHexString(THREE.SRGBColorSpace)} ${i * 10}%`)
+  const [a, b] = vista.value === 'fdg' ? rampaFdg.value : HU_RAMPA
+  const n = (x: number) => x.toLocaleString(locale.value, { maximumFractionDigits: 1 })
+  return vista.value === 'fdg'
+    ? { titulo: L('Captación FDG', 'FDG uptake'), desde: `SUV ${n(a)} ${L('o menos', 'or less')}`, hasta: `${n(b)} ${L('o más', 'or more')}`, fondo: `linear-gradient(to right, ${pasos.join(', ')})` }
+    : { titulo: L('Densidad del TC', 'CT density'), desde: `${n(a)} HU ${L('o menos', 'or less')}`, hasta: `${n(b)} ${L('o más', 'or more')}`, fondo: `linear-gradient(to right, ${pasos.join(', ')})` }
+})
 async function trae(url: string): Promise<Uint8Array> {
   const r = await fetch(url)
-  if (!r.ok || !r.body || typeof DecompressionStream === 'undefined') throw new Error(`sin PET: ${r.status}`)
+  if (!r.ok || !r.body || typeof DecompressionStream === 'undefined') throw new Error(`sin pintado: ${r.status}`)
   return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
 }
-function ponPet(datos: Uint8Array, tope: number, rampa: [number, number]) {
-  for (const f of props.pieza.focos) {
-    if (!f.pet) continue
-    const [nx, ny, nz] = f.pet.dim
-    const t = new THREE.Data3DTexture(datos.slice(f.pet.o, f.pet.o + nx * ny * nz), nx, ny, nz)
-    t.format = THREE.RedFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true
-    const mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: PET_VERT, fragmentShader: PET_FRAG, transparent: true, depthWrite: false, side: THREE.FrontSide,
-      uniforms: { uVol: { value: t }, uCam: { value: new THREE.Vector3() }, uColor: { value: COLOR_FOCO_S }, uPasos: { value: Math.min(256, Math.ceil(Math.hypot(nx, ny, nz) * 1.5)) }, uOpaco: { value: 1 }, uRampa: { value: new THREE.Vector2(rampa[0] / tope, rampa[1] / tope) } } })
-    const c = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat)
-    const tam = [nx * f.pet.voxel_mm[0]!, ny * f.pet.voxel_mm[1]!, nz * f.pet.voxel_mm[2]!]
-    // la caja en mm RAS relativos al centro del hueso (su esquina mínima + medio lado), llevada a los ejes de three como las mallas
-    c.matrixAutoUpdate = false
-    c.matrix.copy(RAS_A_THREE).multiply(new THREE.Matrix4().makeTranslation(f.pet.min[0] + tam[0]! / 2, f.pet.min[1] + tam[1]! / 2, f.pet.min[2] + tam[2]! / 2)).multiply(new THREE.Matrix4().makeScale(tam[0]!, tam[1]!, tam[2]!))
-    c.renderOrder = 3; c.updateMatrixWorld(true)
-    cajasPet.push(c); escena.add(c)
+function ponPinta(gh: THREE.BufferGeometry, datos: Uint8Array) {
+  const pz = props.pieza.pinta!, n = gh.getAttribute('position').count
+  if (datos.length !== 2 * n) throw new Error(`pintado de ${datos.length} valores para ${n} vértices`)
+  const [hlo, hhi] = pz.hu_rango, [r0, r1] = rampaFdg.value
+  for (const canal of ['fdg', 'hu'] as const) {
+    const col = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) {
+      const b = datos[(canal === 'fdg' ? 0 : n) + i]! / 255
+      const t = canal === 'fdg' ? (b * pz.tope_suv - r0) / (r1 - r0) : (hlo + b * (hhi - hlo) - HU_RAMPA[0]) / (HU_RAMPA[1] - HU_RAMPA[0])
+      const c = enRampa(canal === 'fdg' ? RAMPA_FDG : RAMPA_HU, t); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b
+    }
+    colores[canal] = new THREE.BufferAttribute(col, 3)
   }
-  hayPet.value = cajasPet.length > 0
-}
-function camaraEnCajas() {
-  for (const c of cajasPet) (c.material as THREE.ShaderMaterial).uniforms.uCam!.value.copy(camara.position).applyMatrix4(c.matrixWorld.clone().invert())
+  const g = gh.clone(); g.setAttribute('color', colores.fdg!)
+  pintado = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide }))
+  pintado.visible = false; escena.add(pintado)
+  hayPinta.value = true; vista.value = 'fdg'
 }
 
 async function geometria(url: string) {
@@ -261,7 +269,6 @@ async function init() {
     const [r, g, b] = uno.getImageData(0, 0, 1, 1).data; col.setRGB(r! / 255, g! / 255, b! / 255, THREE.SRGBColorSpace)
   }
   token('--color-cta', COLOR_FOCO); token('--escena-texto', COLOR_HUESO); sonda.remove()
-  COLOR_FOCO_S.copy(COLOR_FOCO).convertLinearToSRGB()
 
   // Si una pieza no llega, no hay 3D: un hueso al que le falta un foco sin decirlo engaña más que un aviso.
   const [gh, gf] = await Promise.all([geometria(props.base + props.pieza.malla), geometria(props.base + props.pieza.focos_malla)])
@@ -280,11 +287,11 @@ async function init() {
   // el hueso, translúcido y sin escribir profundidad: los focos de dentro se ven desde cualquier lado
   for (const [lado, op, orden] of [[THREE.BackSide, 0.16, 1], [THREE.FrontSide, 0.3, 2]] as const) {
     const m = new THREE.Mesh(gh, new THREE.MeshPhysicalMaterial({ color: COLOR_HUESO, roughness: 0.6, transparent: true, opacity: op, depthWrite: false, side: lado }))
-    m.renderOrder = orden; escena.add(m)
+    m.renderOrder = orden; escena.add(m); translucidos.push(m)
   }
-  // la captación es aparte: si no llega, el hueso y la zona medida siguen, y se dice
-  if (props.pieza.pet_malla && props.tope) {
-    try { ponPet(await trae(props.base + props.pieza.pet_malla), props.tope, props.rampa ?? [1.5, 10]) } catch (e) { console.error('[HuesoSolo] PET', e); sinPet.value = true }
+  // el pintado es aparte: si no llega, queda la zona medida, y se dice
+  if (props.pieza.pinta) {
+    try { ponPinta(gh, await trae(props.base + props.pieza.pinta.archivo)) } catch (e) { console.error('[HuesoSolo] pintado', e); sinPinta.value = true }
     if (ido) { suelta(); return }
   }
   radio = gh.boundingSphere!.radius
@@ -309,7 +316,7 @@ async function init() {
       pinta = true
     }
     if (controls!.update()) pinta = true
-    if (pinta) { pinta = false; camaraEnCajas(); renderer!.render(escena, camara); coloca() }
+    if (pinta) { pinta = false; renderer!.render(escena, camara); coloca() }
   }
   tic()
 }
@@ -329,7 +336,6 @@ onMounted(() => {
   arranca()
 })
 function suelta() {
-  cajasPet.forEach((c) => ((c.material as THREE.ShaderMaterial).uniforms.uVol!.value as THREE.Texture).dispose())
   escena.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose() } })
   controls?.dispose(); pmrem?.dispose(); renderer?.dispose()
 }
@@ -347,11 +353,13 @@ onBeforeUnmount(() => {
       <div ref="host" class="hs3__lienzo" role="application" tabindex="0" :aria-roledescription="L('modelo 3D', '3D model')" :aria-label="alt" :aria-describedby="idAyuda" @pointerdown="baja" @pointerup="sube" @pointermove="pasa" @pointerleave="sale" @keydown="tecla" />
       <p :id="idAyuda" class="hs3__ayuda">{{ L('Flechas: girar. + y -: acercar y alejar. Intro: foco siguiente. Mayús + Intro: foco anterior. Escape: hueso entero.', 'Arrow keys: rotate. + and -: zoom in and out. Enter: next focus. Shift + Enter: previous focus. Escape: whole bone.') }}</p>
       <div v-if="info" ref="ficha" class="hs3__ficha" aria-hidden="true"><b>{{ info.titulo }}</b><span>{{ info.dato }}</span></div>
-      <div v-if="!cargando && hayPet" class="hs3__capas" role="group" :aria-label="L('Capas', 'Layers')">
-        <button type="button" :aria-pressed="verPet" @click="verPet = !verPet">{{ L('Captación del PET', 'PET uptake') }}</button>
-        <button type="button" :aria-pressed="verZona" @click="verZona = !verZona">{{ L('Zona medida', 'Measured zone') }}</button>
+      <div v-if="!cargando && hayPinta" class="hs3__capas" role="group" :aria-label="L('Qué se ve', 'What is shown')">
+        <button v-for="o in opciones" :key="o.v" type="button" :aria-pressed="vista === o.v" @click="vista = o.v">{{ o.t }}</button>
       </div>
-      <p v-if="sinPet" class="hs3__sinpet">{{ L('La captación del PET no ha podido cargarse; se ven el hueso y la zona medida.', 'The PET uptake could not load; the bone and the measured zone are shown.') }}</p>
+      <div v-if="!cargando && leyenda" class="hs3__ley" aria-hidden="true">
+        <b>{{ leyenda.titulo }}</b><span class="hs3__barra" :style="{ background: leyenda.fondo }" /><span class="hs3__extremos"><span>{{ leyenda.desde }}</span><span>{{ leyenda.hasta }}</span></span>
+      </div>
+      <p v-if="sinPinta" class="hs3__sinpet">{{ L('El hueso pintado no ha podido cargarse; se ven el hueso y la zona medida.', 'The painted bone could not load; the bone and the measured zone are shown.') }}</p>
       <div v-if="!cargando" class="hs3__mandos">
         <button v-for="b in mandos" :key="b.d" type="button" :aria-label="b.t" :title="b.t" @click="mueve(0, b.y, b.z)">
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="b.d" /></svg>
@@ -382,8 +390,12 @@ onBeforeUnmount(() => {
 .hs3 .hs3__mandos button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -2px; }
 .hs3 .hs3__capas { position: absolute; left: var(--sp-8); top: var(--sp-8); display: flex; flex-wrap: wrap; gap: var(--sp-4); max-width: calc(100% - var(--sp-16)); }
 .hs3 .hs3__capas button { min-height: var(--control-min); padding: 0 var(--sp-12); border: 1px solid var(--escena-texto); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 72%, transparent); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.2 var(--font-body); cursor: pointer; }
-.hs3 .hs3__capas button[aria-pressed="false"] { opacity: 0.7; text-decoration: line-through; }
+/* se elige una de tres vistas: la elegida va llena, las otras en contorno (antes, capas sueltas, tachadas al apagarse) */
+.hs3 .hs3__capas button[aria-pressed="true"] { background: var(--escena-texto); color: var(--escena-fondo); }
 .hs3 .hs3__capas button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
+.hs3__ley { position: absolute; left: var(--sp-8); bottom: var(--sp-8); display: grid; gap: var(--sp-4); width: min(16rem, calc(100% - 5rem)); padding: var(--sp-8); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 80%, transparent); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.2 var(--font-body); font-variant-numeric: tabular-nums; pointer-events: none; }
+.hs3__barra { display: block; height: 0.6rem; border-radius: var(--radius-sm); }
+.hs3__extremos { display: flex; justify-content: space-between; gap: var(--sp-8); font-weight: 400; }
 .hs3__sinpet { position: absolute; inset: auto var(--sp-8) var(--sp-8) var(--sp-8); margin: 0; font-size: var(--texto-xs); }
 .hs3__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 </style>

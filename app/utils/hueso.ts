@@ -121,12 +121,14 @@ export function parejasComparables(d: DatosHueso): [string, string][] {
  * Un hueso en 3D en una fecha (`visor3d web-hueso-3d`, versión 2, fase C del 27-dic-2026): su malla y sus focos, en mm relativos al
  * centro del propio hueso. `num` es la posición del foco (desde 1) en `hueso.json` de esa fecha: las cifras se leen de ahí.
  * `forma`: «suave» si la malla conserva el volumen de la zona medida (±10 %), «voxel» si no (caras de vóxel del TC). Nunca elipsoide.
- * `pet`: el recorte del PET alrededor del foco dentro de `pet_malla` (desde el octeto `o`, `dim` vóxeles, esquina `min` en mm).
+ * `pinta`: el hueso pintado (27-dic): por vértice de `malla`, primero el SUV más alto (0-`tope_suv`) y luego la densidad media del TC
+ * (`hu_rango`) en sus primeros `prof_mm` hacia dentro, en uint8 y gzip. `hondo`: el foco queda a más de `prof_mm` de la superficie
+ * y no tiñe el hueso pintado.
  */
 export type FormaFoco = 'suave' | 'voxel'
-export interface PetFoco { o: number; dim: [number, number, number]; min: [number, number, number]; voxel_mm: [number, number, number] }
-export interface FocoHueso3D { num: number; suvmax: number; suvpico: number; ml: number; centro: [number, number, number]; caras: [number, number]; toca?: string[]; forma: FormaFoco; vol_ratio: number; cortes?: [string, string]; cuerpo?: [number, number, number]; pet?: PetFoco; cabeza?: boolean }
-export interface PiezaHueso3D { malla: string; focos_malla: string; pet_malla?: string; tamano_mm: [number, number, number]; voxel_mm: [number, number, number]; focos: FocoHueso3D[] }
+export interface PintaHueso { archivo: string; tope_suv: number; hu_rango: [number, number]; prof_mm: number }
+export interface FocoHueso3D { num: number; suvmax: number; suvpico: number; ml: number; centro: [number, number, number]; caras: [number, number]; toca?: string[]; forma: FormaFoco; vol_ratio: number; cortes?: [string, string]; cuerpo?: [number, number, number]; cabeza?: boolean; hondo?: boolean }
+export interface PiezaHueso3D { malla: string; focos_malla: string; pinta?: PintaHueso; tamano_mm: [number, number, number]; voxel_mm: [number, number, number]; focos: FocoHueso3D[] }
 export interface CuerpoPet { archivo: string; dim: [number, number, number]; voxel_mm: [number, number, number]; tope_suv: number; escala_corte: [number, number]; campo_mm: number; giro: { archivo: string; fotogramas: number; ancho: number; alto: number; mm_px: number } }
 export interface DatosHueso3D { version: number; fechas: Record<string, Record<string, PiezaHueso3D>>; cuerpos: Record<string, CuerpoPet>; avisos: string[] }
 export const RATIO_FORMA = { min: 0.9, max: 1.1 } as const

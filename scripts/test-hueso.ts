@@ -94,8 +94,9 @@ ok(focosTodos.every((f) => (f.hu_max != null) === !!f.aviso?.includes('densidad_
 
 // ── el 3D por hueso (`visor3d web-hueso-3d`): cada hueso con foco tiene su malla, y sus focos son los de la lista ──
 const d3: DatosHueso3D = JSON.parse(readFileSync('app/data/hueso3d.json', 'utf-8'))
-const BLANCA3 = new Set(['malla', 'focos_malla', 'pet_malla', 'tamano_mm', 'voxel_mm', 'focos', 'num', 'suvmax', 'suvpico', 'ml', 'centro', 'caras', 'toca', 'forma', 'vol_ratio', 'cortes', 'cuerpo', 'pet', 'cabeza'])
+const BLANCA3 = new Set(['malla', 'focos_malla', 'pinta', 'archivo', 'tope_suv', 'hu_rango', 'prof_mm', 'tamano_mm', 'voxel_mm', 'focos', 'num', 'suvmax', 'suvpico', 'ml', 'centro', 'caras', 'toca', 'forma', 'vol_ratio', 'cortes', 'cuerpo', 'cabeza', 'hondo'])
 const carasPly = (ruta: string) => { const c = readFileSync(ruta).subarray(0, 400).toString('latin1'); return /comment|obj_info/.test(c) ? -1 : Number(/element face (\d+)/.exec(c)?.[1] ?? -1) }
+const verticesPly = (ruta: string) => Number(/element vertex (\d+)/.exec(readFileSync(ruta).subarray(0, 400).toString("latin1"))?.[1] ?? -1)
 const mal: string[] = []
 let piezas = 0, peso = 0
 const formas: Record<string, number> = {}
@@ -129,17 +130,22 @@ for (const [fecha, hs3] of Object.entries(d3.fechas)) {
       if (f.cabeza) { if (f.cortes || f.cuerpo) mal.push(`${fecha} ${h} foco ${f.num}: a la altura de la cara y con corte`); cabeza++ }
       else if (JSON.stringify(f.cortes) !== JSON.stringify([`${fecha}/cortes/${f.num}-ax.png`, `${fecha}/cortes/${f.num}-sag.png`]) || !f.cortes!.every((c) => existsSync(`public/hueso-3d/${c}`))) mal.push(`${fecha} ${h} foco ${f.num}: faltan sus cortes`)
       else for (const c of f.cortes!) { peso += statSync(`public/hueso-3d/${c}`).size; if (pngConTexto(`public/hueso-3d/${c}`)) mal.push(`${c}: el PNG lleva texto`) }
-      if (!f.pet || (!f.cabeza && (!f.cuerpo || f.cuerpo.some((x) => x < 0 || x > 1)))) mal.push(`${fecha} ${h} foco ${f.num}: sin PET o sin sitio en el cuerpo`)
+      if (!f.cabeza && (!f.cuerpo || f.cuerpo.some((x) => x < 0 || x > 1))) mal.push(`${fecha} ${h} foco ${f.num}: sin sitio en el cuerpo`)
     }
-    if (!p.pet_malla || !existsSync(`public/hueso-3d/${p.pet_malla}`)) mal.push(`${fecha} ${h}: falta su PET`)
-    else peso += statSync(`public/hueso-3d/${p.pet_malla}`).size
+    // el hueso pintado: un SUV y una densidad por vértice de su malla, nada más
+    if (!p.pinta || p.pinta.archivo !== `${fecha}/${h}.pinta.u8.gz` || !existsSync(`public/hueso-3d/${p.pinta.archivo}`)) mal.push(`${fecha} ${h}: falta su hueso pintado`)
+    else {
+      const n = gunzipSync(readFileSync(`public/hueso-3d/${p.pinta.archivo}`)).length
+      if (n !== 2 * verticesPly(`public/hueso-3d/${p.malla}`)) mal.push(`${fecha} ${h}: el pintado no casa con su malla (${n})`)
+      peso += statSync(`public/hueso-3d/${p.pinta.archivo}`).size
+    }
   }
 }
 // el aviso del 3D se empareja con la lista por (SUVmax, SUVpico, ml): la clave tiene que ser única en cada hueso y fecha
 const repes = Object.entries(d.focos).flatMap(([fe, l]) => { const k = l.filter((f) => !f.no_fiable).map((f) => `${fe}|${f.hueso}|${f.suvmax}|${f.suvpico}|${f.ml}`); return k.filter((x, i) => k.indexOf(x) !== i) })
 ok(repes.length === 0, `cada foco se distingue por SUVmax, SUVpico y ml${repes.length ? `: repetidos ${repes.join(', ')}` : ''}`)
 ok(mal.length === 0, `${piezas} huesos en 3D casan con la lista de focos y con sus mallas${mal.length ? `: ${mal.slice(0, 6).join(' · ')}` : ''}`)
-ok(piezas > 0 && peso / piezas < 1024 * 1024, `lo de cada hueso (mallas, cortes y PET) pesa de media ${Math.round(peso / Math.max(1, piezas) / 1024)} KB (${(peso / 1048576).toFixed(1)} MB en total)`)
+ok(piezas > 0 && peso / piezas < 1024 * 1024, `lo de cada hueso (mallas, cortes y pintado) pesa de media ${Math.round(peso / Math.max(1, piezas) / 1024)} KB (${(peso / 1048576).toFixed(1)} MB en total)`)
 
 ok(!JSON.stringify(d3).includes('elipsoide'), 'ningún foco sale como elipsoide')
 console.log(`     formas: ${Object.entries(formas).map(([k, v]) => `${k} ${v}`).join(' · ')} · a la altura de la cara, sin corte: ${cabeza}`)
@@ -157,7 +163,7 @@ for (const f of Object.keys(d3.fechas)) {
     ok(n === c.dim[0] * c.dim[1] * c.dim[2], `${f}: el volumen tiene ${c.dim.join('×')} vóxeles`)
   }
   pesoFecha[f] = [ruta, giro].filter(existsSync).reduce((a, r) => a + statSync(r).size, 0)
-    + Object.values(d3.fechas[f]!).reduce((a, p) => a + [p.malla, p.focos_malla, p.pet_malla ?? '', ...p.focos.flatMap((x) => x.cortes ?? [])].filter((r) => r && existsSync(`public/hueso-3d/${r}`)).reduce((b, r) => b + statSync(`public/hueso-3d/${r}`).size, 0), 0)
+    + Object.values(d3.fechas[f]!).reduce((a, p) => a + [p.malla, p.focos_malla, p.pinta?.archivo ?? '', ...p.focos.flatMap((x) => x.cortes ?? [])].filter((r) => r && existsSync(`public/hueso-3d/${r}`)).reduce((b, r) => b + statSync(`public/hueso-3d/${r}`).size, 0), 0)
 }
 console.log(`     peso por fecha: ${Object.entries(pesoFecha).map(([f, b]) => `${f} ${(b / 1048576).toFixed(2)} MB`).join(' · ')}`)
 ok(Object.values(d3.cuerpos).every((c) => JSON.stringify(c.escala_corte) === JSON.stringify(Object.values(d3.cuerpos)[0]!.escala_corte)), 'la escala de los cortes es la misma en todas las fechas')
