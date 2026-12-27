@@ -91,22 +91,25 @@ function vuela(objetivo: THREE.Vector3, distancia: number) {
 }
 function pintaEleccion() {
   focos.forEach((m, i) => {
-    // el elegido no depende solo del color: él va encendido y con contorno, y los demás se apagan hacia el color del hueso.
+    // el elegido no depende solo del color: él va encendido y con contorno, y los demás se oscurecen (≥3:1 contra el elegido, comité de diseño 27-dic-26).
     const mat = m.material as THREE.MeshStandardMaterial, suyo = elegido.value == null || elegido.value === i
     if (pintada()) {
       // sobre el hueso pintado solo va el foco elegido, translúcido y por encima de la superficie: sin él, elegirlo en la lista
       // no marcaba nada en el hueso (comité de diseño, 27-dic-26)
       m.visible = elegido.value === i
       mat.transparent = true; mat.opacity = 0.6; mat.depthWrite = false; mat.depthTest = false; m.renderOrder = 5
-      mat.color.copy(COLOR_FOCO); mat.emissive.copy(COLOR_FOCO); mat.emissiveIntensity = 0.12
+      mat.color.copy(COLOR_FOCO); mat.emissive.copy(COLOR_FOCO); mat.emissiveIntensity = 0.12; mat.toneMapped = true
     } else {
-      // el elegido, coral encendido y siempre por delante (un foco grande delante no lo tapa); los demás, coral oscuro a media
+      // el elegido, coral encendido y siempre por delante (un foco grande delante no lo tapa); los demás, coral oscuro y tenue,
       // opacidad, que no se confunda con el hueso. Sin foco elegido, todos sólidos.
       const solo = elegido.value === i
       m.visible = true
-      mat.transparent = !suyo; mat.opacity = suyo ? 1 : 0.45; mat.depthWrite = suyo; mat.depthTest = !solo; m.renderOrder = solo ? 6 : 0
-      mat.color.copy(suyo ? COLOR_FOCO : COLOR_FOCO.clone().multiplyScalar(0.5)); mat.emissive.copy(mat.color)
-      mat.emissiveIntensity = suyo ? 0.15 : 0.05
+      mat.transparent = !suyo; mat.opacity = suyo ? 1 : 0.22; mat.depthWrite = suyo; mat.depthTest = !solo; m.renderOrder = solo ? 6 : 0
+      // el elegido, casi todo emisivo y sin tone mapping: sale el coral de la marca y no un melocotón quemado por las luces;
+      // conserva un 35 % de color difuso para que se lea su volumen
+      // (solo cuando hay uno elegido; sin elección, todos con luz normal para que se lea la forma de cada uno)
+      mat.color.copy(COLOR_FOCO).multiplyScalar(solo ? 0.35 : suyo ? 1 : 0.2); mat.emissive.copy(COLOR_FOCO).multiplyScalar(suyo ? 1 : 0.2)
+      mat.emissiveIntensity = solo ? 0.7 : suyo ? 0.12 : 0.05; mat.toneMapped = !solo
     }
     mat.needsUpdate = true
   })
@@ -118,8 +121,8 @@ function pintaEleccion() {
   const m = elegido.value == null ? null : focos[elegido.value]
   if (contorno) {
     contorno.visible = !!m
-    // la malla del foco, un 6 % más grande desde su centro y pintada por la cara de detrás (las mallas llegan con el giro invertido): queda un filo claro alrededor
-    if (m) { contorno.geometry = m.geometry; contorno.scale.setScalar(1.06); contorno.position.copy(centro(m)).multiplyScalar(-0.06) }
+    // la malla del foco, un 10 % más grande desde su centro y pintada por la cara de detrás (las mallas llegan con el giro invertido): queda un filo claro alrededor
+    if (m) { contorno.geometry = m.geometry; contorno.scale.setScalar(1.1); contorno.position.copy(centro(m)).multiplyScalar(-0.1) }
     // por delante como el foco, justo debajo de él
     const cm = contorno.material as THREE.MeshBasicMaterial; cm.depthTest = false; contorno.renderOrder = 5
     if (pintada()) contorno.visible = false
