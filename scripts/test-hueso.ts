@@ -10,11 +10,15 @@
 //   · el PET sin imagen (5 oct) sale como hueco y no como prueba medida;
 //   · de las cuatro lesiones del informe, sacro, L2 y esternón son un foco medido el 1 dic y el ilíaco derecho no: la página tiene
 //     que decirlo, y su máximo (13,24) no puede pasar por la lesión de referencia;
-//   · los avisos de foco son códigos conocidos y casan con sus cifras (concentrada ⇔ SUVmax > 2 × SUVpico).
+//   · los avisos de foco son códigos conocidos y casan con sus cifras (concentrada ⇔ SUVmax > 2 × SUVpico);
+//   · fase C (27-dic-2026): cada foco 3D es una fila de hueso.json (mismo número y mismas cifras), lleva forma suave o en vóxeles
+//     con su volumen en 0,90-1,10 y nunca elipsoide; tiene sus dos cortes y su PET; cada fecha tiene su cuerpo PET con escala fija;
+//     la página no lee ninguna cifra de una imagen (ni readPixels ni getImageData salvo la sonda de color de 1 px).
 //
 // Uso:  pnpm test:hueso
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { BANDA_RUIDO, cambioHueso, focoDelInforme, HUECOS, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, type DatosHueso, type DatosHueso3D } from '../app/utils/hueso.ts'
+import { gunzipSync } from 'node:zlib'
+import { BANDA_RUIDO, cambioHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, type DatosHueso, type DatosHueso3D } from '../app/utils/hueso.ts'
 
 const d: DatosHueso = JSON.parse(readFileSync('app/data/hueso.json', 'utf-8'))
 const ESQ = JSON.parse(readFileSync('app/data/esqueleto.json', 'utf-8'))
@@ -90,11 +94,15 @@ ok(focosTodos.every((f) => (f.hu_max != null) === !!f.aviso?.includes('densidad_
 
 // ── el 3D por hueso (`visor3d web-hueso-3d`): cada hueso con foco tiene su malla, y sus focos son los de la lista ──
 const d3: DatosHueso3D = JSON.parse(readFileSync('app/data/hueso3d.json', 'utf-8'))
-const BLANCA3 = new Set(['malla', 'focos_malla', 'tamano_mm', 'focos', 'suvmax', 'suvpico', 'ml', 'centro', 'caras', 'toca', 'elipsoide'])
+const BLANCA3 = new Set(['malla', 'focos_malla', 'pet_malla', 'tamano_mm', 'voxel_mm', 'focos', 'num', 'suvmax', 'suvpico', 'ml', 'centro', 'caras', 'toca', 'forma', 'vol_ratio', 'cortes', 'cuerpo', 'pet', 'cabeza'])
 const carasPly = (ruta: string) => { const c = readFileSync(ruta).subarray(0, 400).toString('latin1'); return /comment|obj_info/.test(c) ? -1 : Number(/element face (\d+)/.exec(c)?.[1] ?? -1) }
 const mal: string[] = []
 let piezas = 0, peso = 0
-ok(JSON.stringify(Object.keys(d3).sort()) === '["avisos","fechas","version"]', 'el 3D solo trae version, fechas y avisos')
+const formas: Record<string, number> = {}
+let cabeza = 0
+// PNG: los chunks de texto (tEXt, iTXt, zTXt) y EXIF no pueden ir en un corte
+const pngConTexto = (ruta: string) => { const b = readFileSync(ruta); let k = 8; while (k < b.length) { const n = b.readUInt32BE(k), t = b.subarray(k + 4, k + 8).toString('latin1'); if (['tEXt', 'iTXt', 'zTXt', 'eXIf'].includes(t)) return true; k += 12 + n } return false }
+ok(JSON.stringify(Object.keys(d3).sort()) === '["avisos","cuerpos","fechas","version"]' && d3.version === 2, 'el 3D (versión 2) solo trae version, fechas, cuerpos y avisos')
 ok(JSON.stringify(Object.keys(d3.fechas).sort()) === JSON.stringify(Object.keys(d.focos).filter((f) => d.focos[f]!.some((x) => !x.no_fiable)).sort()), 'hay 3D de cada fecha con focos')
 for (const [fecha, hs3] of Object.entries(d3.fechas)) {
   const lista = d.focos[fecha]!.filter((f) => !f.no_fiable)
@@ -113,13 +121,62 @@ for (const [fecha, hs3] of Object.entries(d3.fechas)) {
     if (va !== carasPly(`public/hueso-3d/${p.focos_malla}`) || carasPly(`public/hueso-3d/${p.malla}`) < 50) mal.push(`${fecha} ${h}: el PLY no casa con el JSON o lleva comentarios`)
     if (p.focos.some((f) => f.centro.some((c, i) => Math.abs(c) > p.tamano_mm[i]! / 2 + 3))) mal.push(`${fecha} ${h}: un foco cae fuera de su hueso`)
     if (p.focos.some((f) => (f.toca ?? []).some((t) => !(t in d.huesos)))) mal.push(`${fecha} ${h}: toca algo que no es un hueso medido`)
+    for (const f of p.focos) {
+      if (!filaDeFoco(d, fecha, { ...f, hueso: h })) mal.push(`${fecha} ${h} foco ${f.num}: no es su fila de hueso.json`)
+      if (!['suave', 'voxel'].includes(f.forma) || !(f.vol_ratio >= RATIO_FORMA.min && f.vol_ratio <= RATIO_FORMA.max)) mal.push(`${fecha} ${h} foco ${f.num}: forma ${f.forma} ${f.vol_ratio}`)
+      formas[f.forma] = (formas[f.forma] ?? 0) + 1
+      // un foco a la altura de la cara (por encima de la base del cráneo) no lleva corte ni sitio en el cuerpo, y lo dice
+      if (f.cabeza) { if (f.cortes || f.cuerpo) mal.push(`${fecha} ${h} foco ${f.num}: a la altura de la cara y con corte`); cabeza++ }
+      else if (JSON.stringify(f.cortes) !== JSON.stringify([`${fecha}/cortes/${f.num}-ax.png`, `${fecha}/cortes/${f.num}-sag.png`]) || !f.cortes!.every((c) => existsSync(`public/hueso-3d/${c}`))) mal.push(`${fecha} ${h} foco ${f.num}: faltan sus cortes`)
+      else for (const c of f.cortes!) { peso += statSync(`public/hueso-3d/${c}`).size; if (pngConTexto(`public/hueso-3d/${c}`)) mal.push(`${c}: el PNG lleva texto`) }
+      if (!f.pet || (!f.cabeza && (!f.cuerpo || f.cuerpo.some((x) => x < 0 || x > 1)))) mal.push(`${fecha} ${h} foco ${f.num}: sin PET o sin sitio en el cuerpo`)
+    }
+    if (!p.pet_malla || !existsSync(`public/hueso-3d/${p.pet_malla}`)) mal.push(`${fecha} ${h}: falta su PET`)
+    else peso += statSync(`public/hueso-3d/${p.pet_malla}`).size
   }
 }
 // el aviso del 3D se empareja con la lista por (SUVmax, SUVpico, ml): la clave tiene que ser única en cada hueso y fecha
 const repes = Object.entries(d.focos).flatMap(([fe, l]) => { const k = l.filter((f) => !f.no_fiable).map((f) => `${fe}|${f.hueso}|${f.suvmax}|${f.suvpico}|${f.ml}`); return k.filter((x, i) => k.indexOf(x) !== i) })
 ok(repes.length === 0, `cada foco se distingue por SUVmax, SUVpico y ml${repes.length ? `: repetidos ${repes.join(', ')}` : ''}`)
 ok(mal.length === 0, `${piezas} huesos en 3D casan con la lista de focos y con sus mallas${mal.length ? `: ${mal.slice(0, 6).join(' · ')}` : ''}`)
-ok(piezas > 0 && peso / piezas < 400 * 1024, `las mallas pesan de media ${Math.round(peso / Math.max(1, piezas) / 1024)} KB por hueso (${(peso / 1048576).toFixed(1)} MB en total)`)
+ok(piezas > 0 && peso / piezas < 1024 * 1024, `lo de cada hueso (mallas, cortes y PET) pesa de media ${Math.round(peso / Math.max(1, piezas) / 1024)} KB (${(peso / 1048576).toFixed(1)} MB en total)`)
+
+ok(!JSON.stringify(d3).includes('elipsoide'), 'ningún foco sale como elipsoide')
+console.log(`     formas: ${Object.entries(formas).map(([k, v]) => `${k} ${v}`).join(' · ')} · a la altura de la cara, sin corte: ${cabeza}`)
+
+// ── el cuerpo PET de cada fecha: escala fija, su fichero y sus fotogramas; ninguna cifra medida en él ──
+const pesoFecha: Record<string, number> = {}
+for (const f of Object.keys(d3.fechas)) {
+  const c = d3.cuerpos[f]
+  if (!c) { ok(false, `${f}: sin cuerpo PET`); continue }
+  const ruta = `public/hueso-3d/${c.archivo}`, giro = `public/hueso-3d/${c.giro.archivo}`
+  ok(existsSync(ruta) && existsSync(giro) && !pngConTexto(giro), `${f}: cuerpo y fotogramas en disco, sin texto en el PNG`)
+  ok(c.tope_suv === 10 && JSON.stringify(Object.keys(c).sort()) === '["archivo","campo_mm","dim","escala_corte","giro","tope_suv","voxel_mm"]', `${f}: el cuerpo solo lleva su escala fija (SUV ${c.tope_suv}) y su geometría`)
+  if (existsSync(ruta)) {
+    const n = gunzipSync(readFileSync(ruta)).length
+    ok(n === c.dim[0] * c.dim[1] * c.dim[2], `${f}: el volumen tiene ${c.dim.join('×')} vóxeles`)
+  }
+  pesoFecha[f] = [ruta, giro].filter(existsSync).reduce((a, r) => a + statSync(r).size, 0)
+    + Object.values(d3.fechas[f]!).reduce((a, p) => a + [p.malla, p.focos_malla, p.pet_malla ?? '', ...p.focos.flatMap((x) => x.cortes ?? [])].filter((r) => r && existsSync(`public/hueso-3d/${r}`)).reduce((b, r) => b + statSync(`public/hueso-3d/${r}`).size, 0), 0)
+}
+console.log(`     peso por fecha: ${Object.entries(pesoFecha).map(([f, b]) => `${f} ${(b / 1048576).toFixed(2)} MB`).join(' · ')}`)
+ok(Object.values(d3.cuerpos).every((c) => JSON.stringify(c.escala_corte) === JSON.stringify(Object.values(d3.cuerpos)[0]!.escala_corte)), 'la escala de los cortes es la misma en todas las fechas')
+
+// ── la página no lee cifras de una imagen: ni readPixels ni getImageData, salvo la sonda de color de 1 píxel ──
+for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoSolo.client.vue', 'app/pages/hueso.vue']) {
+  const src = readFileSync(comp, 'utf-8')
+  const sondas = (src.match(/getImageData\(0, 0, 1, 1\)/g) ?? []).length
+  ok(!/readPixels/.test(src) && (src.match(/getImageData/g) ?? []).length === sondas, `${comp}: ninguna cifra sale de la imagen`)
+}
+
+// ── procedencia: lo que viene del 3D (pieza.focos, d3.fechas) no pinta cifras; las cifras salen de hueso.json por filaDeFoco ──
+{
+  const src = readFileSync('app/pages/hueso.vue', 'utf-8')
+  const suyos = src.match(/<ol[^>]*hue__suyos[\s\S]*?<\/ol>/)?.[0] ?? ''
+  ok(suyos !== '' && !/\bf\.(suvpico|suvmax|ml)\b/.test(suyos) && /filaDe3D\(/.test(suyos), 'lista de focos del hueso 3D: cifras de hueso.json, ninguna de hueso3d.json')
+  const marcas = src.match(/const marcasPet = [\s\S]*?\n\}\)\)\)/)?.[0] ?? ''
+  ok(marcas !== '' && !/\bf\.(suvpico|suvmax|ml)\b/.test(marcas) && /fila\.suvpico/.test(marcas), 'aros del PET: su título lleva la cifra de hueso.json')
+}
 
 if (fallos) { console.log(`\n❌ hueso: ${fallos} fallo(s)`); process.exit(1) }
 console.log('\n✅ hueso en verde')

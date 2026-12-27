@@ -117,7 +117,22 @@ export function parejasComparables(d: DatosHueso): [string, string][] {
   return out
 }
 
-/** Un hueso en 3D en una fecha (`visor3d web-hueso-3d`): su malla y sus focos, en mm relativos al centro del propio hueso. */
-export interface FocoHueso3D { suvmax: number; suvpico: number; ml: number; centro: [number, number, number]; caras: [number, number]; toca?: string[]; elipsoide?: boolean }
-export interface PiezaHueso3D { malla: string; focos_malla: string; tamano_mm: [number, number, number]; focos: FocoHueso3D[] }
-export interface DatosHueso3D { version: number; fechas: Record<string, Record<string, PiezaHueso3D>>; avisos: string[] }
+/**
+ * Un hueso en 3D en una fecha (`visor3d web-hueso-3d`, versión 2, fase C del 27-dic-2026): su malla y sus focos, en mm relativos al
+ * centro del propio hueso. `num` es la posición del foco (desde 1) en `hueso.json` de esa fecha: las cifras se leen de ahí.
+ * `forma`: «suave» si la malla conserva el volumen de la zona medida (±10 %), «voxel» si no (caras de vóxel del TC). Nunca elipsoide.
+ * `pet`: el recorte del PET alrededor del foco dentro de `pet_malla` (desde el octeto `o`, `dim` vóxeles, esquina `min` en mm).
+ */
+export type FormaFoco = 'suave' | 'voxel'
+export interface PetFoco { o: number; dim: [number, number, number]; min: [number, number, number]; voxel_mm: [number, number, number] }
+export interface FocoHueso3D { num: number; suvmax: number; suvpico: number; ml: number; centro: [number, number, number]; caras: [number, number]; toca?: string[]; forma: FormaFoco; vol_ratio: number; cortes?: [string, string]; cuerpo?: [number, number, number]; pet?: PetFoco; cabeza?: boolean }
+export interface PiezaHueso3D { malla: string; focos_malla: string; pet_malla?: string; tamano_mm: [number, number, number]; voxel_mm: [number, number, number]; focos: FocoHueso3D[] }
+export interface CuerpoPet { archivo: string; dim: [number, number, number]; voxel_mm: [number, number, number]; tope_suv: number; escala_corte: [number, number]; campo_mm: number; giro: { archivo: string; fotogramas: number; ancho: number; alto: number; mm_px: number } }
+export interface DatosHueso3D { version: number; fechas: Record<string, Record<string, PiezaHueso3D>>; cuerpos: Record<string, CuerpoPet>; avisos: string[] }
+export const RATIO_FORMA = { min: 0.9, max: 1.1 } as const
+
+/** La fila de hueso.json que es este foco 3D: por su número, y solo si casan sus cifras (si no, null y el test salta). */
+export function filaDeFoco(d: DatosHueso, fecha: string, f: { num: number; hueso: string; suvmax: number; suvpico: number; ml: number }): FocoHueso | null {
+  const x = d.focos[fecha]?.[f.num - 1]
+  return x && x.hueso === f.hueso && x.suvmax === f.suvmax && x.suvpico === f.suvpico && x.ml === f.ml && !x.no_fiable ? x : null
+}

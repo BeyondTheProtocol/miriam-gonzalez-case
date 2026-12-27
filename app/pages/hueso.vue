@@ -1,4 +1,6 @@
 <script setup lang="ts">
+/** Tamaño de vóxel «a × b × c» (el signo va en el script: en la plantilla el test de diseño lo leería como icono). */
+const voxTexto = (v: number[]) => v.map((x) => num(x, x % 1 ? 1 : 0)).join(' \u00D7 ')
 /**
  * Los huesos de Miriam en cada PET (plan aprobado el 25-dic-2026; corrección de datos, 26-dic-2026). Lo que capta cada hueso en
  * cada PET, medido sobre la imagen por `visor3d suv-hueso` (Polaris) y filtrado por `visor3d web-hueso`: sin identificadores ni
@@ -6,11 +8,14 @@
  * La página no resta, no pone flecha ni color entre equipos distintos ni da una cifra de todo el esqueleto. El PET del 5 oct
  * existe y su imagen no está: sale como hueco, y las lesiones de referencia de su informe y del de diciembre van en un bloque aparte.
  * El dibujo es el esqueleto de atlas de /lesiones; las medidas son suyas.
+ * Fase C (27-dic-2026): arriba, su PET de cuerpo entero girando (proyección de máxima intensidad, escala SUV fija y rotulada) con
+ * los focos pulsables; el atlas pasa a mapa de situación. Al abrir un foco: primero su corte real PET sobre TC, luego sus cifras
+ * (de hueso.json, nunca de la imagen) y luego el 3D del hueso con la captación del PET y la zona medida.
  */
 import datos from '~/data/hueso.json'
 import ESQ from '~/data/esqueleto.json'
 import datos3d from '~/data/hueso3d.json'
-import { cambioHueso, focoDelInforme, informeEnFecha, nombreHueso, ordenHueso, parejasComparables, BANDA_RUIDO, HUECOS, INFORME, SIN_DIBUJO, type AvisoFoco, type DatosHueso, type DatosHueso3D, type FocoHueso } from '~/utils/hueso'
+import { cambioHueso, filaDeFoco, focoDelInforme, informeEnFecha, nombreHueso, ordenHueso, parejasComparables, BANDA_RUIDO, HUECOS, INFORME, SIN_DIBUJO, type AvisoFoco, type DatosHueso, type DatosHueso3D, type FocoHueso, type FocoHueso3D } from '~/utils/hueso'
 
 const d = datos as unknown as DatosHueso
 const d3 = datos3d as unknown as DatosHueso3D
@@ -118,6 +123,44 @@ const focosNoFiables = computed(() => ordenados.value.filter((f) => f.no_fiable)
 const pieza = computed(() => (elegido.value ? d3.fechas[fecha.value]?.[elegido.value] ?? null : null))
 const foco = ref<number | null>(null)
 watch([elegido, fecha], () => { foco.value = null })
+// el foco abierto: el de la lista del 3D, con su fila de hueso.json (de ahí salen todas sus cifras)
+const focoAbierto = computed(() => {
+  const p = pieza.value, k = foco.value
+  const f = p && k != null ? p.focos[k] : null
+  if (!f || !elegido.value) return null
+  return { f, k: k as number, fila: filaDeFoco(d, fecha.value, { ...f, hueso: elegido.value }) }
+})
+// abrir un foco desde la proyección o desde la lista de focos: su hueso y, ya abierto, su posición en la lista del 3D
+function abreFoco(hueso: string, num: number) {
+  elegido.value = hueso
+  nextTick(() => {
+    const k = d3.fechas[fecha.value]?.[hueso]?.focos.findIndex((x) => x.num === num) ?? -1
+    foco.value = k >= 0 ? k : null
+    nextTick(() => document.getElementById('hueso-ficha')?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }))
+  })
+}
+// el número de un foco de la lista en el 3D (posición en hueso.json + 1), o null si no tiene 3D
+const numDe = (f: FocoHueso) => { const i = focosDe(fecha.value).indexOf(f); return i >= 0 && d3.fechas[fecha.value]?.[f.hueso]?.focos.some((x) => x.num === i + 1) ? i + 1 : null }
+function abreFila(f: FocoHueso) { const n = numDe(f); if (n) abreFoco(f.hueso, n); else alterna(f.hueso) }
+// la cabecera: el PET de esta fecha y sus focos fiables como aros
+const cuerpo = computed(() => d3.cuerpos?.[fecha.value] ?? null)
+// las cifras visibles salen siempre de hueso.json (filaDeFoco); del 3D solo se toma dónde está y cómo se dibuja
+const filaDe3D = (h: string, f: FocoHueso3D) => filaDeFoco(d, fecha.value, { ...f, hueso: h })
+const cifrasPieza = computed(() => (pieza.value && elegido.value ? pieza.value.focos.map((f) => {
+  const x = filaDe3D(elegido.value!, f)
+  return x ? `SUVpico ${num(x.suvpico)} · SUVmax ${num(x.suvmax)} · ${num(x.ml)} ml` : null
+}) : []))
+const marcasPet = computed(() => Object.entries(d3.fechas[fecha.value] ?? {}).flatMap(([h, p]) => p.focos.flatMap((f) => {
+  const fila = f.cuerpo ? filaDe3D(h, f) : null
+  return fila ? [{ id: `${h}#${f.num}`, p: f.cuerpo!, titulo: `${nombreHueso(h, locale.value)} · SUVpico ${num(fila.suvpico)}` }] : []
+})))
+const marcaAbierta = computed(() => (focoAbierto.value && elegido.value ? `${elegido.value}#${focoAbierto.value.f.num}` : null))
+function eligeMarca(id: string) { const [h, n] = id.split('#'); abreFoco(h!, Number(n)) }
+const formaTexto = (f: FocoHueso3D, p: { voxel_mm: number[] }) => f.forma === 'suave'
+  ? L('contorno suavizado', 'smoothed outline')
+  : L(`en vóxeles de ${p.voxel_mm.map((x) => num(x, x % 1 ? 1 : 0)).join(' × ')} mm`, `in ${p.voxel_mm.map((x) => num(x, x % 1 ? 1 : 0)).join(' × ')} mm voxels`)
+const altPet = computed(() => L(`PET de cuerpo entero del ${larga(fecha.value)} en proyección de máxima intensidad, sin la cabeza, con ${marcasPet.value.length} focos marcados. Los mismos focos, con sus cifras, están en la lista de focos.`,
+  `Whole-body PET of ${larga(fecha.value)} as a maximum intensity projection, without the head, with ${marcasPet.value.length} foci marked. The same foci, with their figures, are in the foci list.`))
 // el foco de la lista que es este foco 3D (mismo hueso y mismo SUVmax): de ahí sale su aviso
 const avisoDe3D = (f: { suvmax: number; suvpico: number; ml: number }) => fiables.value.find((x) => x.hueso === elegido.value && x.suvmax === f.suvmax && x.suvpico === f.suvpico && x.ml === f.ml)?.aviso ?? []
 const ficha = computed(() => {
@@ -173,6 +216,15 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
       </details>
     </div>
 
+    <div v-if="cuerpo" class="hue__pet">
+      <p class="hue__rotulo">{{ L(`Su PET del ${corta(fecha)}, de cuerpo entero · equipo ${grupoDe(fecha)}`, `Her PET of ${corta(fecha)}, whole body · scanner ${grupoDe(fecha)}`) }}</p>
+      <HuesoPet base="/hueso-3d/" :cuerpo="cuerpo" :marcas="marcasPet" :elegida="marcaAbierta" :alt="altPet" @elige="eligeMarca" />
+      <div class="hue__escala">
+        <span>SUV 0</span><span class="hue__barra" aria-hidden="true" /><span>{{ num(cuerpo.tope_suv, 0) }} {{ L('o más', 'or more') }}</span>
+      </div>
+      <p class="hue__nota">{{ L(`Proyección de máxima intensidad: cada punto es la captación más alta en esa línea de mirada; la imagen es plana. La escala es fija y la misma en todas las fechas. Va sin la cabeza. Cada aro es un foco medido: al tocarlo se abren su corte, sus cifras y su hueso en 3D.`, `Maximum intensity projection: each point is the highest uptake along that line of sight; the image is flat. The scale is fixed and the same on every date. Shown without the head. Each ring is a measured focus: tap it to open its slice, its figures and its bone in 3D.`) }}</p>
+    </div>
+
     <details class="hue__informe" :open="fecha === INFORME.fechas[1]">
       <summary id="hueso-informe" class="hue__rotulo">{{ L(`Del informe del radiólogo · PET del ${corta(INFORME.fechas[0])} y del ${corta(INFORME.fechas[1])}`, `From the radiologist’s report · PETs of ${corta(INFORME.fechas[0])} and ${corta(INFORME.fechas[1])}`) }}</summary>
       <p>{{ L(`Al comparar el ${corta(INFORME.fechas[1])} con el ${corta(INFORME.fechas[0])}, el radiólogo describe menos captación en conjunto y ninguna lesión nueva clara. En las fracturas de L1 y L3 no describe cambios de peso.`, `Comparing ${corta(INFORME.fechas[1])} with ${corta(INFORME.fechas[0])}, the radiologist describes less uptake overall, no clear new lesions and no meaningful change in the L1 and L3 fractures.`) }}</p>
@@ -210,28 +262,46 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
             :class="{ 'hue__marca--foco': m.foco, 'hue__marca--suya': elegido === m.h }" @click="alterna(m.h)" />
         </g>
       </svg>
-      <p class="hue__pie">{{ L('La figura es de atlas; las medidas, de Miriam. Círculo relleno: hueso con foco ese día.', 'The figure is from an atlas; the measurements are Miriam’s. Filled circle: bone with a focus that day.') }}<template v-if="hayHuecos">{{ L(` Círculo hueco: tuvo foco en el PET del ${companeras(fecha).map(corta).join(', ')}, del mismo equipo.`, ` Hollow circle: it had a focus on the ${companeras(fecha).map(corta).join(', ')} PET, same scanner.`) }}</template>{{ L(' El tamaño del círculo compara el SUVpico de los huesos de este PET entre sí.', ' Circle size compares the SUVpeak of the bones within this PET.') }}</p>
+      <p class="hue__pie">{{ L('Mapa de situación: figura de atlas con sus medidas. Círculo relleno: hueso con foco ese día.', 'Location map: an atlas figure with her measurements. Filled circle: bone with a focus that day.') }}<template v-if="hayHuecos">{{ L(` Círculo hueco: tuvo foco en el PET del ${companeras(fecha).map(corta).join(', ')}, del mismo equipo.`, ` Hollow circle: it had a focus on the ${companeras(fecha).map(corta).join(', ')} PET, same scanner.`) }}</template>{{ L(' El tamaño del círculo compara el SUVpico de los huesos de este PET entre sí.', ' Circle size compares the SUVpeak of the bones within this PET.') }}</p>
     </div>
 
     <div class="hue__panel" :class="{ 'hue__panel--abierta': !!ficha }">
-      <div v-if="ficha" class="hue__ficha" aria-live="polite">
+      <div v-if="ficha" id="hueso-ficha" class="hue__ficha" aria-live="polite">
         <p class="hue__rotulo">{{ ficha.h.startsWith('vertebrae_') ? L('Vértebra ', 'Vertebra ') : '' }}{{ nombreHueso(ficha.h, locale) }} · {{ corta(fecha) }}<template v-if="ficha.no_fiable"> · {{ L('no fiable', 'not reliable') }}</template></p>
         <p v-if="SIN_DIBUJO.includes(ficha.h)" class="hue__nota">{{ L('No se dibuja: la figura de atlas no lo separa.', 'Not drawn: the atlas figure does not separate it.') }}</p>
         <p v-if="ficha.informe" class="hue__nota hue__nota--informe">{{ L(`En el informe, lesión de referencia: SUVmax ${numInf(ficha.informe.valores[0]!)} el ${corta(INFORME.fechas[0])} y ${numInf(ficha.informe.valores[1]!)} el ${corta(INFORME.fechas[1])}.`, `In the report, reference lesion: SUVmax ${numInf(ficha.informe.valores[0]!)} on ${corta(INFORME.fechas[0])} and ${numInf(ficha.informe.valores[1]!)} on ${corta(INFORME.fechas[1])}.`) }}<template v-if="!focoDelInforme(d, ficha.h, ficha.informe.valores[1]!)">{{ L(' Ningún foco medido de este hueso casa con ella.', ' None of this bone’s measured foci matches it.') }}</template></p>
+        <section v-if="focoAbierto" class="hue__focoab" :aria-label="L(`Foco ${focoAbierto.k + 1} de este hueso`, `Focus ${focoAbierto.k + 1} in this bone`)">
+          <p class="hue__rotulo">{{ L('Foco', 'Focus') }} {{ focoAbierto.k + 1 }} · {{ nombreHueso(ficha.h, locale) }} · {{ corta(fecha) }}</p>
+          <div v-if="focoAbierto.f.cortes" class="hue__cortes">
+            <figure v-for="(c, i) in focoAbierto.f.cortes" :key="c">
+              <img :src="`/hueso-3d/${c}`" width="360" height="360" loading="lazy" decoding="async"
+                :alt="i === 0 ? L(`Corte axial de su TC con el PET encima, centrado en el foco ${focoAbierto.k + 1}`, `Axial slice of her CT with the PET on top, centred on focus ${focoAbierto.k + 1}`) : L(`Corte sagital de su TC con el PET encima, centrado en el foco ${focoAbierto.k + 1}`, `Sagittal slice of her CT with the PET on top, centred on focus ${focoAbierto.k + 1}`)">
+              <figcaption>{{ i === 0 ? L('Axial', 'Axial') : L('Sagital', 'Sagittal') }}</figcaption>
+            </figure>
+          </div>
+          <p v-if="focoAbierto.f.cabeza" class="hue__nota">{{ L('Este foco queda por encima de la base del cráneo, la zona que la página no enseña: aquí van sus cifras y su hueso en 3D, sin corte.', 'This focus sits above the base of the skull, the area the page leaves out: its figures and its bone in 3D are here, without a slice.') }}</p>
+          <p v-if="focoAbierto.f.cortes && cuerpo" class="hue__nota">{{ L(`Corte de su TC con su PET encima, centrado en el punto de máxima captación medido (dentro del círculo). El color del PET empieza en SUV ${num(cuerpo.escala_corte[0])} y llega a pleno en ${num(cuerpo.escala_corte[1], 0)}. Cada imagen abarca ${num(cuerpo.campo_mm / 10, 0)} cm; la barra, 2 cm.`, `A slice of her CT with her PET on top, centred on the measured point of highest uptake (inside the circle). The PET colour starts at SUV ${num(cuerpo.escala_corte[0])} and is full at ${num(cuerpo.escala_corte[1], 0)}. Each image spans ${num(cuerpo.campo_mm / 10, 0)} cm; the bar is 2 cm.`) }}</p>
+          <dl v-if="focoAbierto.fila" class="hue__caja hue__caja--capta hue__cifrasfoco">
+            <dt>{{ L('Captación del foco', 'Focus uptake') }}</dt>
+            <dd class="hue__cifra">SUVpico {{ num(focoAbierto.fila.suvpico) }}</dd>
+            <dd>SUVmax {{ num(focoAbierto.fila.suvmax) }} · {{ num(focoAbierto.fila.ml) }} ml {{ L('sobre el umbral de ese día', 'above that day’s threshold') }}</dd>
+            <dd v-for="a in focoAbierto.fila.aviso ?? []" :key="a" class="hue__motivo">{{ textoAviso(a, focoAbierto.fila) }}</dd>
+          </dl>
+        </section>
         <div v-if="pieza" class="hue__3d">
           <div class="hue__lienzo">
-            <HuesoSolo :key="`${fecha}-${ficha.h}`" v-model="foco" base="/hueso-3d/" :pieza="pieza"
+            <HuesoSolo :key="`${fecha}-${ficha.h}`" v-model="foco" base="/hueso-3d/" :pieza="pieza" :cifras="cifrasPieza" :tope="cuerpo?.tope_suv" :rampa="cuerpo?.escala_corte"
               :alt="L(`${nombreHueso(ficha.h, locale)} en 3D con ${pieza.focos.length} ${pieza.focos.length === 1 ? 'foco' : 'focos'} del PET del ${larga(fecha)}`, `${nombreHueso(ficha.h, locale)} in 3D with ${pieza.focos.length} ${pieza.focos.length === 1 ? 'focus' : 'foci'} from the PET of ${larga(fecha)}`)" />
           </div>
           <ol class="hue__filas hue__suyos" :aria-label="L('Focos de este hueso', 'Foci in this bone')">
             <li v-for="(f, i) in pieza.focos" :key="i">
               <button type="button" class="hue__fila hue__fila--tabla" :aria-pressed="foco === i" @click="foco = foco === i ? null : i">
-                <span class="hue__nombre">{{ L('Foco', 'Focus') }} {{ i + 1 }}<small v-if="f.toca?.length">{{ L('toca también', 'also touches') }} {{ f.toca.map((h) => nombreHueso(h, locale)).join(', ') }}</small><small v-if="f.elipsoide">{{ L('forma aproximada', 'approximate shape') }}</small><small v-if="avisoDe3D(f).length" class="hue__conmotivo">{{ L('con aviso, en la lista de focos', 'with a note, in the foci list') }}</small></span>
-                <span class="hue__foco">SUVpico {{ num(f.suvpico) }} · SUVmax {{ num(f.suvmax) }} · {{ num(f.ml) }} ml</span>
+                <span class="hue__nombre">{{ L('Foco', 'Focus') }} {{ i + 1 }}<small v-if="f.toca?.length">{{ L('toca también', 'also touches') }} {{ f.toca.map((h) => nombreHueso(h, locale)).join(', ') }}</small><small>{{ formaTexto(f, pieza) }}</small><small v-if="avisoDe3D(f).length" class="hue__conmotivo">{{ L('con aviso, en la lista de focos', 'with a note, in the foci list') }}</small></span>
+                <span v-if="filaDe3D(ficha.h, f)" class="hue__foco">SUVpico {{ num(filaDe3D(ficha.h, f)!.suvpico) }} · SUVmax {{ num(filaDe3D(ficha.h, f)!.suvmax) }} · {{ num(filaDe3D(ficha.h, f)!.ml) }} ml</span>
               </button>
             </li>
           </ol>
-          <p class="hue__nota">{{ L(`Hueso y focos medidos sobre su TC y su PET del ${corta(fecha)}. La forma y los ml de cada foco son la zona de hueso que pasa el umbral de captación de ese día. Los focos se numeran de nuevo en cada fecha. El hueso se dibuja hasta donde llega la imagen de ese día.`, `Bone and foci measured on her CT and PET of ${corta(fecha)}. Each focus’s shape and ml are the area of bone above that day’s uptake threshold. Foci are numbered afresh on each date. The bone is drawn as far as that day’s image reaches.`) }}</p>
+          <p class="hue__nota">{{ L(`Hueso y focos medidos sobre su TC y su PET del ${corta(fecha)}. La captación sale tal cual del PET, con su borde difuso. La zona medida es la parte del hueso que pasa el umbral de ese día, y sus ml son los de esa zona. Se dibuja con contorno suavizado cuando así conserva su volumen (±10 %) y, si no, en los vóxeles de su TC (${voxTexto(pieza.voxel_mm)} mm). Los focos se numeran de nuevo en cada fecha. El hueso se dibuja hasta donde llega la imagen de ese día.`, `Bone and foci measured on her CT and PET of ${corta(fecha)}. The uptake comes straight from the PET, soft edge included. The measured zone is the part of the bone above that day’s threshold, and its ml are that zone’s. It is drawn with a smoothed outline when that keeps its volume (±10%), and otherwise in the voxels of her CT (${voxTexto(pieza.voxel_mm)} mm). Foci are numbered afresh on each date. The bone is drawn as far as that day’s image reaches.`) }}</p>
         </div>
         <p v-else-if="!ficha.no_fiable" class="hue__nota">{{ L(`Este hueso sale en 3D los días con algún foco propio. El ${corta(fecha)} no tiene ninguno medido.`, `This bone shows in 3D on days with a focus of its own. None measured on ${corta(fecha)}.`) }}</p>
         <div class="hue__cajas">
@@ -281,7 +351,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
         <p class="hue__nota">{{ L(`El ${corta(fecha)} hay ${fiables.length} focos medidos con el umbral de ese día.`, `On ${corta(fecha)} there are ${fiables.length} foci measured with that day’s threshold.`) }}</p>
         <ol class="hue__filas" aria-labelledby="hueso-focos">
           <li v-for="(f, i) in focosLimpios" :key="i">
-            <button type="button" class="hue__fila hue__fila--tabla" :aria-pressed="elegido === f.hueso" @click="alterna(f.hueso)">
+            <button type="button" class="hue__fila hue__fila--tabla" :aria-pressed="elegido === f.hueso && (!numDe(f) || focoAbierto?.f.num === numDe(f))" @click="abreFila(f)">
               <span class="hue__nombre">{{ nombreHueso(f.hueso, locale) }}</span>
               <span class="hue__foco">SUVpico {{ num(f.suvpico) }} · SUVmax {{ num(f.suvmax) }} · {{ num(f.ml) }} ml</span>
             </button>
@@ -295,7 +365,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
           </dl>
           <ol class="hue__filas hue__marcados" aria-labelledby="hueso-avisos">
             <li v-for="(f, i) in focosAviso" :key="i">
-              <button type="button" class="hue__fila hue__fila--tabla" :aria-pressed="elegido === f.hueso" @click="alterna(f.hueso)">
+              <button type="button" class="hue__fila hue__fila--tabla" :aria-pressed="elegido === f.hueso && (!numDe(f) || focoAbierto?.f.num === numDe(f))" @click="abreFila(f)">
                 <span class="hue__nombre">{{ nombreHueso(f.hueso, locale) }}
                   <small class="hue__motivo">{{ (f.aviso ?? []).map((a) => etiquetaAviso(a, f)).join(' · ') }}</small></span>
                 <span class="hue__foco">SUVpico {{ num(f.suvpico) }} · SUVmax {{ num(f.suvmax) }} · {{ num(f.ml) }} ml</span>
@@ -339,6 +409,15 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
 .hue__como summary { display: inline-flex; align-items: center; min-height: var(--control-min); cursor: pointer; text-decoration: underline; text-underline-offset: 0.25em; }
 .hue__como summary:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
 .hue__como p { max-width: 44rem; padding-bottom: var(--sp-8); }
+.hue__pet { display: grid; gap: var(--sp-8); min-width: 0; }
+.hue__escala { display: flex; align-items: center; gap: var(--sp-8); font: 600 var(--texto-xs) / 1.2 var(--font-body); font-variant-numeric: tabular-nums; }
+/* la barra de la escala: el mismo gris invertido que la imagen (claro = poca captación) */
+.hue__barra { flex: 1 1 auto; max-width: 16rem; height: 0.75rem; border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-sm); background: linear-gradient(to right, var(--escena-texto), var(--escena-fondo)); }
+.hue__focoab { display: grid; gap: var(--sp-8); padding-bottom: var(--sp-8); border-bottom: 1px solid var(--trazo-interactivo); }
+.hue__cortes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
+.hue__cortes figure { display: grid; gap: var(--sp-4); margin: 0; min-width: 0; }
+.hue__cortes img { display: block; width: 100%; height: auto; border-radius: var(--radius-btn); background: var(--escena-fondo); }
+.hue__cortes figcaption { font: 600 var(--texto-xs) / 1.2 var(--font-body); }
 .hue__dibujo { display: grid; gap: var(--sp-4); justify-items: center; }
 .hue__dibujo svg { width: 100%; max-width: 22rem; max-height: 52vh; }
 .hue .hue__lado { display: flex; justify-content: space-between; width: 100%; max-width: 22rem; font: 600 var(--texto-xs) / 1.3 var(--font-body); }
@@ -412,18 +491,23 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
 @media (max-width: 63.99rem) { .hue__resto { display: none; } }
 @media (max-width: 30rem) { .hue__fechas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 64rem) {
-  .hue { grid-template: auto auto auto 40rem / minmax(16rem, 24rem) minmax(0, 1fr); gap: var(--sp-16) var(--sp-24); padding: var(--sp-24) max(var(--sp-24), calc((100% - 68rem) / 2)); }
+  .hue { grid-template: auto auto auto auto 40rem / minmax(16rem, 24rem) minmax(0, 1fr); gap: var(--sp-16) var(--sp-24); padding: var(--sp-24) max(var(--sp-24), calc((100% - 68rem) / 2)); }
   .hue__cabeza, .hue__banda, .hue__informe { grid-column: 1 / 3; }
   .hue__banda { grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); column-gap: var(--sp-24); align-items: start; }
   .hue__banda > .hue__prueba, .hue__banda > .hue__fechas { grid-column: 1; }
   .hue__banda > .hue__nota { grid-area: 1 / 2; }
   .hue__banda > .hue__como { grid-area: 2 / 2; }
-  .hue__dibujo { grid-area: 4 / 1; align-content: start; min-height: 0; }
-  .hue__dibujo svg { max-height: 33rem; }
-  .hue__panel { grid-area: 4 / 2; min-height: 0; contain: size; }
+  .hue__pet { grid-column: 1 / 3; grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem); column-gap: var(--sp-24); align-items: start; }
+  .hue__pet > .hue__rotulo, .hue__pet > .hp { grid-column: 1; }
+  .hue__pet > .hue__escala { grid-area: 2 / 2; align-self: end; }
+  .hue__pet > .hue__nota { grid-area: 3 / 2; }
+  .hue__pet > .hp { grid-row: 2 / 5; }
+  .hue__dibujo { grid-area: 5 / 1; align-content: start; min-height: 0; }
+  .hue__dibujo svg { max-height: 26rem; }
+  .hue__panel { grid-area: 5 / 2; min-height: 0; contain: size; }
   /* la lista se desvanece al final: se ve que sigue, sin una fila cortada por la mitad */
   /* con un hueso abierto baja el panel entero, no solo la lista */
-  .hue--abierta { grid-template-rows: auto auto auto auto; }
+  .hue--abierta { grid-template-rows: auto auto auto auto auto; }
   .hue__panel--abierta { contain: none; }
   .hue__panel--abierta .hue__filas { flex: none; overflow: visible; padding-bottom: 0; mask-image: none; }
   .hue__filas { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: var(--sp-32); mask-image: linear-gradient(to bottom, var(--escena-fondo) calc(100% - 3rem), transparent); }
