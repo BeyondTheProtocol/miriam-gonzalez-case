@@ -91,18 +91,22 @@ function vuela(objetivo: THREE.Vector3, distancia: number) {
 }
 function pintaEleccion() {
   focos.forEach((m, i) => {
-    // el elegido no depende solo del color: los demás se vuelven translúcidos y él lleva contorno. Con el PET encendido la
-    // zona medida va translúcida para que se vea la captación de dentro.
+    // el elegido no depende solo del color: él va encendido y con contorno, y los demás se apagan hacia el color del hueso.
     const mat = m.material as THREE.MeshStandardMaterial, suyo = elegido.value == null || elegido.value === i
     if (pintada()) {
       // sobre el hueso pintado solo va el foco elegido, translúcido y por encima de la superficie: sin él, elegirlo en la lista
       // no marcaba nada en el hueso (comité de diseño, 27-dic-26)
       m.visible = elegido.value === i
       mat.transparent = true; mat.opacity = 0.6; mat.depthWrite = false; mat.depthTest = false; m.renderOrder = 5
+      mat.color.copy(COLOR_FOCO); mat.emissive.copy(COLOR_FOCO); mat.emissiveIntensity = 0.12
     } else {
-      const op = suyo ? 1 : 0.5
+      // el elegido, coral encendido y siempre por delante (un foco grande delante no lo tapa); los demás, coral oscuro a media
+      // opacidad, que no se confunda con el hueso. Sin foco elegido, todos sólidos.
+      const solo = elegido.value === i
       m.visible = true
-      mat.transparent = op < 1; mat.opacity = op; mat.depthWrite = op === 1; mat.depthTest = true; m.renderOrder = 0
+      mat.transparent = !suyo; mat.opacity = suyo ? 1 : 0.45; mat.depthWrite = suyo; mat.depthTest = !solo; m.renderOrder = solo ? 6 : 0
+      mat.color.copy(suyo ? COLOR_FOCO : COLOR_FOCO.clone().multiplyScalar(0.5)); mat.emissive.copy(mat.color)
+      mat.emissiveIntensity = suyo ? 0.15 : 0.05
     }
     mat.needsUpdate = true
   })
@@ -116,6 +120,8 @@ function pintaEleccion() {
     contorno.visible = !!m
     // la malla del foco, un 6 % más grande desde su centro y pintada por la cara de detrás (las mallas llegan con el giro invertido): queda un filo claro alrededor
     if (m) { contorno.geometry = m.geometry; contorno.scale.setScalar(1.06); contorno.position.copy(centro(m)).multiplyScalar(-0.06) }
+    // por delante como el foco, justo debajo de él
+    const cm = contorno.material as THREE.MeshBasicMaterial; cm.depthTest = false; contorno.renderOrder = 5
     if (pintada()) contorno.visible = false
   }
   pinta = true
@@ -299,11 +305,15 @@ async function init() {
   }
   gf.dispose()
   contorno = new THREE.Mesh(focos[0]!.geometry, new THREE.MeshBasicMaterial({ color: COLOR_HUESO, side: THREE.FrontSide })); contorno.visible = false; escena.add(contorno)
-  // el hueso, translúcido y sin escribir profundidad: los focos de dentro se ven desde cualquier lado
-  for (const [lado, op, orden] of [[THREE.BackSide, 0.16, 1], [THREE.FrontSide, 0.3, 2]] as const) {
-    const m = new THREE.Mesh(gh, new THREE.MeshPhysicalMaterial({ color: COLOR_HUESO, roughness: 0.6, transparent: true, opacity: op, depthWrite: false, side: lado }))
-    m.renderOrder = orden; escena.add(m); translucidos.push(m)
-  }
+  // el hueso en «rayos X»: casi transparente donde mira de frente y opaco en el borde. Antes iba en dos capas translúcidas
+  // (16 % y 30 %) que tapaban los focos con un velo blanco y los lavaban; así el contorno del hueso se lee y lo de dentro, limpio.
+  const rx = new THREE.Mesh(gh, new THREE.ShaderMaterial({
+    uniforms: { color: { value: COLOR_HUESO.clone() } },
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 color; varying vec3 vN; varying vec3 vV; void main() { float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2); gl_FragColor = vec4(color, 0.03 + 0.62 * f);\n#include <colorspace_fragment>\n}',
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  }))
+  rx.renderOrder = 2; escena.add(rx); translucidos.push(rx)
   // el pintado es aparte: si no llega, queda la zona medida, y se dice
   if (props.pieza.pinta) {
     try { ponPinta(gh, await trae(props.base + props.pieza.pinta.archivo)) } catch (e) { console.error('[HuesoSolo] pintado', e); sinPinta.value = true }
