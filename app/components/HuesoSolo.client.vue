@@ -94,9 +94,17 @@ function pintaEleccion() {
     // el elegido no depende solo del color: los demás se vuelven translúcidos y él lleva contorno. Con el PET encendido la
     // zona medida va translúcida para que se vea la captación de dentro.
     const mat = m.material as THREE.MeshStandardMaterial, suyo = elegido.value == null || elegido.value === i
-    const op = suyo ? 1 : 0.5
-    mat.transparent = op < 1; mat.opacity = op; mat.depthWrite = op === 1; mat.needsUpdate = true
-    m.visible = !pintada()
+    if (pintada()) {
+      // sobre el hueso pintado solo va el foco elegido, translúcido y por encima de la superficie: sin él, elegirlo en la lista
+      // no marcaba nada en el hueso (comité de diseño, 27-dic-26)
+      m.visible = elegido.value === i
+      mat.transparent = true; mat.opacity = 0.6; mat.depthWrite = false; mat.depthTest = false; m.renderOrder = 5
+    } else {
+      const op = suyo ? 1 : 0.5
+      m.visible = true
+      mat.transparent = op < 1; mat.opacity = op; mat.depthWrite = op === 1; mat.depthTest = true; m.renderOrder = 0
+    }
+    mat.needsUpdate = true
   })
   translucidos.forEach((m) => { m.visible = !pintada() })
   if (pintado) {
@@ -154,7 +162,7 @@ watch(info, () => { pinta = true }, { flush: 'post' })
 function alcanza(e: PointerEvent) {
   const r = host.value!.getBoundingClientRect()
   rayo.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camara)
-  const o = rayo.intersectObjects(focos, false)[0]?.object as THREE.Mesh | undefined
+  const o = rayo.intersectObjects(focos.filter((m) => m.visible), false)[0]?.object as THREE.Mesh | undefined
   return o ? focos.indexOf(o) : null
 }
 function pasa(e: PointerEvent) {
@@ -199,6 +207,11 @@ function enRampa(p: Parada[], t: number): THREE.Color {
   const b = new THREE.Color().setRGB(cb[0] / 255, cb[1] / 255, cb[2] / 255, THREE.SRGBColorSpace)
   return a.lerp(b, f)
 }
+// «sin dato» (fuera del campo del PET, o sin muestra dentro del hueso): gris azulado frío, fuera de las dos rampas cálidas,
+// para que no se lea como «capta poco»
+const SIN_DATO = new THREE.Color().setRGB(0.42, 0.45, 0.52, THREE.SRGBColorSpace)
+const SIN_DATO_CSS = `#${SIN_DATO.getHexString(THREE.SRGBColorSpace)}`
+const hayHueco = reactive({ fdg: false, hu: false })
 const rampaFdg = computed<[number, number]>(() => props.rampa ?? [1.5, 10])
 /** La barra de la leyenda sale de la MISMA función que pinta el hueso (11 muestras). */
 const leyenda = computed(() => {
@@ -208,8 +221,8 @@ const leyenda = computed(() => {
   const [a, b] = vista.value === 'fdg' ? rampaFdg.value : HU_RAMPA
   const n = (x: number) => x.toLocaleString(locale.value, { maximumFractionDigits: 1 })
   return vista.value === 'fdg'
-    ? { titulo: L('Captación FDG', 'FDG uptake'), desde: `SUV ${n(a)} ${L('o menos', 'or less')}`, hasta: `${n(b)} ${L('o más', 'or more')}`, fondo: `linear-gradient(to right, ${pasos.join(', ')})` }
-    : { titulo: L('Densidad del TC', 'CT density'), desde: `${n(a)} HU ${L('o menos', 'or less')}`, hasta: `${n(b)} ${L('o más', 'or more')}`, fondo: `linear-gradient(to right, ${pasos.join(', ')})` }
+    ? { titulo: L('Captación FDG', 'FDG uptake'), hueco: hayHueco.fdg ? L('sin dato del PET', 'no PET data') : '', desde: `SUV ${n(a)} ${L('o menos', 'or less')}`, hasta: `${n(b)} ${L('o más', 'or more')}`, fondo: `linear-gradient(to right, ${pasos.join(', ')})` }
+    : { titulo: L('Densidad del TC', 'CT density'), hueco: hayHueco.hu ? L('sin dato', 'no data') : '', desde: `${n(a)} HU ${L('o menos', 'or less')}`, hasta: `${n(b)} ${L('o más', 'or more')}`, fondo: `linear-gradient(to right, ${pasos.join(', ')})` }
 })
 async function trae(url: string): Promise<Uint8Array> {
   const r = await fetch(url)
@@ -223,7 +236,9 @@ function ponPinta(gh: THREE.BufferGeometry, datos: Uint8Array) {
   for (const canal of ['fdg', 'hu'] as const) {
     const col = new Float32Array(n * 3)
     for (let i = 0; i < n; i++) {
-      const b = datos[(canal === 'fdg' ? 0 : n) + i]! / 255
+      const o = datos[(canal === 'fdg' ? 0 : n) + i]!
+      if (o === pz.sin_dato) { col[i * 3] = SIN_DATO.r; col[i * 3 + 1] = SIN_DATO.g; col[i * 3 + 2] = SIN_DATO.b; hayHueco[canal] = true; continue }
+      const b = o / 255
       const t = canal === 'fdg' ? (b * pz.tope_suv - r0) / (r1 - r0) : (hlo + b * (hhi - hlo) - HU_RAMPA[0]) / (HU_RAMPA[1] - HU_RAMPA[0])
       const c = enRampa(canal === 'fdg' ? RAMPA_FDG : RAMPA_HU, t); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b
     }
@@ -356,8 +371,9 @@ onBeforeUnmount(() => {
       <div v-if="!cargando && hayPinta" class="hs3__capas" role="group" :aria-label="L('Qué se ve', 'What is shown')">
         <button v-for="o in opciones" :key="o.v" type="button" :aria-pressed="vista === o.v" @click="vista = o.v">{{ o.t }}</button>
       </div>
-      <div v-if="!cargando && leyenda" class="hs3__ley" aria-hidden="true">
+      <div v-if="!cargando && leyenda" class="hs3__ley">
         <b>{{ leyenda.titulo }}</b><span class="hs3__barra" :style="{ background: leyenda.fondo }" /><span class="hs3__extremos"><span>{{ leyenda.desde }}</span><span>{{ leyenda.hasta }}</span></span>
+        <span v-if="leyenda.hueco" class="hs3__hueco"><span class="hs3__muestra" :style="{ background: SIN_DATO_CSS }" />{{ leyenda.hueco }}</span>
       </div>
       <p v-if="sinPinta" class="hs3__sinpet">{{ L('El hueso pintado no ha podido cargarse; se ven el hueso y la zona medida.', 'The painted bone could not load; the bone and the measured zone are shown.') }}</p>
       <div v-if="!cargando" class="hs3__mandos">
@@ -389,13 +405,15 @@ onBeforeUnmount(() => {
 .hs3 .hs3__mandos button { display: grid; place-items: center; width: var(--control-min); height: var(--control-min); padding: 0; border: 0; border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 72%, transparent); color: var(--escena-texto); cursor: pointer; }
 .hs3 .hs3__mandos button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -2px; }
 .hs3 .hs3__capas { position: absolute; left: var(--sp-8); top: var(--sp-8); display: flex; flex-wrap: wrap; gap: var(--sp-4); max-width: calc(100% - var(--sp-16)); }
-.hs3 .hs3__capas button { min-height: var(--control-min); padding: 0 var(--sp-12); border: 1px solid var(--escena-texto); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 72%, transparent); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.2 var(--font-body); cursor: pointer; }
+.hs3 .hs3__capas button { min-height: var(--control-min); padding: 0 var(--sp-12); border: 1px solid var(--escena-texto); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 88%, transparent); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.2 var(--font-body); cursor: pointer; }
 /* se elige una de tres vistas: la elegida va llena, las otras en contorno (antes, capas sueltas, tachadas al apagarse) */
 .hs3 .hs3__capas button[aria-pressed="true"] { background: var(--escena-texto); color: var(--escena-fondo); }
 .hs3 .hs3__capas button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
 .hs3__ley { position: absolute; left: var(--sp-8); bottom: var(--sp-8); display: grid; gap: var(--sp-4); width: min(16rem, calc(100% - 5rem)); padding: var(--sp-8); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 80%, transparent); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.2 var(--font-body); font-variant-numeric: tabular-nums; pointer-events: none; }
 .hs3__barra { display: block; height: 0.6rem; border-radius: var(--radius-sm); }
+.hs3__hueco { display: flex; align-items: center; gap: var(--sp-4); font-weight: 400; }
+.hs3__muestra { display: inline-block; width: 0.8rem; height: 0.6rem; border-radius: var(--radius-sm); }
 .hs3__extremos { display: flex; justify-content: space-between; gap: var(--sp-8); font-weight: 400; }
-.hs3__sinpet { position: absolute; inset: auto var(--sp-8) var(--sp-8) var(--sp-8); margin: 0; font-size: var(--texto-xs); }
+.hs3__sinpet { position: absolute; inset: auto var(--sp-8) var(--sp-8) var(--sp-8); max-width: calc(100% - 5rem); margin: 0; font-size: var(--texto-xs); }
 .hs3__carga { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 </style>

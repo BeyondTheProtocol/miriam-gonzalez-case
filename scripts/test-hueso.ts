@@ -94,7 +94,7 @@ ok(focosTodos.every((f) => (f.hu_max != null) === !!f.aviso?.includes('densidad_
 
 // ── el 3D por hueso (`visor3d web-hueso-3d`): cada hueso con foco tiene su malla, y sus focos son los de la lista ──
 const d3: DatosHueso3D = JSON.parse(readFileSync('app/data/hueso3d.json', 'utf-8'))
-const BLANCA3 = new Set(['malla', 'focos_malla', 'pinta', 'archivo', 'tope_suv', 'hu_rango', 'prof_mm', 'tamano_mm', 'voxel_mm', 'focos', 'num', 'suvmax', 'suvpico', 'ml', 'centro', 'caras', 'toca', 'forma', 'vol_ratio', 'cortes', 'cuerpo', 'cabeza', 'hondo'])
+const BLANCA3 = new Set(['malla', 'focos_malla', 'pinta', 'archivo', 'tope_suv', 'hu_rango', 'prof_mm', 'sin_dato', 'tamano_mm', 'voxel_mm', 'focos', 'num', 'suvmax', 'suvpico', 'ml', 'centro', 'caras', 'toca', 'forma', 'vol_ratio', 'cortes', 'cuerpo', 'cabeza', 'hondo'])
 const carasPly = (ruta: string) => { const c = readFileSync(ruta).subarray(0, 400).toString('latin1'); return /comment|obj_info/.test(c) ? -1 : Number(/element face (\d+)/.exec(c)?.[1] ?? -1) }
 const verticesPly = (ruta: string) => Number(/element vertex (\d+)/.exec(readFileSync(ruta).subarray(0, 400).toString("latin1"))?.[1] ?? -1)
 const mal: string[] = []
