@@ -539,9 +539,6 @@ onBeforeUnmount(() => {
   <div class="hs3">
     <p v-if="fallo" class="hs3__fallo">{{ L('El 3D no ha podido cargarse en este navegador. Las cifras y la lista siguen aquí.', 'The 3D could not load in this browser. The figures and the list are still here.') }}</p>
     <template v-else>
-      <div ref="host" class="hs3__lienzo" role="application" tabindex="0" :aria-roledescription="L('modelo 3D', '3D model')" :aria-label="alt" :aria-describedby="idAyuda" @pointerdown="baja" @pointerup="sube" @pointermove="pasa" @pointerleave="sale" @keydown="tecla" />
-      <p :id="idAyuda" class="hs3__ayuda">{{ L('Flechas: girar. + y -: acercar y alejar. Intro: foco siguiente. Mayús + Intro: foco anterior. Escape: hueso entero.', 'Arrow keys: rotate. + and -: zoom in and out. Enter: next focus. Shift + Enter: previous focus. Escape: whole bone.') }}</p>
-      <div v-if="info" ref="ficha" class="hs3__ficha" aria-hidden="true"><b>{{ info.titulo }}</b><span>{{ info.dato }}</span></div>
       <div v-if="!cargando && (hayPinta || EVO)" ref="arriba" class="hs3__arriba">
         <div v-if="hayPinta" class="hs3__capas" role="group" :aria-label="L('Qué se ve', 'What is shown')">
           <button v-for="o in opciones" :key="o.v" type="button" :aria-pressed="vista === o.v" @click="vista = o.v">{{ o.t }}</button>
@@ -557,15 +554,23 @@ onBeforeUnmount(() => {
         <p v-if="EVO && fechasEvo.some((x) => x.corte)" class="hs3__leyfechas"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"><path d="M5 1v12" /></svg>{{ L('equipo distinto: no se compara', 'different scanner: not compared') }}</p>
         <p v-if="EVO && avisoFecha" class="hs3__avisofecha">{{ avisoFecha }}</p>
       </div>
-      <div v-if="!cargando && leyenda" class="hs3__ley">
-        <b>{{ leyenda.titulo }}</b><span class="hs3__barra" :style="{ background: leyenda.fondo }" /><span class="hs3__extremos"><span>{{ leyenda.desde }}</span><span>{{ leyenda.hasta }}</span></span>
-        <span v-if="leyenda.hueco" class="hs3__hueco"><span class="hs3__muestra" :style="{ background: SIN_DATO_CSS }" />{{ leyenda.hueco }}</span>
+      <div class="hs3__marco">
+        <div ref="host" class="hs3__lienzo" role="application" tabindex="0" :aria-roledescription="L('modelo 3D', '3D model')" :aria-label="alt" :aria-describedby="idAyuda" @pointerdown="baja" @pointerup="sube" @pointermove="pasa" @pointerleave="sale" @keydown="tecla" />
+        <p :id="idAyuda" class="hs3__ayuda">{{ L('Flechas: girar. + y -: acercar y alejar. Intro: foco siguiente. Mayús + Intro: foco anterior. Escape: hueso entero.', 'Arrow keys: rotate. + and -: zoom in and out. Enter: next focus. Shift + Enter: previous focus. Escape: whole bone.') }}</p>
+        <div v-if="info" ref="ficha" class="hs3__ficha" aria-hidden="true"><b>{{ info.titulo }}</b><span>{{ info.dato }}</span></div>
+        <p v-if="sinPinta" class="hs3__sinpet">{{ L('El hueso pintado no ha podido cargarse; se ven el hueso y la zona medida.', 'The painted bone could not load; the bone and the measured zone are shown.') }}</p>
+        <div v-if="!cargando" class="hs3__mandos">
+          <button v-for="b in mandos" :key="b.d" type="button" :aria-label="b.t" :title="b.t" @click="mueve(0, b.y, b.z)">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="b.d" /></svg>
+          </button>
+        </div>
       </div>
-      <p v-if="sinPinta" class="hs3__sinpet">{{ L('El hueso pintado no ha podido cargarse; se ven el hueso y la zona medida.', 'The painted bone could not load; the bone and the measured zone are shown.') }}</p>
-      <div v-if="!cargando" class="hs3__mandos">
-        <button v-for="b in mandos" :key="b.d" type="button" :aria-label="b.t" :title="b.t" @click="mueve(0, b.y, b.z)">
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="b.d" /></svg>
-        </button>
+      <!-- el sitio de la leyenda se guarda también en «Zona medida»: si no, el lienzo saltaba al cambiar de vista -->
+      <div v-if="!cargando && hayPinta" class="hs3__ley" :style="{ visibility: leyenda ? 'visible' : 'hidden' }" :aria-hidden="!leyenda">
+        <template v-if="leyenda">
+          <b>{{ leyenda.titulo }}</b><span class="hs3__barra" :style="{ background: leyenda.fondo }" /><span class="hs3__extremos"><span>{{ leyenda.desde }}</span><span>{{ leyenda.hasta }}</span></span>
+          <span v-if="leyenda.hueco" class="hs3__hueco"><span class="hs3__muestra" :style="{ background: SIN_DATO_CSS }" />{{ leyenda.hueco }}</span>
+        </template>
       </div>
       <p class="sr-only" role="status" aria-live="polite">{{ cargando ? '' : voz }}</p>
     </template>
@@ -574,7 +579,10 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.hs3 { position: relative; width: 100%; height: 100%; min-height: 0; }
+/* vistas, fechas y aviso arriba y la leyenda abajo, en su flujo y fuera del lienzo: encima tapaban el foco o la punta del
+   hueso (comité de diseño, 28-dic-26). El lienzo, con su ficha y sus mandos, va en su marco. */
+.hs3 { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; }
+.hs3__marco { position: relative; flex: 1 1 auto; min-height: min(24rem, 58vh); }
 .hs3__lienzo { position: absolute; inset: 0; cursor: grab; }
 .hs3__lienzo:active { cursor: grabbing; }
 .hs3__ayuda { position: absolute; inset: auto 0 var(--sp-4); margin: 0; padding-inline: var(--sp-24); font-size: var(--texto-xs); text-align: center; opacity: 0; pointer-events: none; }
@@ -583,12 +591,7 @@ onBeforeUnmount(() => {
 .hs3__fallo { display: grid; place-items: center; height: 100%; margin: 0; padding: var(--sp-24); text-align: center; }
 /* en móvil el bocadillo tapaba los botones de capas, y la tarjeta del foco ya da sus cifras (comité de diseño, 27-dic-26) */
 @media (max-width: 639.98px) { .hs3__ficha { display: none !important; } }
-/* en el móvil las vistas, las fechas y el aviso van encima del lienzo y no sobre él: tapaban medio hueso (comité de diseño, 28-dic-26) */
-@media (max-width: 639.98px) {
-  .hs3 { display: flex; flex-direction: column; }
-  .hs3 .hs3__arriba { position: static; order: -1; max-width: none; padding: var(--sp-8); }
-  .hs3__lienzo { position: relative; inset: auto; flex: none; height: min(22rem, 52vh); }
-}
+@media (max-width: 639.98px) { .hs3__marco { min-height: min(22rem, 52vh); } }
 .hs3__ficha { position: absolute; left: 0; top: 0; visibility: hidden; display: grid; gap: 2px; max-width: 18rem; padding: var(--sp-8) var(--sp-12); border-radius: var(--radius-btn); background: var(--escena-texto); color: var(--escena-fondo); font: 400 var(--texto-xs) / 1.35 var(--font-body); font-variant-numeric: tabular-nums; pointer-events: none; z-index: 2; box-shadow: 0 0 0 1px var(--escena-fondo), 0 4px 12px color-mix(in srgb, var(--escena-fondo) 60%, transparent); }
 .hs3__ficha::after { content: ''; position: absolute; left: calc(50% + var(--pico, 0px)); top: 100%; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--escena-texto); }
 .hs3__ficha[data-abajo='1']::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--escena-texto); }
@@ -596,7 +599,7 @@ onBeforeUnmount(() => {
 .hs3 .hs3__mandos button:nth-child(3) { margin-top: var(--sp-8); }
 .hs3 .hs3__mandos button { display: grid; place-items: center; width: var(--control-min); height: var(--control-min); padding: 0; border: 0; border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 72%, transparent); color: var(--escena-texto); cursor: pointer; }
 .hs3 .hs3__mandos button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -2px; }
-.hs3__arriba { position: absolute; left: var(--sp-8); top: var(--sp-8); display: grid; justify-items: start; gap: var(--sp-4); max-width: calc(100% - var(--sp-16)); }
+.hs3__arriba { display: grid; justify-items: start; gap: var(--sp-4); padding: var(--sp-8); }
 .hs3 .hs3__capas { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
 /* la fecha, debajo de qué se ve: misma familia de botón, más fina, y la elegida llena */
 .hs3 .hs3__fechas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
@@ -608,12 +611,12 @@ onBeforeUnmount(() => {
 .hs3 .hs3__fechas button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
 /* entre dos fechas de equipo distinto, una línea discontinua: el tramo no se compara */
 .hs3__corte { display: grid; place-items: center; color: var(--escena-texto); }
-.hs3__avisofecha { max-width: 22rem; margin: 0; padding: var(--sp-4) var(--sp-8); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 80%, transparent); color: var(--escena-texto); font-size: var(--texto-xs); }
+.hs3__avisofecha { max-width: 32rem; margin: 0; color: var(--escena-texto); font-size: var(--texto-xs); }
 .hs3 .hs3__capas button { min-height: var(--control-min); padding: 0 var(--sp-12); border: 1px solid var(--escena-texto); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 88%, transparent); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.2 var(--font-body); cursor: pointer; }
 /* se elige una de tres vistas: la elegida va llena, las otras en contorno (antes, capas sueltas, tachadas al apagarse) */
 .hs3 .hs3__capas button[aria-pressed="true"] { background: var(--escena-texto); color: var(--escena-fondo); }
 .hs3 .hs3__capas button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
-.hs3__ley { position: absolute; left: var(--sp-8); bottom: var(--sp-8); display: grid; gap: var(--sp-4); width: min(16rem, calc(100% - 5rem)); padding: var(--sp-8); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 80%, transparent); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.2 var(--font-body); font-variant-numeric: tabular-nums; pointer-events: none; }
+.hs3__ley { display: grid; gap: var(--sp-4); width: min(16rem, calc(100% - var(--sp-16))); padding: var(--sp-8); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.2 var(--font-body); font-variant-numeric: tabular-nums; pointer-events: none; }
 .hs3__barra { display: block; height: 0.6rem; border-radius: var(--radius-sm); }
 .hs3__hueco { display: flex; align-items: center; gap: var(--sp-4); font-weight: 400; }
 .hs3__muestra { display: inline-block; width: 0.8rem; height: 0.6rem; border-radius: var(--radius-sm); }
