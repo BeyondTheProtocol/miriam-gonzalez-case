@@ -133,6 +133,22 @@ export interface CuerpoPet { archivo: string; dim: [number, number, number]; vox
 export interface DatosHueso3D { version: number; fechas: Record<string, Record<string, PiezaHueso3D>>; cuerpos: Record<string, CuerpoPet>; avisos: string[] }
 export const RATIO_FORMA = { min: 0.9, max: 1.1 } as const
 
+/**
+ * Evolución de un hueso entre fechas (`visor3d web-hueso-evolucion`, 28-dic-2026). Todas las fechas van superpuestas sobre el hueso
+ * del último PET (registro rígido de su superficie; `registro[t].valido` falso = esa fecha no se superpone y no se anima). Cada
+ * fecha trae su hueso pintado sobre ESA malla (`pintas[t]`, null si no se pudo). Cada pista es un foco seguido entre fechas, medido
+ * con un mismo umbral para todas (`umbral_comun`): un centro por fecha y, en `evo.bin`, un radio por dirección y fecha (uint16,
+ * centésimas de mm). `num[t]` es su fila en hueso.json de esa fecha (de ahí, y solo de ahí, salen las cifras). `estado[t]`: medida,
+ * no (el PET lo ve y no pasa el umbral) o fuera (esa fecha no ve el hueso o no se superpuso).
+ */
+export type EstadoEvo = 'medida' | 'no' | 'fuera'
+export interface PistaEvo { centros: [number, number, number][]; estado: EstadoEvo[]; num: (number | null)[] }
+export interface RegistroEvo { valido: boolean; mediana_mm?: number; p90_mm?: number; giro_grados?: number }
+export interface PiezaEvo { malla: string; evo: string; pintas: (string | null)[]; direcciones: number; caras: number; registro: RegistroEvo[]; ve: boolean[]; tamano_mm: [number, number, number]; pistas: PistaEvo[] }
+export interface DatosHuesoEvo { version: number; fechas: string[]; equipos: string[]; comparable: boolean[]; umbral_comun: number; pinta: Omit<PintaHueso, 'archivo'>; huesos: Record<string, PiezaEvo>; avisos: string[] }
+/** Bytes de `evo.bin`: direcciones (float32 ×3), caras de la icosfera (uint16 ×3) y radios (uint16, pista × fecha × dirección). */
+export const bytesEvo = (p: PiezaEvo, fechas: number) => p.direcciones * 12 + p.caras * 6 + p.pistas.length * fechas * p.direcciones * 2
+
 /** La fila de hueso.json que es este foco 3D: por su número, y solo si casan sus cifras (si no, null y el test salta). */
 export function filaDeFoco(d: DatosHueso, fecha: string, f: { num: number; hueso: string; suvmax: number; suvpico: number; ml: number }): FocoHueso | null {
   const x = d.focos[fecha]?.[f.num - 1]

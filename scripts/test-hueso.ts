@@ -13,12 +13,15 @@
 //   · los avisos de foco son códigos conocidos y casan con sus cifras (concentrada ⇔ SUVmax > 2 × SUVpico);
 //   · fase C (27-dic-2026): cada foco 3D es una fila de hueso.json (mismo número y mismas cifras), lleva forma suave o en vóxeles
 //     con su volumen en 0,90-1,10 y nunca elipsoide; tiene sus dos cortes y su PET; cada fecha tiene su cuerpo PET con escala fija;
-//     la página no lee ninguna cifra de una imagen (ni readPixels ni getImageData salvo la sonda de color de 1 px).
+//     la página no lee ninguna cifra de una imagen (ni readPixels ni getImageData salvo la sonda de color de 1 px);
+//   · evolución (28-dic-2026): las fechas son las del 3D y en orden, los grupos de equipo son los de hueso.json, cada pista
+//     tiene un centro, un estado y una fila por fecha, cada fila es un foco de hueso.json de ese hueso y esa fecha, el
+//     binario y los pintados casan con la malla, no lleva cifras propias, y la marca de «no comparable» casa con los grupos.
 //
 // Uso:  pnpm test:hueso
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { BANDA_RUIDO, cambioHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, type DatosHueso, type DatosHueso3D } from '../app/utils/hueso.ts'
+import { BANDA_RUIDO, cambioHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
 
 const d: DatosHueso = JSON.parse(readFileSync('app/data/hueso.json', 'utf-8'))
 const ESQ = JSON.parse(readFileSync('app/data/esqueleto.json', 'utf-8'))
@@ -167,6 +170,49 @@ for (const f of Object.keys(d3.fechas)) {
 }
 console.log(`     peso por fecha: ${Object.entries(pesoFecha).map(([f, b]) => `${f} ${(b / 1048576).toFixed(2)} MB`).join(' · ')}`)
 ok(Object.values(d3.cuerpos).every((c) => JSON.stringify(c.escala_corte) === JSON.stringify(Object.values(d3.cuerpos)[0]!.escala_corte)), 'la escala de los cortes es la misma en todas las fechas')
+
+// ── evolución: todas las fechas superpuestas sobre el último PET, con pistas de foco y pintado por fecha ──
+{
+  const e: DatosHuesoEvo = JSON.parse(readFileSync('app/data/hueso-evolucion.json', 'utf-8'))
+  const T = e.fechas.length, malE: string[] = []
+  let pesoE = 0
+  ok(e.version === 1 && JSON.stringify(Object.keys(e).sort()) === '["avisos","comparable","equipos","fechas","huesos","pinta","umbral_comun","version"]', 'la evolución (versión 1) solo trae sus claves')
+  ok(JSON.stringify(e.fechas) === JSON.stringify([...e.fechas].sort()) && e.fechas.every((f) => f in d3.fechas), 'sus fechas van en orden y todas tienen 3D')
+  ok(JSON.stringify(e.equipos) === JSON.stringify(e.fechas.map((f) => d.pruebas.find((p) => p.fecha === f)?.grupo)), 'sus grupos de equipo son los de hueso.json')
+  ok(e.comparable.length === T - 1 && e.comparable.every((c, i) => c === (e.equipos[i] === e.equipos[i + 1])), 'un tramo es comparable solo entre fechas del mismo grupo')
+  ok(!/"(ml|suvmax|suvpico)"/.test(JSON.stringify(e)), 'la evolución no publica cifras propias: las cifras salen de hueso.json')
+  const conFocoAlguna = new Set(Object.values(d3.fechas).flatMap((hs) => Object.keys(hs)))
+  ok(Object.keys(e.huesos).every((h) => conFocoAlguna.has(h)), 'solo huesos con foco en alguna fecha')
+  for (const [h, p] of Object.entries(e.huesos)) {
+    const r = (x: string) => `public/hueso-3d/evo/${x}`
+    if (p.malla !== `${h}/malla.ply` || p.evo !== `${h}/evo.bin` || !existsSync(r(p.malla)) || !existsSync(r(p.evo))) { malE.push(`${h}: faltan su malla o su binario`); continue }
+    if (statSync(r(p.evo)).size !== bytesEvo(p, T)) malE.push(`${h}: el binario no mide lo que dice el JSON`)
+    const nv = verticesPly(r(p.malla))
+    pesoE += statSync(r(p.malla)).size + statSync(r(p.evo)).size
+    if (p.registro.length !== T || p.pintas.length !== T || p.ve.length !== T) malE.push(`${h}: no trae una entrada por fecha`)
+    if (!p.registro[T - 1]?.valido) malE.push(`${h}: la referencia no es válida`)
+    p.pintas.forEach((x, t) => {
+      if (x == null) { if (p.registro[t]?.valido) malE.push(`${h} ${e.fechas[t]}: registrado y sin pintado`); return }
+      if (x !== `${h}/pinta-${e.fechas[t]}.u8.gz` || !existsSync(r(x))) { malE.push(`${h}: pintado ${x}`); return }
+      if (gunzipSync(readFileSync(r(x))).length !== 2 * nv) malE.push(`${h} ${e.fechas[t]}: el pintado no casa con la malla`)
+      pesoE += statSync(r(x)).size
+    })
+    for (const [i, q] of p.pistas.entries()) {
+      if (q.centros.length !== T || q.estado.length !== T || q.num.length !== T) { malE.push(`${h} pista ${i}: no trae una entrada por fecha`); continue }
+      if (!q.estado.includes('medida')) malE.push(`${h} pista ${i}: no se mide en ninguna fecha`)
+      q.estado.forEach((s, t) => {
+        if (!['medida', 'no', 'fuera'].includes(s)) malE.push(`${h} pista ${i}: estado ${s}`)
+        if (s !== 'medida' && q.num[t] != null) malE.push(`${h} pista ${i} ${e.fechas[t]}: fila sin medida`)
+        if (s === 'medida' && !p.registro[t]?.valido) malE.push(`${h} pista ${i} ${e.fechas[t]}: medida en una fecha sin registro`)
+        const n = q.num[t]
+        if (n != null) { const f = d.focos[e.fechas[t]!]?.[n - 1]; if (!f || f.hueso !== h || f.no_fiable) malE.push(`${h} pista ${i} ${e.fechas[t]}: la fila ${n} no es un foco suyo`) }
+      })
+      if (q.centros.some((c) => c.some((x, k) => Math.abs(x) > p.tamano_mm[k]! / 2 + 15))) malE.push(`${h} pista ${i}: un centro cae lejos del hueso`)
+    }
+  }
+  ok(malE.length === 0, `${Object.keys(e.huesos).length} huesos con evolución casan con hueso.json y con sus ficheros${malE.length ? `: ${malE.slice(0, 6).join(' · ')}` : ''}`)
+  ok(pesoE / Math.max(1, Object.keys(e.huesos).length) < 1.5 * 1024 * 1024, `la evolución de cada hueso pesa de media ${Math.round(pesoE / Math.max(1, Object.keys(e.huesos).length) / 1024)} KB`)
+}
 
 // ── la página no lee cifras de una imagen: ni readPixels ni getImageData, salvo la sonda de color de 1 píxel ──
 for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoSolo.client.vue', 'app/pages/hueso.vue']) {

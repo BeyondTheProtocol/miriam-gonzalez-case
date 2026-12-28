@@ -10,6 +10,13 @@
  * pasó el umbral dentro: suave si conserva su volumen (±10 %) y, si no, en los vóxeles del TC.
  * Ninguna cifra sale de aquí: las pone la página desde hueso.json.
  *
+ * EVOLUCIÓN (28-dic-2026, Miriam: «un cambiador de fecha en el visor… que cambie evolutivamente como en el hígado, no de golpe»):
+ * con `evo`, el hueso es el del último PET y todas las fechas van superpuestas sobre él (visor3d web-hueso-evolucion). El
+ * pintado de cada fecha se funde con el de la siguiente y cada foco es una pista (centro y un radio por dirección por fecha,
+ * con un mismo umbral en todas) que crece, encoge, aparece o se apaga poco a poco, como las lesiones de HigadoSolo. La fecha
+ * se elige en la barra del visor y es la misma que la de la página (`v-model:momento`). El foco elegido sigue siendo la
+ * posición en la lista de la página: su pista es la que lleva su fila de hueso.json esa fecha (`num`).
+ *
  * Se gira arrastrando, se acerca con pellizco o Ctrl/⌘ + rueda; tocar un foco lo elige y la cámara va a él; tocar fuera, o Escape,
  * vuelve al hueso entero. Con teclado: flechas giran, + y - acercan, Intro recorre los focos. La lista de focos vive en la página
  * y comparte el elegido (`v-model`, su posición en la lista).
@@ -19,10 +26,14 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
-import type { PiezaHueso3D } from '~/utils/hueso'
+import type { DatosHuesoEvo, PiezaEvo, PiezaHueso3D } from '~/utils/hueso'
+import { bytesEvo } from '~/utils/hueso'
 
 // cifras: el texto de cada foco ya hecho por la página desde hueso.json (fuente única); el 3D no pinta cifras propias
-const props = defineProps<{ base: string; pieza: PiezaHueso3D; alt: string; rampa?: [number, number]; cifras: (string | null)[] }>()
+// pieza: el hueso de la fecha de la página (null en evolución si ese día no tiene focos propios)
+const props = defineProps<{ base: string; pieza: PiezaHueso3D | null; alt: string; rampa?: [number, number]; cifras: (string | null)[]
+  evo?: { datos: DatosHuesoEvo; pieza: PiezaEvo; base: string } | null; fechaTexto?: (f: string) => string }>()
+const momento = defineModel<number>('momento', { default: 0 })
 const sinPinta = ref(false)
 const emit = defineEmits<{ fallo: [] }>()
 const elegido = defineModel<number | null>({ default: null })
@@ -63,14 +74,46 @@ const vista = ref<Vista>('zona')
 const hayPinta = ref(false)
 const COLOR_FOCO = new THREE.Color(), COLOR_HUESO = new THREE.Color()
 
+// ── evolución: estado de la animación ──
+const EVO = computed(() => props.evo ?? null)
+const nFechas = computed(() => EVO.value?.datos.fechas.length ?? 0)
+let vivo = momento.value                    // la fecha que se ve ahora, con decimales mientras pasa de una a otra
+let dirs = new Float32Array()               // direcciones de la icosfera, ya en el marco de three
+let radios: Uint16Array[][] = []            // [pista][fecha] → un radio por dirección, centésimas de mm
+let centrosEvo: THREE.Vector3[][] = []      // [pista][fecha]
+let pintasEvo: (Record<'fdg' | 'hu', Float32Array> | null)[] = []
+let mezcla: THREE.BufferAttribute | null = null
+const quieta = ref(true)                    // la animación ha llegado a la fecha elegida
+/** Las pistas (mallas) de la fila k de la lista en la fecha elegida: con el umbral común una zona del día puede partirse en dos,
+ *  y las dos son suyas. Sin evolución, la malla k. */
+function mallasDe(k: number | null): THREE.Mesh[] {
+  if (k == null) return []
+  if (!EVO.value) return focos[k] ? [focos[k]!] : []
+  const n = props.pieza?.focos[k]?.num
+  return n == null ? [] : focos.filter((_, i) => EVO.value!.pieza.pistas[i]!.num[momento.value] === n)
+}
+/** La mayor de ellas, la que se señala con la cámara y la ficha. */
+function mallaDe(k: number | null): THREE.Mesh | null {
+  const v = mallasDe(k).filter((m) => m.visible)
+  return v.sort((a, b) => b.geometry.boundingSphere!.radius - a.geometry.boundingSphere!.radius)[0] ?? null
+}
+/** La fila de la lista que es esta malla (al revés que mallaDe). */
+function kDe(i: number): number | null {
+  if (!EVO.value) return i
+  const n = EVO.value.pieza.pistas[i]?.num[momento.value]
+  const k = n == null ? -1 : props.pieza?.focos.findIndex((f) => f.num === n) ?? -1
+  return k >= 0 ? k : null
+}
+
 const info = computed(() => {
   const k = debajo.value ?? elegido.value
-  const f = k == null ? null : props.pieza.focos[k]
+  const f = k == null ? null : props.pieza?.focos[k]
   return f ? { k, titulo: `${L('Foco', 'Focus')} ${k! + 1}`, dato: props.cifras[k!] ?? '' } : null
 })
 const voz = computed(() => {
-  const k = elegido.value, f = k == null ? null : props.pieza.focos[k]
-  return f ? [`${L('Foco', 'Focus')} ${k! + 1}`, props.cifras[k!]].filter(Boolean).join(', ') : L('Hueso entero', 'Whole bone')
+  const k = elegido.value, f = k == null ? null : props.pieza?.focos[k]
+  const dia = EVO.value && props.fechaTexto ? `${props.fechaTexto(EVO.value.datos.fechas[momento.value]!)}: ` : ''
+  return dia + (f ? [`${L('Foco', 'Focus')} ${k! + 1}`, props.cifras[k!]].filter(Boolean).join(', ') : L('Hueso entero', 'Whole bone'))
 })
 
 const centro = (m: THREE.Mesh) => m.geometry.boundingSphere!.center.clone()
@@ -90,20 +133,21 @@ function vuela(objetivo: THREE.Vector3, distancia: number) {
   if (quieto) renderer?.domElement.animate([{ opacity: 0.2 }, { opacity: 1 }], 200)
 }
 function pintaEleccion() {
+  const suyas = mallasDe(elegido.value)
   focos.forEach((m, i) => {
     // el elegido no depende solo del color: él va encendido y con contorno, y los demás se oscurecen (≥3:1 contra el elegido, comité de diseño 27-dic-26).
-    const mat = m.material as THREE.MeshStandardMaterial, suyo = elegido.value == null || elegido.value === i
+    const mat = m.material as THREE.MeshStandardMaterial, suyo = elegido.value == null || suyas.includes(m)
     if (pintada()) {
       // sobre el hueso pintado solo va el foco elegido, translúcido y por encima de la superficie: sin él, elegirlo en la lista
       // no marcaba nada en el hueso (comité de diseño, 27-dic-26)
-      m.visible = elegido.value === i
+      m.visible = suyas.includes(m) && hayForma(i)
       mat.transparent = true; mat.opacity = 0.6; mat.depthWrite = false; mat.depthTest = false; m.renderOrder = 5
       mat.color.copy(COLOR_FOCO); mat.emissive.copy(COLOR_FOCO); mat.emissiveIntensity = 0.12; mat.toneMapped = true
     } else {
       // el elegido, coral encendido y siempre por delante (un foco grande delante no lo tapa); los demás, coral oscuro y tenue,
       // opacidad, que no se confunda con el hueso. Sin foco elegido, todos sólidos.
-      const solo = elegido.value === i
-      m.visible = true
+      const solo = suyas.includes(m)
+      m.visible = hayForma(i)
       mat.transparent = !suyo; mat.opacity = suyo ? 1 : 0.22; mat.depthWrite = suyo; mat.depthTest = !solo; m.renderOrder = solo ? 6 : 0
       // el elegido, casi todo emisivo y sin tone mapping: sale el coral de la marca y no un melocotón quemado por las luces;
       // conserva un 35 % de color difuso para que se lea su volumen
@@ -116,9 +160,9 @@ function pintaEleccion() {
   translucidos.forEach((m) => { m.visible = !pintada() })
   if (pintado) {
     pintado.visible = pintada()
-    if (pintada()) { pintado.geometry.setAttribute('color', colores[vista.value as 'fdg' | 'hu']!) }
+    if (pintada() && !EVO.value) { pintado.geometry.setAttribute('color', colores[vista.value as 'fdg' | 'hu']!) }
   }
-  const m = elegido.value == null ? null : focos[elegido.value]
+  const m = mallaDe(elegido.value)
   if (contorno) {
     contorno.visible = !!m
     // la malla del foco, un 10 % más grande desde su centro y pintada por la cara de detrás (las mallas llegan con el giro invertido): queda un filo claro alrededor
@@ -130,14 +174,39 @@ function pintaEleccion() {
   pinta = true
 }
 function pintada() { return vista.value !== 'zona' && !!pintado }
-watch(vista, () => pintaEleccion())
+// una pista con todos sus radios a 0 en este momento no tiene forma: no se dibuja ni se puede tocar
+const forma = new Set<number>()
+const hayForma = (i: number) => !EVO.value || forma.has(i)
+watch(vista, () => { situa(); pintaEleccion() })
 watch(elegido, (k) => {
   if (cargando.value) return
   pintaEleccion()
-  const m = k == null ? null : focos[k]
-  if (m) vuela(centro(m), cerca(m))
+  const m = mallaDe(k)
+  if (m && m.visible) vuela(centro(m), cerca(m))
   else vuela(new THREE.Vector3(), lejos())
 })
+watch(momento, () => {
+  quieta.value = false; pinta = true
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) renderer?.domElement.animate([{ opacity: 0.2 }, { opacity: 1 }], 200)
+})
+// la barra de fechas del visor: una por PET con imagen; entre dos de equipo distinto, una marca de «no comparable»
+const fechasEvo = computed(() => (EVO.value ? EVO.value.datos.fechas.map((f, i) => ({
+  i, t: props.fechaTexto ? props.fechaTexto(f) : f,
+  corte: i > 0 && !EVO.value!.datos.comparable[i - 1],
+  suelta: !EVO.value!.pieza.registro[i]?.valido,
+})) : []))
+const avisoFecha = computed(() => {
+  const x = fechasEvo.value[momento.value]
+  if (!x) return ''
+  if (x.suelta) return L(`El ${x.t} este hueso no se pudo superponer al del último PET: esa fecha va sin pintado ni zona.`, `On ${x.t} this bone could not be overlaid on the latest PET: that date has no painting and no zone.`)
+  return x.corte ? L('Equipo distinto al de la fecha anterior: captación y tamaño no se comparan con ella.', 'Different scanner from the previous date: uptake and size are not compared with it.') : ''
+})
+function teclaFechaEvo(e: KeyboardEvent) {
+  const T = nFechas.value, a = ({ ArrowLeft: momento.value - 1, ArrowUp: momento.value - 1, ArrowRight: momento.value + 1, ArrowDown: momento.value + 1, Home: 0, End: T - 1 } as Record<string, number>)[e.key]
+  if (a == null) return
+  e.preventDefault(); e.stopPropagation(); momento.value = Math.min(T - 1, Math.max(0, a))
+  nextTick(() => (host.value?.parentElement?.querySelector(`[data-fecha="${momento.value}"]`) as HTMLElement | null)?.focus())
+}
 function mueve(giro: number, inclina: number, escala = 1) {
   if (!controls) return
   const s = new THREE.Spherical().setFromVector3(camara.position.clone().sub(controls.target))
@@ -154,8 +223,8 @@ const mandos = computed(() => [
   { t: L('Ver más desde abajo', 'Tilt down'), d: 'M4 7l5 5 5-5', y: 0.3, z: 1 },
 ])
 function coloca() {
-  const el = ficha.value, m = info.value ? focos[info.value.k!] : null
-  if (!el || !m) return
+  const el = ficha.value, m = info.value ? mallaDe(info.value.k!) : null
+  if (!el || !m || !m.visible) { if (el) el.style.visibility = 'hidden'; return }
   const p = centro(m), w = host.value!.clientWidth, h = host.value!.clientHeight
   const borde = p.clone().add(new THREE.Vector3(0, m.geometry.boundingSphere!.radius, 0).applyQuaternion(camara.quaternion)).project(camara)
   p.project(camara)
@@ -172,7 +241,7 @@ function alcanza(e: PointerEvent) {
   const r = host.value!.getBoundingClientRect()
   rayo.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camara)
   const o = rayo.intersectObjects(focos.filter((m) => m.visible), false)[0]?.object as THREE.Mesh | undefined
-  return o ? focos.indexOf(o) : null
+  return o ? kDe(focos.indexOf(o)) : null
 }
 function pasa(e: PointerEvent) {
   if (e.pointerType !== 'mouse' || e.buttons || cargando.value) return
@@ -192,7 +261,7 @@ function sube(e: PointerEvent) {
 function tecla(e: KeyboardEvent) {
   if (cargando.value || e.ctrlKey || e.metaKey || e.altKey) return
   const paso = ({ ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15], '+': [0, 0, 0.85], '=': [0, 0, 0.85], '-': [0, 0, 1.18] } as Record<string, [number, number, number?]>)[e.key]
-  const n = focos.length
+  const n = props.pieza?.focos.length ?? 0
   if (e.key === 'Escape') elegido.value = null
   else if (e.key === 'Enter' && n) {
     e.preventDefault()
@@ -238,10 +307,10 @@ async function trae(url: string): Promise<Uint8Array> {
   if (!r.ok || !r.body || typeof DecompressionStream === 'undefined') throw new Error(`sin pintado: ${r.status}`)
   return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
 }
-function ponPinta(gh: THREE.BufferGeometry, datos: Uint8Array) {
-  const pz = props.pieza.pinta!, n = gh.getAttribute('position').count
+/** Los dos canales de un pintado (uint8) en colores por vértice, con las rampas de arriba. */
+function colorea(datos: Uint8Array, n: number, pz: { tope_suv: number; hu_rango: [number, number]; sin_dato: number }) {
   if (datos.length !== 2 * n) throw new Error(`pintado de ${datos.length} valores para ${n} vértices`)
-  const [hlo, hhi] = pz.hu_rango, [r0, r1] = rampaFdg.value
+  const [hlo, hhi] = pz.hu_rango, [r0, r1] = rampaFdg.value, sale = {} as Record<'fdg' | 'hu', Float32Array>
   for (const canal of ['fdg', 'hu'] as const) {
     const col = new Float32Array(n * 3)
     for (let i = 0; i < n; i++) {
@@ -251,14 +320,82 @@ function ponPinta(gh: THREE.BufferGeometry, datos: Uint8Array) {
       const t = canal === 'fdg' ? (b * pz.tope_suv - r0) / (r1 - r0) : (hlo + b * (hhi - hlo) - HU_RAMPA[0]) / (HU_RAMPA[1] - HU_RAMPA[0])
       const c = enRampa(canal === 'fdg' ? RAMPA_FDG : RAMPA_HU, t); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b
     }
-    colores[canal] = new THREE.BufferAttribute(col, 3)
+    sale[canal] = col
   }
+  return sale
+}
+function ponPinta(gh: THREE.BufferGeometry, datos: Uint8Array) {
+  const c = colorea(datos, gh.getAttribute('position').count, props.pieza!.pinta!)
+  colores.fdg = new THREE.BufferAttribute(c.fdg, 3); colores.hu = new THREE.BufferAttribute(c.hu, 3)
   const g = gh.clone(); g.setAttribute('color', colores.fdg!)
   pintado = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide }))
   pintado.visible = false; escena.add(pintado)
   hayPinta.value = true; vista.value = 'fdg'
 }
 
+/** La evolución: pistas de focos (icosfera deformada por sus radios) y el pintado de cada fecha sobre la malla de referencia. */
+async function cargaEvo(gh: THREE.BufferGeometry) {
+  const E = EVO.value!, P = E.pieza, T = nFechas.value, D = P.direcciones, N = P.pistas.length
+  const r = await fetch(E.base + P.evo), b = await r.arrayBuffer()
+  if (!r.ok || b.byteLength !== bytesEvo(P, T)) throw new Error(`evolución: ${r.status}, ${b.byteLength} bytes`)
+  let o = 0
+  const ras = new Float32Array(b, o, D * 3); o += D * 12
+  const caras = new Uint16Array(b, o, P.caras * 3); o += P.caras * 6
+  const todo = new Uint16Array(b, o, N * T * D), v = new THREE.Vector3()
+  dirs = new Float32Array(D * 3)
+  for (let k = 0; k < D; k++) v.fromArray(ras, 3 * k).applyMatrix4(RAS_A_THREE).toArray(dirs, 3 * k)
+  P.pistas.forEach((p, i) => {
+    radios.push(Array.from({ length: T }, (_, t) => todo.subarray((i * T + t) * D, (i * T + t + 1) * D)))
+    centrosEvo.push(p.centros.map((c) => new THREE.Vector3(...c).applyMatrix4(RAS_A_THREE)))
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(D * 3), 3).setUsage(THREE.DynamicDrawUsage))
+    g.setIndex(new THREE.BufferAttribute(caras, 1)); g.boundingSphere = new THREE.Sphere()
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: COLOR_FOCO, emissive: COLOR_FOCO, emissiveIntensity: 0.12, roughness: 0.5 }))
+    focos.push(m); escena.add(m)
+  })
+  // una fecha sin pintado (no se superpuso, o no llegó) se ve «sin dato»: nunca se inventa con la de al lado
+  const n = gh.getAttribute('position').count
+  const crudos = await Promise.all(P.pintas.map((u) => (u ? trae(E.base + u).catch((e) => { console.error('[HuesoSolo] pintado', u, e); return null }) : Promise.resolve(null))))
+  pintasEvo = crudos.map((x) => (x ? colorea(x, n, E.datos.pinta) : null))
+  if (pintasEvo.some((x) => !x)) { hayHueco.fdg = true; hayHueco.hu = true }
+  if (pintasEvo.some(Boolean)) {
+    mezcla = new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)
+    const g = gh.clone(); g.setAttribute('color', mezcla)
+    pintado = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide }))
+    pintado.visible = false; escena.add(pintado)
+    hayPinta.value = true; vista.value = 'fdg'
+  } else sinPinta.value = true
+  vivo = momento.value
+  situa()
+}
+/** Lleva el hueso pintado y las pistas al momento `vivo` (entre dos fechas, mezcla lineal de color, centro y radios). */
+function situa() {
+  if (!EVO.value) return
+  const T = nFechas.value, a = Math.max(0, Math.min(T - 1, Math.floor(vivo))), b = Math.min(T - 1, a + 1), f = vivo - a
+  if (mezcla) {
+    const canal = vista.value === 'hu' ? 'hu' : 'fdg', A = pintasEvo[a]?.[canal], B = pintasEvo[b]?.[canal], out = mezcla.array as Float32Array
+    const s = [SIN_DATO.r, SIN_DATO.g, SIN_DATO.b]
+    for (let i = 0; i < out.length; i++) { const x = A ? A[i]! : s[i % 3]!, y = B ? B[i]! : s[i % 3]!; out[i] = x + (y - x) * f }
+    mezcla.needsUpdate = true
+  }
+  forma.clear()
+  const D = dirs.length / 3
+  focos.forEach((m, i) => {
+    const ra = radios[i]![a]!, rb = radios[i]![b]!, ca = centrosEvo[i]![a]!, cb = centrosEvo[i]![b]!
+    const at = m.geometry.getAttribute('position') as THREE.BufferAttribute, pos = at.array as Float32Array
+    const cx = ca.x + (cb.x - ca.x) * f, cy = ca.y + (cb.y - ca.y) * f, cz = ca.z + (cb.z - ca.z) * f
+    let max = 0
+    for (let k = 0; k < D; k++) {
+      const rr = (ra[k]! + (rb[k]! - ra[k]!) * f) / 100
+      if (rr > max) max = rr
+      pos[3 * k] = cx + dirs[3 * k]! * rr; pos[3 * k + 1] = cy + dirs[3 * k + 1]! * rr; pos[3 * k + 2] = cz + dirs[3 * k + 2]! * rr
+    }
+    // por debajo de medio milímetro no se ve ni se puede tocar: es una pista que aún no ha nacido o ya se ha apagado
+    if (max > 0.5) forma.add(i)
+    at.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere()
+  })
+  pinta = true
+}
 async function geometria(url: string) {
   const g = await new PLYLoader().loadAsync(url)
   g.applyMatrix4(RAS_A_THREE); g.computeVertexNormals(); g.computeBoundingSphere(); return g
@@ -295,19 +432,25 @@ async function init() {
   token('--color-cta', COLOR_FOCO); token('--escena-texto', COLOR_HUESO); sonda.remove()
 
   // Si una pieza no llega, no hay 3D: un hueso al que le falta un foco sin decirlo engaña más que un aviso.
-  const [gh, gf] = await Promise.all([geometria(props.base + props.pieza.malla), geometria(props.base + props.pieza.focos_malla)])
+  const E = EVO.value
+  const gh = await geometria(E ? E.base + E.pieza.malla : props.base + props.pieza!.malla)
   if (ido) { suelta(); return }
-  const caras = gf.index!.array
-  for (const f of props.pieza.focos) {
-    // cada foco es su tramo de caras del PLY común
-    const g = gf.clone(); g.setIndex(Array.from(caras.subarray(3 * f.caras[0], 3 * (f.caras[0] + f.caras[1]))))
-    const suelto = g.toNonIndexed(); suelto.computeBoundingSphere(); g.dispose()
-    // en vóxeles, caras planas: se ve el vóxel, que es lo que el estudio resuelve
-    const m = new THREE.Mesh(suelto, new THREE.MeshStandardMaterial({ color: COLOR_FOCO, emissive: COLOR_FOCO, emissiveIntensity: 0.12, roughness: 0.5, flatShading: f.forma === 'voxel' }))
-    focos.push(m); escena.add(m)
+  if (E) await cargaEvo(gh)
+  else {
+    const gf = await geometria(props.base + props.pieza!.focos_malla)
+    const caras = gf.index!.array
+    for (const f of props.pieza!.focos) {
+      // cada foco es su tramo de caras del PLY común
+      const g = gf.clone(); g.setIndex(Array.from(caras.subarray(3 * f.caras[0], 3 * (f.caras[0] + f.caras[1]))))
+      const suelto = g.toNonIndexed(); suelto.computeBoundingSphere(); g.dispose()
+      // en vóxeles, caras planas: se ve el vóxel, que es lo que el estudio resuelve
+      const m = new THREE.Mesh(suelto, new THREE.MeshStandardMaterial({ color: COLOR_FOCO, emissive: COLOR_FOCO, emissiveIntensity: 0.12, roughness: 0.5, flatShading: f.forma === 'voxel' }))
+      focos.push(m); escena.add(m)
+    }
+    gf.dispose()
   }
-  gf.dispose()
-  contorno = new THREE.Mesh(focos[0]!.geometry, new THREE.MeshBasicMaterial({ color: COLOR_HUESO, side: THREE.FrontSide })); contorno.visible = false; escena.add(contorno)
+  if (ido) { suelta(); return }
+  contorno = new THREE.Mesh(focos[0]?.geometry ?? new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: COLOR_HUESO, side: THREE.FrontSide })); contorno.visible = false; escena.add(contorno)
   // el hueso en «rayos X»: casi transparente donde mira de frente y opaco en el borde. Antes iba en dos capas translúcidas
   // (16 % y 30 %) que tapaban los focos con un velo blanco y los lavaban; así el contorno del hueso se lee y lo de dentro, limpio.
   const rx = new THREE.Mesh(gh, new THREE.ShaderMaterial({
@@ -318,7 +461,7 @@ async function init() {
   }))
   rx.renderOrder = 2; escena.add(rx); translucidos.push(rx)
   // el pintado es aparte: si no llega, queda la zona medida, y se dice
-  if (props.pieza.pinta) {
+  if (!E && props.pieza?.pinta) {
     try { ponPinta(gh, await trae(props.base + props.pieza.pinta.archivo)) } catch (e) { console.error('[HuesoSolo] pintado', e); sinPinta.value = true }
     if (ido) { suelta(); return }
   }
@@ -332,11 +475,20 @@ async function init() {
   cargando.value = false
   pintaEleccion()
   // si el foco se eligió en la lista mientras cargaba, la cámara va a él al terminar
-  const ya = elegido.value == null ? null : focos[elegido.value]
-  if (ya) vuela(centro(ya), cerca(ya))
+  const ya = mallaDe(elegido.value)
+  if (ya && ya.visible) vuela(centro(ya), cerca(ya))
+  let antes = performance.now()
   const tic = () => {
     raf = requestAnimationFrame(tic)
+    const ahora = performance.now(), dt = Math.min(0.1, (ahora - antes) / 1000); antes = ahora
     if (!enVista) return
+    if (EVO.value && vivo !== momento.value) {
+      // como el hígado: pasa por las fechas de en medio, ~1,25 s por tramo; con movimiento reducido, de golpe
+      const paso = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 9 : dt * 0.8
+      vivo = Math.abs(momento.value - vivo) <= paso ? momento.value : vivo + Math.sign(momento.value - vivo) * paso
+      situa(); pintaEleccion()
+      if (vivo === momento.value) quieta.value = true
+    }
     if (vuelo) {
       const t = Math.min(1, Math.max(0, (performance.now() - vuelo.t0) / vuelo.ms)), f = 1 - (1 - t) ** 3
       camara.position.lerpVectors(vuelo.de, vuelo.a, f); controls!.target.lerpVectors(vuelo.objDe, vuelo.objA, f)
@@ -381,8 +533,19 @@ onBeforeUnmount(() => {
       <div ref="host" class="hs3__lienzo" role="application" tabindex="0" :aria-roledescription="L('modelo 3D', '3D model')" :aria-label="alt" :aria-describedby="idAyuda" @pointerdown="baja" @pointerup="sube" @pointermove="pasa" @pointerleave="sale" @keydown="tecla" />
       <p :id="idAyuda" class="hs3__ayuda">{{ L('Flechas: girar. + y -: acercar y alejar. Intro: foco siguiente. Mayús + Intro: foco anterior. Escape: hueso entero.', 'Arrow keys: rotate. + and -: zoom in and out. Enter: next focus. Shift + Enter: previous focus. Escape: whole bone.') }}</p>
       <div v-if="info" ref="ficha" class="hs3__ficha" aria-hidden="true"><b>{{ info.titulo }}</b><span>{{ info.dato }}</span></div>
-      <div v-if="!cargando && hayPinta" class="hs3__capas" role="group" :aria-label="L('Qué se ve', 'What is shown')">
-        <button v-for="o in opciones" :key="o.v" type="button" :aria-pressed="vista === o.v" @click="vista = o.v">{{ o.t }}</button>
+      <div v-if="!cargando && (hayPinta || EVO)" class="hs3__arriba">
+        <div v-if="hayPinta" class="hs3__capas" role="group" :aria-label="L('Qué se ve', 'What is shown')">
+          <button v-for="o in opciones" :key="o.v" type="button" :aria-pressed="vista === o.v" @click="vista = o.v">{{ o.t }}</button>
+        </div>
+        <div v-if="EVO" class="hs3__fechas" role="radiogroup" :aria-label="L('Fecha del PET', 'PET date')" @keydown="teclaFechaEvo">
+          <template v-for="x in fechasEvo" :key="x.i">
+            <span v-if="x.corte" class="hs3__corte" aria-hidden="true" :title="L('Equipo distinto: no comparable', 'Different scanner: not comparable')"><svg width="10" height="28" viewBox="0 0 10 28" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"><path d="M5 1v26" /></svg></span>
+            <button type="button" role="radio" :data-fecha="x.i" :aria-checked="momento === x.i" :tabindex="momento === x.i ? 0 : -1"
+              :aria-label="x.corte ? `${x.t}, ${L('equipo distinto al de la fecha anterior', 'different scanner from the previous date')}` : x.t"
+              :class="{ 'hs3__suelta': x.suelta }" @click="momento = x.i">{{ x.t }}</button>
+          </template>
+        </div>
+        <p v-if="EVO && avisoFecha" class="hs3__avisofecha">{{ avisoFecha }}</p>
       </div>
       <div v-if="!cargando && leyenda" class="hs3__ley">
         <b>{{ leyenda.titulo }}</b><span class="hs3__barra" :style="{ background: leyenda.fondo }" /><span class="hs3__extremos"><span>{{ leyenda.desde }}</span><span>{{ leyenda.hasta }}</span></span>
@@ -417,7 +580,17 @@ onBeforeUnmount(() => {
 .hs3 .hs3__mandos button:nth-child(3) { margin-top: var(--sp-8); }
 .hs3 .hs3__mandos button { display: grid; place-items: center; width: var(--control-min); height: var(--control-min); padding: 0; border: 0; border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 72%, transparent); color: var(--escena-texto); cursor: pointer; }
 .hs3 .hs3__mandos button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: -2px; }
-.hs3 .hs3__capas { position: absolute; left: var(--sp-8); top: var(--sp-8); display: flex; flex-wrap: wrap; gap: var(--sp-4); max-width: calc(100% - var(--sp-16)); }
+.hs3__arriba { position: absolute; left: var(--sp-8); top: var(--sp-8); display: grid; justify-items: start; gap: var(--sp-4); max-width: calc(100% - var(--sp-16)); }
+.hs3 .hs3__capas { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
+/* la fecha, debajo de qué se ve: misma familia de botón, más fina, y la elegida llena */
+.hs3 .hs3__fechas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
+.hs3 .hs3__fechas button { min-height: var(--control-min); padding: 0 var(--sp-8); border: 1px solid color-mix(in srgb, var(--escena-texto) 55%, transparent); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 88%, transparent); color: var(--escena-texto); font: 400 var(--texto-xs) / 1.2 var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer; }
+.hs3 .hs3__fechas button[aria-checked="true"] { border-color: var(--escena-texto); background: var(--escena-texto); color: var(--escena-fondo); font-weight: 600; }
+.hs3 .hs3__fechas button.hs3__suelta { border-style: dashed; }
+.hs3 .hs3__fechas button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
+/* entre dos fechas de equipo distinto, una línea discontinua: el tramo no se compara */
+.hs3__corte { display: grid; place-items: center; color: var(--escena-texto); }
+.hs3__avisofecha { max-width: 22rem; margin: 0; padding: var(--sp-4) var(--sp-8); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 80%, transparent); color: var(--escena-texto); font-size: var(--texto-xs); }
 .hs3 .hs3__capas button { min-height: var(--control-min); padding: 0 var(--sp-12); border: 1px solid var(--escena-texto); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 88%, transparent); color: var(--escena-texto); font: 600 var(--texto-xs) / 1.2 var(--font-body); cursor: pointer; }
 /* se elige una de tres vistas: la elegida va llena, las otras en contorno (antes, capas sueltas, tachadas al apagarse) */
 .hs3 .hs3__capas button[aria-pressed="true"] { background: var(--escena-texto); color: var(--escena-fondo); }

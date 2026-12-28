@@ -15,10 +15,12 @@ const voxTexto = (v: number[]) => v.map((x) => num(x, x % 1 ? 1 : 0)).join(' \u0
 import datos from '~/data/hueso.json'
 import ESQ from '~/data/esqueleto.json'
 import datos3d from '~/data/hueso3d.json'
-import { cambioHueso, filaDeFoco, focoDelInforme, informeEnFecha, nombreHueso, ordenHueso, parejasComparables, BANDA_RUIDO, HUECOS, INFORME, SIN_DIBUJO, type AvisoFoco, type DatosHueso, type DatosHueso3D, type FocoHueso, type FocoHueso3D } from '~/utils/hueso'
+import datosEvo from '~/data/hueso-evolucion.json'
+import { cambioHueso, filaDeFoco, focoDelInforme, informeEnFecha, nombreHueso, ordenHueso, parejasComparables, BANDA_RUIDO, HUECOS, INFORME, SIN_DIBUJO, type AvisoFoco, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo, type FocoHueso, type FocoHueso3D } from '~/utils/hueso'
 
 const d = datos as unknown as DatosHueso
 const d3 = datos3d as unknown as DatosHueso3D
+const dE = datosEvo as unknown as DatosHuesoEvo
 const POS = ESQ.huesos as Record<string, { u: number; v: number }>
 const { locale } = useI18n()
 const L = (es: string, en: string) => (locale.value === 'en' ? en : es)
@@ -121,6 +123,11 @@ const avisosHoy = computed(() => [...new Set(focosAviso.value.flatMap((f) => f.a
 const focosNoFiables = computed(() => ordenados.value.filter((f) => f.no_fiable))
 // el hueso elegido en 3D, con los focos de ESA fecha: cada PET enseña su hueso y sus focos, sin enlazar fechas
 const pieza = computed(() => (elegido.value ? d3.fechas[fecha.value]?.[elegido.value] ?? null : null))
+// la evolución del hueso elegido (todas sus fechas superpuestas sobre el último PET), si la hay y la fecha está en ella
+const evo = computed(() => (elegido.value && dE.huesos[elegido.value] && dE.fechas.includes(fecha.value)
+  ? { datos: dE, pieza: dE.huesos[elegido.value]!, base: '/hueso-3d/evo/' } : null))
+// la fecha del visor es la de la página: moverla en uno mueve la otra
+const momentoEvo = computed({ get: () => Math.max(0, dE.fechas.indexOf(fecha.value)), set: (i: number) => { const k = fechas.indexOf(dE.fechas[i]!); if (k >= 0) dia.value = k } })
 const foco = ref<number | null>(null)
 watch([elegido, fecha], () => { foco.value = null })
 // el foco abierto: el de la lista del 3D, con su fila de hueso.json (de ahí salen todas sus cifras)
@@ -289,12 +296,15 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
             <dd v-for="a in focoAbierto.fila.aviso ?? []" :key="a" class="hue__motivo">{{ textoAviso(a, focoAbierto.fila) }}</dd>
           </dl>
         </section>
-        <div v-if="pieza" class="hue__3d">
+        <div v-if="pieza || evo" class="hue__3d">
           <div class="hue__lienzo">
-            <HuesoSolo :key="`${fecha}-${ficha.h}`" v-model="foco" base="/hueso-3d/" :pieza="pieza" :cifras="cifrasPieza" :rampa="cuerpo?.escala_corte"
-              :alt="L(`${nombreHueso(ficha.h, locale)} en 3D con ${pieza.focos.length} ${pieza.focos.length === 1 ? 'foco' : 'focos'} del PET del ${larga(fecha)}`, `${nombreHueso(ficha.h, locale)} in 3D with ${pieza.focos.length} ${pieza.focos.length === 1 ? 'focus' : 'foci'} from the PET of ${larga(fecha)}`)" />
+            <HuesoSolo :key="evo ? `evo-${ficha.h}` : `${fecha}-${ficha.h}`" v-model="foco" v-model:momento="momentoEvo" base="/hueso-3d/" :pieza="pieza" :evo="evo" :fecha-texto="corta"
+              :cifras="cifrasPieza" :rampa="cuerpo?.escala_corte ?? Object.values(d3.cuerpos)[0]?.escala_corte"
+              :alt="evo ? L(`${nombreHueso(ficha.h, locale)} en 3D: sus ${dE.fechas.length} PET superpuestos, ahora el del ${larga(fecha)}, con ${pieza?.focos.length ?? 0} ${(pieza?.focos.length ?? 0) === 1 ? 'foco' : 'focos'} medidos ese día`, `${nombreHueso(ficha.h, locale)} in 3D: its ${dE.fechas.length} PETs overlaid, now the one of ${larga(fecha)}, with ${pieza?.focos.length ?? 0} ${(pieza?.focos.length ?? 0) === 1 ? 'focus' : 'foci'} measured that day`)
+                : L(`${nombreHueso(ficha.h, locale)} en 3D con ${pieza!.focos.length} ${pieza!.focos.length === 1 ? 'foco' : 'focos'} del PET del ${larga(fecha)}`, `${nombreHueso(ficha.h, locale)} in 3D with ${pieza!.focos.length} ${pieza!.focos.length === 1 ? 'focus' : 'foci'} from the PET of ${larga(fecha)}`)" />
           </div>
-          <ol class="hue__filas hue__suyos" :aria-label="L('Focos de este hueso', 'Foci in this bone')">
+          <p v-if="evo" class="hue__nota">{{ L(`Las ${dE.fechas.length} fechas van superpuestas sobre el hueso del PET del ${corta(dE.fechas[dE.fechas.length - 1]!)} (cada una se encaja sobre él moviéndola sin deformarla), así que al cambiar de fecha el hueso se queda quieto y cambia lo que pasa dentro: el color y la zona medida se transforman poco a poco. Para que el tamaño se pueda comparar, la zona medida del 3D usa el mismo umbral en todas las fechas, el más alto de los ${dE.fechas.length} días (SUV ${num(dE.umbral_comun)}); por eso puede salir algo más pequeña que los ml de la lista, que son los de su propio día. En «Captación FDG» y «Densidad del TC», cada punto de la superficie lleva el valor más alto del PET y la densidad media del TC en sus primeros ${num(dE.pinta.prof_mm, 0)} mm hacia dentro, solo dentro de este hueso; donde no hay dato, gris azulado. Entre fechas de equipos distintos (línea discontinua en la barra) ni el color ni el tamaño se comparan.`, `The ${dE.fechas.length} dates are overlaid on the bone from the ${corta(dE.fechas[dE.fechas.length - 1]!)} PET (each is fitted onto it by moving it without deforming it), so when the date changes the bone stays still and what is inside changes: the colour and the measured zone transform gradually. So that size can be compared, the 3D measured zone uses the same threshold on every date, the highest of the ${dE.fechas.length} days (SUV ${num(dE.umbral_comun)}); that is why it may look somewhat smaller than the ml in the list, which belong to their own day. In “FDG uptake” and “CT density”, each point of the surface carries the highest PET value and the mean CT density in its first ${num(dE.pinta.prof_mm, 0)} mm inwards, only inside this bone; where there is no data, bluish grey. Between dates from different scanners (dashed line on the bar) neither colour nor size is compared.`) }}</p>
+          <ol v-if="pieza" class="hue__filas hue__suyos" :aria-label="L('Focos de este hueso', 'Foci in this bone')">
             <li v-for="(f, i) in pieza.focos" :key="i">
               <button type="button" class="hue__fila hue__fila--tabla" :aria-pressed="foco === i" @click="foco = foco === i ? null : i">
                 <span class="hue__nombre">{{ L('Foco', 'Focus') }} {{ i + 1 }}<small v-if="f.toca?.length">{{ L('toca también', 'also touches') }} {{ f.toca.map((h) => nombreHueso(h, locale)).join(', ') }}</small><small>{{ formaTexto(f, pieza) }}</small><small v-if="avisoDe3D(f).length" class="hue__conmotivo">{{ L('con aviso, en la lista de focos', 'with a note, in the foci list') }}</small></span>
@@ -302,7 +312,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
               </button>
             </li>
           </ol>
-          <p class="hue__nota">{{ L(`Hueso y focos medidos sobre su TC y su PET del ${corta(fecha)}. En «Captación FDG» y «Densidad del TC», cada punto de la superficie lleva el valor más alto del PET y la densidad media del TC en sus primeros ${num(pieza.pinta?.prof_mm ?? 10, 0)} mm hacia dentro, solo dentro de este hueso: dice dónde capta, no cuánto ocupa. La zona medida es la parte del hueso que pasa el umbral de ese día, y sus ml son los de esa zona. Se dibuja con contorno suavizado cuando así conserva su volumen (±10 %) y, si no, en los vóxeles de su TC (${voxTexto(pieza.voxel_mm)} mm). Los focos se numeran de nuevo en cada fecha. El hueso se dibuja hasta donde llega la imagen de ese día; donde no llega el PET, el pintado va en gris azulado, «sin dato».`, `Bone and foci measured on her CT and PET of ${corta(fecha)}. In “FDG uptake” and “CT density”, each point of the surface carries the highest PET value and the mean CT density in its first ${num(pieza.pinta?.prof_mm ?? 10, 0)} mm inwards, only inside this bone: it shows where it takes up, not how much it fills. The measured zone is the part of the bone above that day’s threshold, and its ml are that zone’s. It is drawn with a smoothed outline when that keeps its volume (±10%), and otherwise in the voxels of her CT (${voxTexto(pieza.voxel_mm)} mm). Foci are numbered afresh on each date. The bone is drawn as far as that day’s image reaches; where the PET does not reach, the painting is bluish grey, “no data”.`) }}</p>
+          <p v-if="pieza && !evo" class="hue__nota">{{ L(`Hueso y focos medidos sobre su TC y su PET del ${corta(fecha)}. En «Captación FDG» y «Densidad del TC», cada punto de la superficie lleva el valor más alto del PET y la densidad media del TC en sus primeros ${num(pieza.pinta?.prof_mm ?? 10, 0)} mm hacia dentro, solo dentro de este hueso: dice dónde capta, no cuánto ocupa. La zona medida es la parte del hueso que pasa el umbral de ese día, y sus ml son los de esa zona. Se dibuja con contorno suavizado cuando así conserva su volumen (±10 %) y, si no, en los vóxeles de su TC (${voxTexto(pieza.voxel_mm)} mm). Los focos se numeran de nuevo en cada fecha. El hueso se dibuja hasta donde llega la imagen de ese día; donde no llega el PET, el pintado va en gris azulado, «sin dato».`, `Bone and foci measured on her CT and PET of ${corta(fecha)}. In “FDG uptake” and “CT density”, each point of the surface carries the highest PET value and the mean CT density in its first ${num(pieza.pinta?.prof_mm ?? 10, 0)} mm inwards, only inside this bone: it shows where it takes up, not how much it fills. The measured zone is the part of the bone above that day’s threshold, and its ml are that zone’s. It is drawn with a smoothed outline when that keeps its volume (±10%), and otherwise in the voxels of her CT (${voxTexto(pieza.voxel_mm)} mm). Foci are numbered afresh on each date. The bone is drawn as far as that day’s image reaches; where the PET does not reach, the painting is bluish grey, “no data”.`) }}</p>
         </div>
         <p v-else-if="!ficha.no_fiable" class="hue__nota">{{ L(`Este hueso sale en 3D los días con algún foco propio. El ${corta(fecha)} no tiene ninguno medido.`, `This bone shows in 3D on days with a focus of its own. None measured on ${corta(fecha)}.`) }}</p>
         <div class="hue__cajas">
