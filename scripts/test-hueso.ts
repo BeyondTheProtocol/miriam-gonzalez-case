@@ -176,9 +176,10 @@ ok(Object.values(d3.cuerpos).every((c) => JSON.stringify(c.escala_corte) === JSO
   const e: DatosHuesoEvo = JSON.parse(readFileSync('app/data/hueso-evolucion.json', 'utf-8'))
   const T = e.fechas.length, malE: string[] = []
   let pesoE = 0
-  ok(e.version === 1 && JSON.stringify(Object.keys(e).sort()) === '["avisos","comparable","equipos","fechas","huesos","pinta","umbral_comun","version"]', 'la evolución (versión 1) solo trae sus claves')
+  ok(e.version === 1 && JSON.stringify(Object.keys(e).sort()) === '["avisos","comparable","equipos","fechas","huesos","pinta","umbrales","version"]', 'la evolución (versión 1) solo trae sus claves')
   ok(JSON.stringify(e.fechas) === JSON.stringify([...e.fechas].sort()) && e.fechas.every((f) => f in d3.fechas), 'sus fechas van en orden y todas tienen 3D')
   ok(JSON.stringify(e.equipos) === JSON.stringify(e.fechas.map((f) => d.pruebas.find((p) => p.fecha === f)?.grupo)), 'sus grupos de equipo son los de hueso.json')
+  ok(e.umbrales.length === T && e.umbrales.every((u, t) => u === Math.max(...e.umbrales.filter((_, k) => e.equipos[k] === e.equipos[t]))), 'el umbral es común dentro de cada equipo')
   ok(e.comparable.length === T - 1 && e.comparable.every((c, i) => c === (e.equipos[i] === e.equipos[i + 1])), 'un tramo es comparable solo entre fechas del mismo grupo')
   ok(!/"(ml|suvmax|suvpico)"/.test(JSON.stringify(e)), 'la evolución no publica cifras propias: las cifras salen de hueso.json')
   const conFocoAlguna = new Set(Object.values(d3.fechas).flatMap((hs) => Object.keys(hs)))
@@ -207,6 +208,8 @@ ok(Object.values(d3.cuerpos).every((c) => JSON.stringify(c.escala_corte) === JSO
         const n = q.num[t]
         if (n != null) { const f = d.focos[e.fechas[t]!]?.[n - 1]; if (!f || f.hueso !== h || f.no_fiable) malE.push(`${h} pista ${i} ${e.fechas[t]}: la fila ${n} no es un foco suyo`) }
       })
+      // ningún foco se sigue de un equipo a otro: una pista solo se mide en fechas de un mismo grupo
+      if (new Set(q.estado.flatMap((x, t) => (x === 'medida' ? [e.equipos[t]] : []))).size > 1) malE.push(`${h} pista ${i}: cruza de un equipo a otro`)
       if (q.centros.some((c) => c.some((x, k) => Math.abs(x) > p.tamano_mm[k]! / 2 + 15))) malE.push(`${h} pista ${i}: un centro cae lejos del hueso`)
     }
   }

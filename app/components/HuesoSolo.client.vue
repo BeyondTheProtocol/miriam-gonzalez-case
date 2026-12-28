@@ -43,6 +43,7 @@ const L = (es: string, en: string) => (locale.value === 'en' ? en : es)
 
 const host = ref<HTMLDivElement | null>(null)
 const ficha = ref<HTMLDivElement | null>(null)
+const arriba = ref<HTMLDivElement | null>(null)
 const cargando = ref(true)
 const fallo = ref(false)
 const debajo = ref<number | null>(null)
@@ -229,7 +230,9 @@ function coloca() {
   const borde = p.clone().add(new THREE.Vector3(0, m.geometry.boundingSphere!.radius, 0).applyQuaternion(camara.quaternion)).project(camara)
   p.project(camara)
   const px = (p.x + 1) / 2 * w, x = Math.min(w - el.offsetWidth / 2 - 4, Math.max(el.offsetWidth / 2 + 4, px)), y = (1 - p.y) / 2 * h, r = Math.abs(borde.y - p.y) / 2 * h
-  const cabe = y - r - 10 - el.offsetHeight > 0
+  // la ficha nunca sube por encima de la barra de arriba: taparía la fecha y la vista elegidas (comité de diseño, 28-dic-26)
+  const techo = arriba.value && getComputedStyle(arriba.value).position === 'absolute' ? arriba.value.offsetTop + arriba.value.offsetHeight + 8 : 0
+  const cabe = y - r - 10 - el.offsetHeight > techo
   el.style.transform = `translate(${x}px, ${cabe ? y - r - 10 : Math.min(h - el.offsetHeight, y + r + 10)}px) translate(-50%, ${cabe ? '-100%' : '0'})`
   // el pico señala el foco aunque la ficha se haya corrido para caber
   el.style.setProperty('--pico', `${Math.max(-el.offsetWidth / 2 + 10, Math.min(el.offsetWidth / 2 - 10, px - x))}px`); el.dataset.abajo = cabe ? '' : '1'
@@ -483,9 +486,15 @@ async function init() {
     const ahora = performance.now(), dt = Math.min(0.1, (ahora - antes) / 1000); antes = ahora
     if (!enVista) return
     if (EVO.value && vivo !== momento.value) {
-      // como el hígado: pasa por las fechas de en medio, ~1,25 s por tramo; con movimiento reducido, de golpe
+      // como el hígado: pasa por las fechas de en medio, ~1,25 s por tramo; con movimiento reducido, de golpe.
+      // Un tramo entre equipos distintos no se interpola: se salta con un fundido (un morfado ahí dibujaría un cambio
+      // que es del equipo y no del hueso; comité médico, 28-dic-26)
+      const sube = momento.value > vivo, de = sube ? Math.floor(vivo) : Math.ceil(vivo) - 1
       const paso = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 9 : dt * 0.8
-      vivo = Math.abs(momento.value - vivo) <= paso ? momento.value : vivo + Math.sign(momento.value - vivo) * paso
+      if (de >= 0 && de < nFechas.value - 1 && !EVO.value.datos.comparable[de] && Number.isInteger(vivo)) {
+        vivo = sube ? de + 1 : de
+        renderer?.domElement.animate([{ opacity: 0.15 }, { opacity: 1 }], 350)
+      } else vivo = Math.abs(momento.value - vivo) <= paso ? momento.value : vivo + Math.sign(momento.value - vivo) * paso
       situa(); pintaEleccion()
       if (vivo === momento.value) quieta.value = true
     }
@@ -533,7 +542,7 @@ onBeforeUnmount(() => {
       <div ref="host" class="hs3__lienzo" role="application" tabindex="0" :aria-roledescription="L('modelo 3D', '3D model')" :aria-label="alt" :aria-describedby="idAyuda" @pointerdown="baja" @pointerup="sube" @pointermove="pasa" @pointerleave="sale" @keydown="tecla" />
       <p :id="idAyuda" class="hs3__ayuda">{{ L('Flechas: girar. + y -: acercar y alejar. Intro: foco siguiente. Mayús + Intro: foco anterior. Escape: hueso entero.', 'Arrow keys: rotate. + and -: zoom in and out. Enter: next focus. Shift + Enter: previous focus. Escape: whole bone.') }}</p>
       <div v-if="info" ref="ficha" class="hs3__ficha" aria-hidden="true"><b>{{ info.titulo }}</b><span>{{ info.dato }}</span></div>
-      <div v-if="!cargando && (hayPinta || EVO)" class="hs3__arriba">
+      <div v-if="!cargando && (hayPinta || EVO)" ref="arriba" class="hs3__arriba">
         <div v-if="hayPinta" class="hs3__capas" role="group" :aria-label="L('Qué se ve', 'What is shown')">
           <button v-for="o in opciones" :key="o.v" type="button" :aria-pressed="vista === o.v" @click="vista = o.v">{{ o.t }}</button>
         </div>
@@ -541,10 +550,11 @@ onBeforeUnmount(() => {
           <template v-for="x in fechasEvo" :key="x.i">
             <span v-if="x.corte" class="hs3__corte" aria-hidden="true" :title="L('Equipo distinto: no comparable', 'Different scanner: not comparable')"><svg width="10" height="28" viewBox="0 0 10 28" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"><path d="M5 1v26" /></svg></span>
             <button type="button" role="radio" :data-fecha="x.i" :aria-checked="momento === x.i" :tabindex="momento === x.i ? 0 : -1"
-              :aria-label="x.corte ? `${x.t}, ${L('equipo distinto al de la fecha anterior', 'different scanner from the previous date')}` : x.t"
-              :class="{ 'hs3__suelta': x.suelta }" @click="momento = x.i">{{ x.t }}</button>
+              :aria-label="[x.t, x.corte ? L('equipo distinto al de la fecha anterior', 'different scanner from the previous date') : '', x.suelta ? L('sin superponer', 'not overlaid') : ''].filter(Boolean).join(', ')"
+              :class="{ 'hs3__suelta': x.suelta }" @click="momento = x.i">{{ x.t }}<span v-if="x.suelta" class="hs3__sinsup" aria-hidden="true">{{ L(' · sin superponer', ' · not overlaid') }}</span></button>
           </template>
         </div>
+        <p v-if="EVO && fechasEvo.some((x) => x.corte)" class="hs3__leyfechas"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"><path d="M5 1v12" /></svg>{{ L('equipo distinto: no se compara', 'different scanner: not compared') }}</p>
         <p v-if="EVO && avisoFecha" class="hs3__avisofecha">{{ avisoFecha }}</p>
       </div>
       <div v-if="!cargando && leyenda" class="hs3__ley">
@@ -573,6 +583,12 @@ onBeforeUnmount(() => {
 .hs3__fallo { display: grid; place-items: center; height: 100%; margin: 0; padding: var(--sp-24); text-align: center; }
 /* en móvil el bocadillo tapaba los botones de capas, y la tarjeta del foco ya da sus cifras (comité de diseño, 27-dic-26) */
 @media (max-width: 639.98px) { .hs3__ficha { display: none !important; } }
+/* en el móvil las vistas, las fechas y el aviso van encima del lienzo y no sobre él: tapaban medio hueso (comité de diseño, 28-dic-26) */
+@media (max-width: 639.98px) {
+  .hs3 { display: flex; flex-direction: column; }
+  .hs3 .hs3__arriba { position: static; order: -1; max-width: none; padding: var(--sp-8); }
+  .hs3__lienzo { position: relative; inset: auto; flex: none; height: min(22rem, 52vh); }
+}
 .hs3__ficha { position: absolute; left: 0; top: 0; visibility: hidden; display: grid; gap: 2px; max-width: 18rem; padding: var(--sp-8) var(--sp-12); border-radius: var(--radius-btn); background: var(--escena-texto); color: var(--escena-fondo); font: 400 var(--texto-xs) / 1.35 var(--font-body); font-variant-numeric: tabular-nums; pointer-events: none; z-index: 2; box-shadow: 0 0 0 1px var(--escena-fondo), 0 4px 12px color-mix(in srgb, var(--escena-fondo) 60%, transparent); }
 .hs3__ficha::after { content: ''; position: absolute; left: calc(50% + var(--pico, 0px)); top: 100%; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--escena-texto); }
 .hs3__ficha[data-abajo='1']::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--escena-texto); }
@@ -585,8 +601,10 @@ onBeforeUnmount(() => {
 /* la fecha, debajo de qué se ve: misma familia de botón, más fina, y la elegida llena */
 .hs3 .hs3__fechas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
 .hs3 .hs3__fechas button { min-height: var(--control-min); padding: 0 var(--sp-8); border: 1px solid color-mix(in srgb, var(--escena-texto) 55%, transparent); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--escena-fondo) 88%, transparent); color: var(--escena-texto); font: 400 var(--texto-xs) / 1.2 var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer; }
-.hs3 .hs3__fechas button[aria-checked="true"] { border-color: var(--escena-texto); background: var(--escena-texto); color: var(--escena-fondo); font-weight: 600; }
-.hs3 .hs3__fechas button.hs3__suelta { border-style: dashed; }
+/* la fecha elegida, con borde grueso y sin relleno: no se confunde con la vista elegida, que va llena */
+.hs3 .hs3__fechas button[aria-checked="true"] { border: 2px solid var(--escena-texto); font-weight: 700; }
+.hs3__sinsup { font-weight: 400; opacity: 0.8; }
+.hs3__leyfechas { display: flex; align-items: center; gap: var(--sp-4); margin: 0; color: var(--escena-texto); font-size: var(--texto-xs); }
 .hs3 .hs3__fechas button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
 /* entre dos fechas de equipo distinto, una línea discontinua: el tramo no se compara */
 .hs3__corte { display: grid; place-items: center; color: var(--escena-texto); }
