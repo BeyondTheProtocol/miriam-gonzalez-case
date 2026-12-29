@@ -63,12 +63,12 @@ const pct1 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).to
 
 <template>
   <section class="ht" aria-labelledby="ht-titulo">
-    <h2 id="ht-titulo" class="ht__titulo">{{ L(`Hueso con el tratamiento actual (desde el ${corta(TRATAMIENTO_NUEVO.inicio)})`, `Bone on the current treatment (since ${corta(TRATAMIENTO_NUEVO.inicio)})`) }}</h2>
+    <h2 id="ht-titulo" class="ht__titulo">{{ L('Hueso con el tratamiento actual', 'Bone on the current treatment') }}</h2>
     <p>{{ L('Qué pruebas hay de antes y de después de empezarlo, cuáles se pueden comparar y qué se ve en las que sí. Es medida sobre la imagen; la lectura clínica es de sus médicos.', 'Which scans exist from before and after it started, which can be compared, and what the comparable ones show. These are measurements on the image; the clinical reading belongs to her doctors.') }}</p>
 
     <div class="ht__tablabox">
       <table class="ht__tabla">
-        <caption class="ht__rotulo">{{ L('Pruebas de hueso de antes y de después', 'Bone scans before and after') }}</caption>
+        <caption class="ht__rotulo">{{ L(`Pruebas de hueso de antes y de después del ${corta(TRATAMIENTO_NUEVO.inicio)}, cuando empezó el tratamiento actual`, `Bone scans before and after ${corta(TRATAMIENTO_NUEVO.inicio)}, when the current treatment started`) }}</caption>
         <thead><tr><th scope="col">{{ L('Prueba', 'Scan') }}</th><th scope="col">{{ L('Antes', 'Before') }}</th><th scope="col">{{ L('Después', 'After') }}</th><th scope="col">{{ L('¿Se comparan?', 'Comparable?') }}</th></tr></thead>
         <tbody>
           <tr v-for="p in PRUEBAS_TRATAMIENTO" :key="p.id">
