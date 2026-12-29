@@ -279,12 +279,18 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
   {
     const ev: DatosHuesoEvo = JSON.parse(readFileSync('app/data/hueso-evolucion.json', 'utf-8'))
     const f = parejasFocos(d, ev, antes, ultimoPet)!
+    const compF = readFileSync('app/components/HuesoTratamiento.vue', 'utf-8')
     ok(f != null && f.parejas.length > 0, 'foco a foco: hay parejas entre los dos PET del mismo equipo')
     ok(f.parejas.every((x) => d.focos[antes]![x.num[0] - 1]!.hueso === x.hueso && d.focos[ultimoPet]![x.num[1] - 1]!.hueso === x.hueso), 'foco a foco: cada número es un foco de ese hueso en su fecha')
     ok(f.parejas.every((x) => !d.huesos[x.hueso]!.no_fiable), 'foco a foco: nunca un hueso no fiable')
     ok(new Set(f.parejas.map((x) => x.num.join('-'))).size === f.parejas.length, 'foco a foco: ninguna pareja repetida')
-    ok(f.baja + f.igual + f.sube + f.discordante === f.parejas.length && Number.isInteger(f.soloAntes) && Number.isInteger(f.soloDespues), 'foco a foco: el recuento cuadra')
+    ok(f.baja + f.baja_debil + f.igual + f.sube + f.sube_debil + f.discordante === f.parejas.length && Number.isInteger(f.soloAntes) && Number.isInteger(f.soloDespues), 'foco a foco: el recuento cuadra')
     ok(f.parejas.filter((x) => x.sentido === 'igual').every((x) => x.pctMax >= BANDA_RUIDO.baja && x.pctMax <= BANDA_RUIDO.sube), '«sin cambio medible» foco a foco exige el máximo dentro de su banda')
+    ok(f.parejas.every((x) => (x.sentido !== 'sube' && x.sentido !== 'baja') || (!x.pequeno && !x.vecino)), 'foco a foco: «con claridad» nunca lleva marca')
+    ok(f.parejas.filter((x) => x.sentido === 'sube' || x.sentido === 'baja').every((x) => Math.abs(x.pctMax) >= 28 || Math.abs(x.pctPico) >= 30), 'foco a foco: «con claridad» pasa un criterio de consenso')
+    ok(f.parejas.every((x) => x.pequeno === (Math.min(...x.ml) < 1)), 'foco a foco: la marca de foco pequeño vale igual en las dos fechas')
+    ok(/Cambio automático, sin validar\. No valora cómo va el tratamiento\./.test(compF), 'foco a foco: lleva el aviso de que no es una valoración')
+    ok(!/(?<![.\w])(nuevos?|desaparec\w*|resuelt\w*|cambio real|significativ\w*)(?![\w:])/i.test(compF.replace(/<style[\s\S]*$/, '').replace(/\/\*\*[\s\S]*?\*\//g, '')), 'foco a foco: sin «nuevo», «desaparecido», «resuelto» ni «cambio real»')
     ok(parejasFocos(d, ev, '2026-09-08', ultimoPet) === null, 'foco a foco: entre equipos distintos no se empareja')
   }
   const comp = readFileSync('app/components/HuesoTratamiento.vue', 'utf-8')
