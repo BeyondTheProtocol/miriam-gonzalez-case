@@ -9,9 +9,9 @@
  * densidad suba puede ser hueso que se repara (Du 2007, PMID 17592153), el ácido zoledrónico (PMID 17912514) o el flare de las
  * primeras semanas (PMID 41079074).
  */
-import { BANDA_PICO, BANDA_RUIDO, nombreHueso, PRUEBAS_TRATAMIENTO, recuentoCaptacion, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso } from '~/utils/hueso'
+import { BANDA_PICO, BANDA_RUIDO, nombreHueso, PRUEBAS_TRATAMIENTO, parejasFocos, recuentoCaptacion, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso, type DatosHuesoEvo } from '~/utils/hueso'
 
-const props = defineProps<{ d: DatosHueso; dens: DatosDensidad | null; antesPet: string | null }>()
+const props = defineProps<{ d: DatosHueso; dens: DatosDensidad | null; evo: DatosHuesoEvo; antesPet: string | null }>()
 const { locale } = useI18n()
 const L = (es: string, en: string) => (locale.value === 'en' ? en : es)
 const corta = (f: string) => new Date(f + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(' ', '\u00a0')
@@ -42,7 +42,15 @@ const SENT: Record<string, [string, string]> = {
 }
 const ultimo = computed(() => props.d.pruebas.map((p) => p.fecha).sort().at(-1)!)
 const capt = computed(() => (props.antesPet ? recuentoCaptacion(props.d, props.antesPet, ultimo.value) : null))
+const num1 = (v: number) => v.toLocaleString(locale.value, { maximumFractionDigits: 1 })
 const num2 = (v: number) => v.toLocaleString(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const ff = computed(() => (props.antesPet ? parejasFocos(props.d, props.evo, props.antesPet, ultimo.value) : null))
+const SENTF: Record<string, [string, string]> = {
+  baja: ['capta menos', 'takes up less'],
+  igual: ['sin cambio medible', 'no measurable change'],
+  sube: ['capta más', 'takes up more'],
+  discordante: ['las dos medidas no coinciden', 'the two measures disagree'],
+}
 const SENTC: Record<string, [string, string]> = {
   igual: ['sin cambio medible', 'no measurable change'],
   discordante: ['las dos medidas no coinciden', 'the two measures disagree'],
@@ -102,6 +110,18 @@ const pct1 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).to
           <li v-for="x in capt.huesos" :key="x.hueso">{{ nombreHueso(x.hueso, locale) }}: {{ L('máximo', 'max') }} {{ num2(x.max[0]) }} → {{ num2(x.max[1]) }}<template v-if="x.pctMax != null"> ({{ pct1(x.pctMax) }} %)</template> · {{ L('pico', 'peak') }} {{ num2(x.pico[0]) }} → {{ num2(x.pico[1]) }}<template v-if="x.pctPico != null"> ({{ pct1(x.pctPico) }} %)</template><span v-if="x.sentido !== 'baja' && x.sentido !== 'sube'"> · {{ L(...SENTC[x.sentido]!) }}</span></li>
         </ul>
       </details>
+      <template v-if="ff && ff.parejas.length">
+        <p class="ht__rotulo ht__rotulo--sub">{{ L('Foco a foco: el mismo sitio del hueso en las dos fechas', 'Focus by focus: the same spot of the bone on both dates') }}</p>
+        <p class="ht__recuento"><b>{{ ff.parejas.length }}</b> {{ L('focos se ven en las dos fechas', 'foci are seen on both dates') }}: <b>{{ ff.baja }}</b> {{ L('captan menos', 'take up less') }} · <b>{{ ff.igual }}</b> {{ L('sin cambio medible', 'no measurable change') }} · <b>{{ ff.sube }}</b> {{ L('captan más', 'take up more') }} · <b>{{ ff.discordante }}</b> {{ L('con las dos medidas en desacuerdo', 'where the two measures disagree') }}</p>
+        <p class="ht__recuento">{{ L(`${ff.soloAntes} focos del ${corta(antesPet)} (${num1(ff.mlSoloAntes)} ml) no pasan el umbral el ${corta(ultimo)} · ${ff.soloDespues} focos del ${corta(ultimo)} (${num1(ff.mlSoloDespues)} ml) no lo pasaban el ${corta(antesPet)}`, `${ff.soloAntes} foci from ${corta(antesPet)} (${num1(ff.mlSoloAntes)} ml) do not reach the threshold on ${corta(ultimo)} · ${ff.soloDespues} foci from ${corta(ultimo)} (${num1(ff.mlSoloDespues)} ml) did not reach it on ${corta(antesPet)}`) }}</p>
+        <p class="ht__nota">{{ L('Un foco de una fecha se empareja con el de la otra cuando, con los dos PET superpuestos sobre el mismo hueso, ocupan el mismo sitio. Cada pareja se mira con las dos medidas y sus bandas, como arriba. Que un foco no pase el umbral en la otra fecha no quiere decir que allí no quede nada. Un foco de menos de 1 ml no llena el centímetro cúbico del pico y su cifra se queda corta; en esos, el porcentaje pesa menos. El hueso entero puede decir otra cosa que sus focos: su máximo de una fecha puede estar en un sitio y el de la otra, en otro.', 'A focus on one date is paired with one on the other when, with both PETs overlaid on the same bone, they occupy the same spot. Each pair is read with both measures and their bands, as above. A focus not reaching the threshold on the other date does not mean nothing is left there. A focus under 1 ml does not fill the peak’s cubic centimetre and its figure falls short; for those, the percentage carries less weight. The whole bone can say something different from its foci: its maximum on one date can be in one place and on the other date, elsewhere.') }}</p>
+        <details class="ht__como">
+          <summary>{{ L('Foco a foco', 'Focus by focus') }}</summary>
+          <ul class="ht__lista">
+            <li v-for="x in ff.parejas" :key="x.num.join('-')">{{ nombreHueso(x.hueso, locale) }}, n.º {{ x.num[0] }} → {{ x.num[1] }}: {{ L('máximo', 'max') }} {{ num2(x.max[0]) }} → {{ num2(x.max[1]) }} ({{ pct1(x.pctMax) }} %) · {{ L('pico', 'peak') }} {{ num2(x.pico[0]) }} → {{ num2(x.pico[1]) }} ({{ pct1(x.pctPico) }} %) · {{ num1(x.ml[0]) }} → {{ num1(x.ml[1]) }} ml · {{ L(...SENTF[x.sentido]!) }}<template v-if="Math.min(...x.ml) < 1"> · {{ L('foco de menos de 1 ml: el pico, que promedia 1 cm³, se queda corto', 'focus under 1 ml: the peak, which averages 1 cm³, falls short') }}</template></li>
+          </ul>
+        </details>
+      </template>
     </div>
   </section>
 </template>
@@ -117,6 +137,7 @@ const pct1 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).to
 .ht .ht__aviso { padding-left: var(--sp-8); border-left: 3px solid currentColor; }
 .ht__como summary { display: inline-flex; align-items: center; min-height: var(--control-min); cursor: pointer; text-decoration: underline; text-underline-offset: 0.25em; }
 .ht__como summary:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
+.ht__rotulo--sub { margin-top: var(--sp-16); }
 .ht__lista { margin: 0; padding-left: var(--sp-16); font-variant-numeric: tabular-nums; }
 .ht__tablabox { overflow-x: auto; }
 .ht__tabla { width: 100%; border-collapse: collapse; font-size: var(--texto-xs); }

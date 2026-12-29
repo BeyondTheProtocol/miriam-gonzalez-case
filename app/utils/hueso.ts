@@ -246,3 +246,42 @@ export function recuentoCaptacion(d: DatosHueso, de: string, a: string) {
   const ml = (f: string) => Math.round(focos(f).reduce((s, x) => s + (x.ml ?? 0), 0))
   return { ...r, focos: [focos(de).length, focos(a).length] as [number, number], ml: [ml(de), ml(a)] as [number, number] }
 }
+
+export interface ParejaFoco { hueso: string; num: [number, number]; max: [number, number]; pico: [number, number]; ml: [number, number]; pctMax: number; pctPico: number; sentido: 'baja' | 'igual' | 'sube' | 'discordante' }
+
+/** Foco a foco entre dos PET del mismo equipo (29-dic-2026, Miriam: «Sí, foco a foco»): las pistas de hueso-evolucion.json que
+ *  tienen foco medido en las dos fechas (el mismo sitio del hueso, con registro válido en las dos), cada una por SUVmax y SUVpico
+ *  con su banda, como en `recuentoCaptacion`. Los focos de una fecha sin pareja en la otra se cuentan aparte: los de antes no pasan
+ *  el umbral en la de después (no quiere decir que no quede nada), y los de después no lo pasaban antes. Las cifras salen solo de
+ *  hueso.json, por el número de la pista. Nunca un hueso no fiable ni entre equipos. */
+export function parejasFocos(d: DatosHueso, e: DatosHuesoEvo, de: string, a: string) {
+  const i = e.fechas.indexOf(de), j = e.fechas.indexOf(a)
+  if (i < 0 || j < 0 || e.equipos[i] !== e.equipos[j]) return null
+  const fila = (f: string, n: number, h: string) => { const x = d.focos[f]?.[n - 1]; return x && x.hueso === h && !x.no_fiable ? x : null }
+  const clase = (pct: number, b: { baja: number; sube: number }) => (pct < b.baja ? 'baja' : pct > b.sube ? 'sube' : 'igual')
+  const parejas: ParejaFoco[] = []
+  const soloAntes = new Set<number>(), soloDespues = new Set<number>(), conPareja = [new Set<number>(), new Set<number>()]
+  for (const [h, p] of Object.entries(e.huesos).sort(([x], [y]) => x.localeCompare(y))) {
+    if (d.huesos[h]?.no_fiable || !p.registro[i]?.valido || !p.registro[j]?.valido) continue
+    for (const q of p.pistas) {
+      const n0 = q.estado[i] === 'medida' ? q.num[i] : null, n1 = q.estado[j] === 'medida' ? q.num[j] : null
+      const x = n0 != null ? fila(de, n0, h) : null, y = n1 != null ? fila(a, n1, h) : null
+      const m0 = x?.suvmax, p0 = x?.suvpico, m1 = y?.suvmax, p1 = y?.suvpico
+      if (x && y && n0 != null && n1 != null && m0 != null && p0 != null && m1 != null && p1 != null && m0 > 0 && p0 > 0) {
+        const pm = (m1 / m0 - 1) * 100, pp = (p1 / p0 - 1) * 100
+        const cm = clase(pm, BANDA_RUIDO), cp = clase(pp, BANDA_PICO)
+        parejas.push({ hueso: h, num: [n0, n1], max: [m0, m1], pico: [p0, p1], ml: [x.ml ?? 0, y.ml ?? 0],
+          pctMax: Math.round(pm), pctPico: Math.round(pp), sentido: cm === cp ? cm : 'discordante' })
+        conPareja[0]!.add(n0); conPareja[1]!.add(n1)
+      } else if (x && n0 != null) soloAntes.add(n0)
+      else if (y && n1 != null) soloDespues.add(n1)
+    }
+  }
+  // un foco del día puede tocar dos pistas (dos zonas de la superficie); si una de ellas tiene pareja, no cuenta como «solo»
+  const antes = [...soloAntes].filter((n) => !conPareja[0]!.has(n)), despues = [...soloDespues].filter((n) => !conPareja[1]!.has(n))
+  const r = { baja: 0, igual: 0, sube: 0, discordante: 0 }
+  for (const x of parejas) r[x.sentido]++
+  return { ...r, parejas, soloAntes: antes.length, soloDespues: despues.length,
+    mlSoloAntes: Math.round(antes.reduce((s, n) => s + (d.focos[de]![n - 1]!.ml ?? 0), 0) * 10) / 10,
+    mlSoloDespues: Math.round(despues.reduce((s, n) => s + (d.focos[a]![n - 1]!.ml ?? 0), 0) * 10) / 10 }
+}

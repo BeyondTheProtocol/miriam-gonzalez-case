@@ -21,7 +21,7 @@
 // Uso:  pnpm test:hueso
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { BANDA_RUIDO, cambioHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, tramoAnimable, PRUEBAS_TRATAMIENTO, recuentoCaptacion, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
+import { BANDA_RUIDO, cambioHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, tramoAnimable, PRUEBAS_TRATAMIENTO, parejasFocos, recuentoCaptacion, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
 
 const d: DatosHueso = JSON.parse(readFileSync('app/data/hueso.json', 'utf-8'))
 const ESQ = JSON.parse(readFileSync('app/data/esqueleto.json', 'utf-8'))
@@ -276,6 +276,17 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
   ok(c.huesos.filter((x) => x.sentido === 'igual').every((x) => cambioHueso(d, x.hueso, antes, ultimoPet)!.dentro), '«sin cambio medible» exige el máximo dentro de su banda')
   ok(c.baja + c.igual + c.sube + c.discordante + c.nuevo === c.huesos.length && c.focos.every(Number.isInteger), 'captación: el recuento cuadra')
   ok(recuentoCaptacion(d, '2026-09-08', ultimoPet) === null, 'captación: entre equipos distintos no se cuenta')
+  {
+    const ev: DatosHuesoEvo = JSON.parse(readFileSync('app/data/hueso-evolucion.json', 'utf-8'))
+    const f = parejasFocos(d, ev, antes, ultimoPet)!
+    ok(f != null && f.parejas.length > 0, 'foco a foco: hay parejas entre los dos PET del mismo equipo')
+    ok(f.parejas.every((x) => d.focos[antes]![x.num[0] - 1]!.hueso === x.hueso && d.focos[ultimoPet]![x.num[1] - 1]!.hueso === x.hueso), 'foco a foco: cada número es un foco de ese hueso en su fecha')
+    ok(f.parejas.every((x) => !d.huesos[x.hueso]!.no_fiable), 'foco a foco: nunca un hueso no fiable')
+    ok(new Set(f.parejas.map((x) => x.num.join('-'))).size === f.parejas.length, 'foco a foco: ninguna pareja repetida')
+    ok(f.baja + f.igual + f.sube + f.discordante === f.parejas.length && Number.isInteger(f.soloAntes) && Number.isInteger(f.soloDespues), 'foco a foco: el recuento cuadra')
+    ok(f.parejas.filter((x) => x.sentido === 'igual').every((x) => x.pctMax >= BANDA_RUIDO.baja && x.pctMax <= BANDA_RUIDO.sube), '«sin cambio medible» foco a foco exige el máximo dentro de su banda')
+    ok(parejasFocos(d, ev, '2026-09-08', ultimoPet) === null, 'foco a foco: entre equipos distintos no se empareja')
+  }
   const comp = readFileSync('app/components/HuesoTratamiento.vue', 'utf-8')
   const texto = comp.replace(/<style[\s\S]*$/, '').replace(/\/\*\*[\s\S]*?\*\//g, '')
   ok(!/\b(respuesta|responde|progresi[oó]n|progresa|mejora|empeora|curaci[oó]n|response|progress|improv|worsen|healing)\b/i.test(texto), 'tratamiento: ningún veredicto en el texto')

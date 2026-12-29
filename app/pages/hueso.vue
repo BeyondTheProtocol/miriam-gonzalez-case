@@ -206,7 +206,7 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
       <p>{{ L('Cuánto trazador capta cada hueso en cada PET, medido sobre la imagen. Solo se comparan las pruebas hechas en el mismo equipo.', 'How much tracer each bone takes up on each PET, measured on the image. Only scans done on the same scanner are compared.') }}</p>
     </header>
 
-    <HuesoTratamiento :d="d" :dens="dD" :antes-pet="antesPet" />
+    <HuesoTratamiento :d="d" :dens="dD" :evo="dE" :antes-pet="antesPet" />
 
     <div class="hue__banda">
       <p class="hue__prueba">{{ L('PET del', 'PET of') }} <b>{{ larga(fecha) }}</b></p>
