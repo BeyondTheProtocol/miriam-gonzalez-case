@@ -1,0 +1,120 @@
+<script setup lang="ts">
+/**
+ * Hueso con el tratamiento nuevo (29-dic-2026, plan aprobado por Miriam: «lo que sea mejor para que yo y el equipo médico podamos
+ * responder cómo está yendo el tratamiento nuevo»). Tres cosas, en el orden en que pesan (comité médico, 29-dic):
+ *   1. qué pruebas hay de antes y de después del 7 oct, y si cada par se puede comparar (cabeceras DICOM, verificado);
+ *   2. la densidad de cada foco entre los dos TC del mismo equipo, kVp y reconstrucción, frente a su hueso de alrededor;
+ *   3. la captación entre PET de equipos distintos, solo como contexto y con su banda ancha.
+ * Las 4 lesiones del informe oct→dic van en su bloque de la página. Nada aquí dice respuesta ni progresión: en hueso, que la
+ * densidad suba puede ser hueso que se repara (Du 2007, PMID 17592153), el ácido zoledrónico (PMID 17912514) o el flare de las
+ * primeras semanas (PMID 41079074).
+ */
+import { BANDA_ENTRE_EQUIPOS, nombreHueso, PRUEBAS_TRATAMIENTO, recuentoCaptacionEntreEquipos, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso } from '~/utils/hueso'
+
+const props = defineProps<{ d: DatosHueso; dens: DatosDensidad | null; antesPet: string | null }>()
+const { locale } = useI18n()
+const L = (es: string, en: string) => (locale.value === 'en' ? en : es)
+const corta = (f: string) => new Date(f + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(' ', '\u00a0')
+const conSigno = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toLocaleString(locale.value)}`
+
+const PRUEBA: Record<string, [string, string]> = {
+  tc: ['TC diagnóstico', 'Diagnostic CT'],
+  rm: ['RM de columna', 'Spine MRI'],
+  pet: ['PET (captación)', 'PET (uptake)'],
+  tcpet: ['TC del PET (densidad)', 'PET’s CT (density)'],
+  gamma: ['Gammagrafía ósea', 'Bone scan'],
+}
+const PAR: Record<string, [string, string]> = {
+  medido: ['Mismo equipo y mismos ajustes: medido abajo', 'Same scanner and settings: measured below'],
+  lectura: ['Mismo equipo: lo compara el radiólogo en su informe', 'Same scanner: the radiologist compares them in the report'],
+  falta_imagen: ['Mismo equipo, pero de octubre solo tenemos el informe; con sus imágenes se podría medir', 'Same scanner, but for October we only have the report; its images would let us measure it'],
+  no: ['Cambia el voltaje del TC: la densidad no se compara', 'The CT voltage changes: density is not compared'],
+  sin_pareja: ['Sin prueba igual después', 'No matching scan afterwards'],
+}
+
+const rec = computed(() => (props.dens ? recuentoDensidad(props.dens) : null))
+const lista = computed(() => (props.dens ? props.dens.focos.filter((f) => !f.fuera_de_campo && !f.registro_no_fiable).map((f) => ({ ...f, s: sentidoDensidad(f, props.dens!.banda_hu) })) : []))
+const fuera = computed(() => (props.dens ? props.dens.focos.filter((f) => f.fuera_de_campo).length : 0))
+const sinReg = computed(() => (props.dens ? props.dens.focos.filter((f) => f.registro_no_fiable) : []))
+const SENT: Record<string, [string, string]> = {
+  mas: ['más denso que antes frente a su hueso', 'denser than before relative to its bone'],
+  igual: ['parecido', 'similar'],
+  menos: ['menos denso que antes frente a su hueso', 'less dense than before relative to its bone'],
+}
+const ultimo = computed(() => props.d.pruebas.map((p) => p.fecha).sort().at(-1)!)
+const capt = computed(() => (props.antesPet ? recuentoCaptacionEntreEquipos(props.d, props.antesPet, ultimo.value) : null))
+</script>
+
+<template>
+  <section class="ht" aria-labelledby="ht-titulo">
+    <h2 id="ht-titulo" class="ht__titulo">{{ L(`Hueso con el tratamiento actual (desde el ${corta(TRATAMIENTO_NUEVO.inicio)})`, `Bone on the current treatment (since ${corta(TRATAMIENTO_NUEVO.inicio)})`) }}</h2>
+    <p>{{ L('Qué pruebas hay de antes y de después de empezarlo, cuáles se pueden comparar y qué se ve en las que sí. Es medida sobre la imagen; la lectura clínica es de sus médicos.', 'Which scans exist from before and after it started, which can be compared, and what the comparable ones show. These are measurements on the image; the clinical reading belongs to her doctors.') }}</p>
+
+    <div class="ht__tablabox">
+      <table class="ht__tabla">
+        <caption class="ht__rotulo">{{ L('Pruebas de hueso de antes y de después', 'Bone scans before and after') }}</caption>
+        <thead><tr><th scope="col">{{ L('Prueba', 'Scan') }}</th><th scope="col">{{ L('Antes', 'Before') }}</th><th scope="col">{{ L('Después', 'After') }}</th><th scope="col">{{ L('¿Se comparan?', 'Comparable?') }}</th></tr></thead>
+        <tbody>
+          <tr v-for="p in PRUEBAS_TRATAMIENTO" :key="p.id">
+            <th scope="row">{{ L(...PRUEBA[p.id]!) }}</th>
+            <td :data-l="L('Antes', 'Before')">{{ p.antes ? corta(p.antes) : '—' }}</td>
+            <td :data-l="L('Después', 'After')">{{ p.despues ? corta(p.despues) : '—' }}</td>
+            <td class="ht__par">{{ L(...PAR[p.par]!) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div v-if="dens && rec" class="ht__bloque">
+      <p class="ht__rotulo">{{ L(`Densidad de cada foco · TC del ${corta(dens.fechas[0])} y del ${corta(dens.fechas[1])}, mismo equipo`, `Density of each focus · CTs of ${corta(dens.fechas[0])} and ${corta(dens.fechas[1])}, same scanner`) }}</p>
+      <p v-if="dens.banda_hu != null" class="ht__recuento">
+        <b>{{ rec.mas }}</b> {{ L('más densos', 'denser') }} · <b>{{ rec.igual }}</b> {{ L('parecidos', 'similar') }} · <b>{{ rec.menos }}</b> {{ L('menos densos', 'less dense') }}
+        <span v-if="fuera"> · {{ L(`${fuera} fuera del campo del TC`, `${fuera} outside the CT’s field`) }}</span>
+        <span v-if="sinReg.length"> · {{ L(`${sinReg.length} sin medir porque su hueso no se pudo alinear bien entre pruebas (${[...new Set(sinReg.map((f) => nombreHueso(f.hueso, locale)))].join(', ')})`, `${sinReg.length} not measured because their bone could not be aligned well between scans (${[...new Set(sinReg.map((f) => nombreHueso(f.hueso, locale)))].join(', ')})`) }}</span>
+      </p>
+      <p v-if="dens.cambio_global_hu != null" class="ht__global">{{ L(`El hueso sin focos también cambia: en la mediana de ${dens.n_huesos_global} huesos, ${conSigno(dens.cambio_global_hu)} HU de un TC a otro. El contraste y la calibración del TC son parecidos en las dos fechas, así que no lo explican. Por eso cada foco se mide frente a su hueso de alrededor.`, `Bone without foci changes too: the median of ${dens.n_huesos_global} bones moves ${conSigno(dens.cambio_global_hu)} HU from one CT to the other. Contrast and CT calibration are similar on both dates, so they don't explain it. That is why each focus is measured against the bone around it.`) }}</p>
+      <p class="ht__nota">{{ L(`Cada foco del PET del ${corta(dens.fechas[1])} se mide en la misma zona en los dos TC, frente al hueso de su alrededor del mismo día. «Parecido» es un cambio dentro de ±${dens.banda_hu ?? '—'} HU: lo que cambian, medidas igual, ${dens.n_huesos_banda} zonas del mismo tamaño en hueso sin focos. Es una medida nuestra; no hay una publicada para este protocolo.`, `Each focus on the ${corta(dens.fechas[1])} PET is measured in the same area on both CTs, against the bone around it on the same day. “Similar” means a change within ±${dens.banda_hu ?? '—'} HU: how much ${dens.n_huesos_banda} same-sized areas in bone without foci change when measured the same way. It's our own measure; there is no published one for this protocol.`) }}</p>
+      <p class="ht__aviso">{{ L('Que un foco se haga más denso puede ser hueso que se repara, pero también lo hacen el ácido zoledrónico y el flare de las primeras semanas de un tratamiento. Y una lesión que sigue activa también puede seguir densa. Por eso se lee junto con la captación y el informe.', 'A focus getting denser can be bone repairing itself, but zoledronic acid and the flare of a treatment’s first weeks do it too. And a lesion that is still active can stay dense. That is why it is read together with uptake and the report.') }}</p>
+      <details class="ht__como">
+        <summary>{{ L('Foco a foco', 'Focus by focus') }}</summary>
+        <ul class="ht__lista">
+          <li v-for="f in lista" :key="f.num">
+            {{ L(`Foco ${f.num}`, `Focus ${f.num}`) }} · {{ nombreHueso(f.hueso, locale) }}: {{ L(`${conSigno(f.rel![0])} → ${conSigno(f.rel![1])} HU frente a su hueso`, `${conSigno(f.rel![0])} → ${conSigno(f.rel![1])} HU vs its bone`) }}<span v-if="f.s"> · {{ L(...SENT[f.s]!) }}</span>
+          </li>
+        </ul>
+      </details>
+    </div>
+
+    <div v-if="capt && antesPet" class="ht__bloque ht__bloque--contexto">
+      <p class="ht__rotulo">{{ L(`Captación por hueso · PET del ${corta(antesPet)} y del ${corta(ultimo)}, equipos distintos (contexto)`, `Uptake by bone · PETs of ${corta(antesPet)} and ${corta(ultimo)}, different scanners (context)`) }}</p>
+      <p class="ht__recuento"><b>{{ capt.baja }}</b> {{ L('bajan', 'go down') }} · <b>{{ capt.igual }}</b> {{ L('sin cambio medible', 'no measurable change') }} · <b>{{ capt.sube }}</b> {{ L('suben', 'go up') }}</p>
+      <p class="ht__nota">{{ L(`Huesos con algún foco en una de las dos fechas, por su SUVmax. Entre equipos distintos la medida varía de por sí en torno a un ${BANDA_ENTRE_EQUIPOS} %, así que un cambio dentro de ±${BANDA_ENTRE_EQUIPOS} % no se distingue. El PET del ${corta(antesPet)} es anterior al tratamiento con un mes sin él por medio; la comparación de octubre a diciembre en el mismo equipo es la del informe.`, `Bones with a focus on either date, by SUVmax. Between different scanners the measurement varies by itself by around ${BANDA_ENTRE_EQUIPOS}%, so a change within ±${BANDA_ENTRE_EQUIPOS}% can't be told apart. The ${corta(antesPet)} PET predates the treatment, with a month without it in between; the same-scanner October-to-December comparison is the report's.`) }}</p>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.ht { display: grid; gap: var(--sp-8); padding: var(--sp-12) var(--sp-16); border: 1px solid var(--trazo-interactivo); border-radius: var(--radius-btn); font-size: var(--texto-sm); line-height: 1.5; }
+.ht p { margin: 0; max-width: 44rem; }
+.ht__titulo { margin: 0; font: 600 var(--texto-md, 1.125rem) / 1.3 var(--font-body); }
+.ht .ht__rotulo, .ht__tabla caption { font: 600 var(--texto-sm) / 1.3 var(--font-body); text-align: left; padding-bottom: var(--sp-4); }
+.ht__bloque { display: grid; gap: var(--sp-8); padding-top: var(--sp-8); border-top: 1px solid var(--trazo-interactivo); }
+.ht__bloque--contexto { opacity: 0.85; }
+.ht .ht__recuento, .ht .ht__global { font-variant-numeric: tabular-nums; }
+.ht .ht__nota, .ht__como, .ht .ht__aviso { font-size: var(--texto-xs); }
+.ht .ht__aviso { padding-left: var(--sp-8); border-left: 3px solid currentColor; }
+.ht__como summary { display: inline-flex; align-items: center; min-height: var(--control-min); cursor: pointer; text-decoration: underline; text-underline-offset: 0.25em; }
+.ht__como summary:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
+.ht__lista { margin: 0; padding-left: var(--sp-16); font-variant-numeric: tabular-nums; }
+.ht__tablabox { overflow-x: auto; }
+.ht__tabla { width: 100%; border-collapse: collapse; font-size: var(--texto-xs); }
+.ht__tabla th, .ht__tabla td { padding: var(--sp-4) var(--sp-8); border-bottom: 1px solid var(--trazo-interactivo); text-align: left; vertical-align: top; }
+.ht__tabla td:not(.ht__par) { white-space: nowrap; }
+@media (max-width: 40rem) {
+  .ht__tabla thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ht__tabla tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--sp-8) 0; border-bottom: 1px solid var(--trazo-interactivo); }
+  .ht__tabla th, .ht__tabla td { border: 0; padding: var(--sp-4) 0; }
+  .ht__tabla tbody th, .ht__tabla .ht__par { grid-column: 1 / -1; }
+  .ht__tabla td[data-l]::before { content: attr(data-l) " "; display: block; opacity: 0.8; }
+}
+</style>

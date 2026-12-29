@@ -21,7 +21,7 @@
 // Uso:  pnpm test:hueso
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { BANDA_RUIDO, cambioHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, tramoAnimable, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
+import { BANDA_RUIDO, cambioHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, tramoAnimable, BANDA_ENTRE_EQUIPOS, PRUEBAS_TRATAMIENTO, recuentoCaptacionEntreEquipos, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
 
 const d: DatosHueso = JSON.parse(readFileSync('app/data/hueso.json', 'utf-8'))
 const ESQ = JSON.parse(readFileSync('app/data/esqueleto.json', 'utf-8'))
@@ -244,6 +244,37 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
   ok(suyos !== '' && !/\bf\.(suvpico|suvmax|ml)\b/.test(suyos) && /filaDe3D\(/.test(suyos), 'lista de focos del hueso 3D: cifras de hueso.json, ninguna de hueso3d.json')
   const marcas = src.match(/const marcasPet = [\s\S]*?\n\}\)\)\)/)?.[0] ?? ''
   ok(marcas !== '' && !/\bf\.(suvpico|suvmax|ml)\b/.test(marcas) && /fila\.suvpico/.test(marcas), 'aros del PET: su título lleva la cifra de hueso.json')
+}
+
+// ── tratamiento actual (29-dic-2026): pares de antes y después, densidad en el mismo equipo, captación entre equipos ──
+{
+  const dD: DatosDensidad = JSON.parse(readFileSync('app/data/hueso-densidad.json', 'utf-8'))
+  const BL = new Set(['version', 'fechas', 'banda_hu', 'n_huesos_banda', 'cambio_global_hu', 'n_huesos_global', 'focos', 'num', 'hueso', 'rel', 'delta_rel', 'fuera_de_campo', 'registro_no_fiable', 'avisos'])
+  const malas: string[] = []
+  const mira2 = (x: unknown) => { if (Array.isArray(x)) return x.forEach(mira2); if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (!BL.has(k)) malas.push(k); mira2(v) } }
+  mira2(dD)
+  ok(malas.length === 0, `densidad: solo claves de la lista blanca ${malas.join(', ')}`)
+  ok(dD.fechas.length === 2 && dD.fechas[0]! < TRATAMIENTO_NUEVO.inicio && dD.fechas[1]! > TRATAMIENTO_NUEVO.inicio, 'densidad: una fecha antes y otra después del inicio del tratamiento')
+  const par = PRUEBAS_TRATAMIENTO.find((p) => p.par === 'medido')
+  ok(!!par && par.antes === dD.fechas[0] && par.despues === dD.fechas[1], 'densidad: el par medido es el de la tabla de pruebas')
+  ok(dD.focos.every((f) => f.fuera_de_campo || f.registro_no_fiable || (Array.isArray(f.rel) && f.rel.every(Number.isInteger) && Number.isInteger(f.delta_rel))), 'densidad: cifras enteras')
+  ok(dD.focos.every((f) => f.hueso in d.huesos), 'densidad: cada foco cae en un hueso de hueso.json')
+  const ultimoPet = d.pruebas.map((p) => p.fecha).sort().at(-1)!
+  ok(dD.fechas[1] === ultimoPet, 'densidad: los focos son los del último PET, el de la fecha de después')
+  const r = recuentoDensidad(dD)
+  ok(r.mas + r.igual + r.menos + r.sin === dD.focos.length, 'densidad: el recuento suma todos los focos')
+  ok(sentidoDensidad({ num: 1, hueso: 'x', rel: [0, 50], delta_rel: 50 }, 20) === 'mas' && sentidoDensidad({ num: 1, hueso: 'x', rel: [0, 10], delta_rel: 10 }, 20) === 'igual'
+     && sentidoDensidad({ num: 1, hueso: 'x', rel: [0, -50], delta_rel: -50 }, 20) === 'menos' && sentidoDensidad({ num: 1, hueso: 'x', rel: [0, 50], delta_rel: 50 }, null) === null,
+     'densidad: más / parecido / menos con la banda; sin banda no se clasifica')
+  ok(BANDA_ENTRE_EQUIPOS === 18, 'captación entre equipos: la banda es la del estudio (18 %, PMID 30361381)')
+  const antes = d.pruebas.map((p) => p.fecha).filter((f) => f < TRATAMIENTO_NUEVO.inicio).sort().at(-1)!
+  const c = recuentoCaptacionEntreEquipos(d, antes, ultimoPet)
+  ok(c.huesos.every((x) => !d.huesos[x.hueso]!.no_fiable), 'captación entre equipos: nunca un hueso no fiable')
+  ok(c.huesos.every((x) => (Math.abs(x.pct) <= BANDA_ENTRE_EQUIPOS) === (x.sentido === 'igual')), 'captación entre equipos: dentro de ±18 % es «sin cambio medible»')
+  const comp = readFileSync('app/components/HuesoTratamiento.vue', 'utf-8')
+  const texto = comp.replace(/<style[\s\S]*$/, '').replace(/\/\*\*[\s\S]*?\*\//g, '')
+  ok(!/\b(respuesta|responde|progresi[oó]n|progresa|mejora|empeora|curaci[oó]n|response|progress|improv|worsen|healing)\b/i.test(texto), 'tratamiento: ningún veredicto en el texto')
+  ok(/zoledr/i.test(texto) && /flare/i.test(texto), 'tratamiento: el aviso de zoledrónico y flare está al lado de la densidad')
 }
 
 if (fallos) { console.log(`\n❌ hueso: ${fallos} fallo(s)`); process.exit(1) }

@@ -16,11 +16,15 @@ import datos from '~/data/hueso.json'
 import ESQ from '~/data/esqueleto.json'
 import datos3d from '~/data/hueso3d.json'
 import datosEvo from '~/data/hueso-evolucion.json'
-import { cambioHueso, filaDeFoco, focoDelInforme, informeEnFecha, nombreHueso, ordenHueso, parejasComparables, BANDA_RUIDO, HUECOS, INFORME, SIN_DIBUJO, type AvisoFoco, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo, type FocoHueso, type FocoHueso3D } from '~/utils/hueso'
+import datosDens from '~/data/hueso-densidad.json'
+import { cambioHueso, filaDeFoco, focoDelInforme, informeEnFecha, nombreHueso, ordenHueso, parejasComparables, BANDA_RUIDO, HUECOS, INFORME, SIN_DIBUJO, TRATAMIENTO_NUEVO, type AvisoFoco, type DatosDensidad, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo, type FocoHueso, type FocoHueso3D } from '~/utils/hueso'
 
 const d = datos as unknown as DatosHueso
 const d3 = datos3d as unknown as DatosHueso3D
 const dE = datosEvo as unknown as DatosHuesoEvo
+const dD = datosDens as unknown as DatosDensidad
+// el último PET con imagen antes del tratamiento actual: la captación entre equipos, solo como contexto
+const antesPet = d.pruebas.map((p) => p.fecha).filter((f) => f < TRATAMIENTO_NUEVO.inicio).sort().at(-1) ?? null
 const POS = ESQ.huesos as Record<string, { u: number; v: number }>
 const { locale } = useI18n()
 const L = (es: string, en: string) => (locale.value === 'en' ? en : es)
@@ -201,6 +205,8 @@ const alt = computed(() => L(`Esqueleto de referencia visto de frente, con ${mar
       <h1 id="hueso-titulo" class="h3-seccion">{{ titulo() }}</h1>
       <p>{{ L('Cuánto trazador capta cada hueso en cada PET, medido sobre la imagen. Solo se comparan las pruebas hechas en el mismo equipo.', 'How much tracer each bone takes up on each PET, measured on the image. Only scans done on the same scanner are compared.') }}</p>
     </header>
+
+    <HuesoTratamiento :d="d" :dens="dD" :antes-pet="antesPet" />
 
     <div class="hue__banda">
       <p class="hue__prueba">{{ L('PET del', 'PET of') }} <b>{{ larga(fecha) }}</b></p>

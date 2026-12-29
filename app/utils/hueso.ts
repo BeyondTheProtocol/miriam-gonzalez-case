@@ -163,3 +163,67 @@ export function filaDeFoco(d: DatosHueso, fecha: string, f: { num: number; hueso
   const x = d.focos[fecha]?.[f.num - 1]
   return x && x.hueso === f.hueso && x.suvmax === f.suvmax && x.suvpico === f.suvpico && x.ml === f.ml && !x.no_fiable ? x : null
 }
+
+/* ── Hueso con el tratamiento nuevo (29-dic-2026, plan aprobado): qué pruebas de antes y de después se pueden comparar,
+ *    la densidad de cada foco entre dos TC del mismo equipo y la captación entre equipos solo como contexto. Describe;
+ *    no dice respuesta ni progresión. ── */
+
+/** El tratamiento actual empezó el 7 oct (fuente de verdad de Polaris, verificado el 29 dic). */
+export const TRATAMIENTO_NUEVO = { inicio: '2026-10-07' } as const
+
+/** Variación de SUVmax entre dos PET de equipos distintos (Kurland 2019, PMID 30361381: 18 % entre modelos frente a 8 % en el
+ *  mismo; 82 lesiones óseas, mayoría de mama). Entre equipos, un cambio dentro de ±18 % no se distingue de la medida. */
+export const BANDA_ENTRE_EQUIPOS = 18
+
+/** Las pruebas de hueso de antes y de después del 7 oct, y si el par se puede comparar. Verificado el 29 dic en las cabeceras
+ *  DICOM por la ventanilla clínica: mismo equipo y, en el TC, mismo kVp y reconstrucción. Sin nombres de equipo. */
+export const PRUEBAS_TRATAMIENTO: { id: 'tc' | 'rm' | 'pet' | 'tcpet' | 'gamma'; antes: string | null; despues: string | null; par: 'medido' | 'lectura' | 'falta_imagen' | 'no' | 'sin_pareja' }[] = [
+  { id: 'tc', antes: '2026-10-02', despues: '2026-12-01', par: 'medido' },
+  { id: 'rm', antes: '2026-10-02', despues: '2026-12-01', par: 'lectura' },
+  { id: 'pet', antes: '2026-10-05', despues: '2026-12-01', par: 'falta_imagen' },
+  { id: 'tcpet', antes: '2026-10-05', despues: '2026-12-01', par: 'no' },
+  { id: 'gamma', antes: '2026-10-01', despues: null, par: 'sin_pareja' },
+]
+
+export interface FocoDensidad { num: number; hueso: string; rel?: [number, number]; delta_rel?: number; fuera_de_campo?: boolean; registro_no_fiable?: boolean }
+export interface DatosDensidad {
+  version: number
+  fechas: [string, string]
+  banda_hu: number | null
+  n_huesos_banda: number
+  cambio_global_hu: number | null
+  n_huesos_global: number
+  focos: FocoDensidad[]
+  avisos: string[]
+}
+
+/** Cómo cambia un foco frente a su hueso de alrededor, entre las dos fechas del par: fuera de la banda del par, más o menos
+ *  denso; dentro, igual. Sin banda o sin dato, null (no se clasifica). */
+export function sentidoDensidad(f: FocoDensidad, banda: number | null): 'mas' | 'igual' | 'menos' | null {
+  if (banda == null || f.fuera_de_campo || f.registro_no_fiable || f.delta_rel == null) return null
+  return f.delta_rel > banda ? 'mas' : f.delta_rel < -banda ? 'menos' : 'igual'
+}
+
+export function recuentoDensidad(d: DatosDensidad) {
+  const r = { mas: 0, igual: 0, menos: 0, sin: 0 }
+  for (const f of d.focos) r[sentidoDensidad(f, d.banda_hu) ?? 'sin']++
+  return r
+}
+
+/** Captación por hueso entre dos PET de equipos distintos, solo como contexto: huesos con foco en alguna de las dos fechas,
+ *  SUVmax de hueso.json, con la banda entre equipos. Nunca en un hueso no fiable. */
+export function recuentoCaptacionEntreEquipos(d: DatosHueso, de: string, a: string) {
+  const r = { baja: 0, igual: 0, sube: 0, huesos: [] as { hueso: string; pct: number; sentido: 'baja' | 'igual' | 'sube' }[] }
+  const conFoco = new Set([...(d.focos[de] ?? []), ...(d.focos[a] ?? [])].filter((f) => !f.no_fiable).map((f) => f.hueso))
+  for (const h of [...conFoco].sort()) {
+    const x = d.huesos[h]
+    if (!x || x.no_fiable) continue
+    const s0 = x.fechas[de]?.suvmax, s1 = x.fechas[a]?.suvmax
+    if (s0 == null || s1 == null || s0 <= 0) continue
+    const pct = (s1 / s0 - 1) * 100
+    const sentido = pct > BANDA_ENTRE_EQUIPOS ? 'sube' : pct < -BANDA_ENTRE_EQUIPOS ? 'baja' : 'igual'
+    r[sentido]++
+    r.huesos.push({ hueso: h, pct: Math.round(pct), sentido })
+  }
+  return r
+}
