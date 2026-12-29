@@ -9,7 +9,7 @@
  * densidad suba puede ser hueso que se repara (Du 2007, PMID 17592153), el ácido zoledrónico (PMID 17912514) o el flare de las
  * primeras semanas (PMID 41079074).
  */
-import { BANDA_ENTRE_EQUIPOS, nombreHueso, PRUEBAS_TRATAMIENTO, recuentoCaptacionEntreEquipos, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso } from '~/utils/hueso'
+import { BANDA_RUIDO, nombreHueso, PRUEBAS_TRATAMIENTO, recuentoCaptacion, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso } from '~/utils/hueso'
 
 const props = defineProps<{ d: DatosHueso; dens: DatosDensidad | null; antesPet: string | null }>()
 const { locale } = useI18n()
@@ -27,7 +27,6 @@ const PRUEBA: Record<string, [string, string]> = {
 const PAR: Record<string, [string, string]> = {
   medido: ['Mismo equipo y mismos ajustes: medido abajo', 'Same scanner and settings: measured below'],
   lectura: ['Mismo equipo: lo compara el radiólogo en su informe', 'Same scanner: the radiologist compares them in the report'],
-  falta_imagen: ['Mismo equipo, pero de octubre solo tenemos el informe; con sus imágenes se podría medir', 'Same scanner, but for October we only have the report; its images would let us measure it'],
   no: ['Cambia el voltaje del TC: la densidad no se compara', 'The CT voltage changes: density is not compared'],
   sin_pareja: ['Sin prueba igual después', 'No matching scan afterwards'],
 }
@@ -42,7 +41,8 @@ const SENT: Record<string, [string, string]> = {
   menos: ['menos denso que antes frente a su hueso', 'less dense than before relative to its bone'],
 }
 const ultimo = computed(() => props.d.pruebas.map((p) => p.fecha).sort().at(-1)!)
-const capt = computed(() => (props.antesPet ? recuentoCaptacionEntreEquipos(props.d, props.antesPet, ultimo.value) : null))
+const capt = computed(() => (props.antesPet ? recuentoCaptacion(props.d, props.antesPet, ultimo.value) : null))
+const pct1 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toLocaleString(locale.value, { maximumFractionDigits: 1 })}`
 </script>
 
 <template>
@@ -85,10 +85,17 @@ const capt = computed(() => (props.antesPet ? recuentoCaptacionEntreEquipos(prop
       </details>
     </div>
 
-    <div v-if="capt && antesPet" class="ht__bloque ht__bloque--contexto">
-      <p class="ht__rotulo">{{ L(`Captación por hueso · PET del ${corta(antesPet)} y del ${corta(ultimo)}, equipos distintos (contexto)`, `Uptake by bone · PETs of ${corta(antesPet)} and ${corta(ultimo)}, different scanners (context)`) }}</p>
-      <p class="ht__recuento"><b>{{ capt.baja }}</b> {{ L('bajan', 'go down') }} · <b>{{ capt.igual }}</b> {{ L('sin cambio medible', 'no measurable change') }} · <b>{{ capt.sube }}</b> {{ L('suben', 'go up') }}</p>
-      <p class="ht__nota">{{ L(`Huesos con algún foco en una de las dos fechas, por su SUVmax. Entre equipos distintos la medida varía de por sí en torno a un ${BANDA_ENTRE_EQUIPOS} %, así que un cambio dentro de ±${BANDA_ENTRE_EQUIPOS} % no se distingue. El PET del ${corta(antesPet)} es anterior al tratamiento con un mes sin él por medio; la comparación de octubre a diciembre en el mismo equipo es la del informe.`, `Bones with a focus on either date, by SUVmax. Between different scanners the measurement varies by itself by around ${BANDA_ENTRE_EQUIPOS}%, so a change within ±${BANDA_ENTRE_EQUIPOS}% can't be told apart. The ${corta(antesPet)} PET predates the treatment, with a month without it in between; the same-scanner October-to-December comparison is the report's.`) }}</p>
+    <div v-if="capt && antesPet" class="ht__bloque">
+      <p class="ht__rotulo">{{ L(`Captación de cada hueso · PET del ${corta(antesPet)} y del ${corta(ultimo)}, mismo equipo`, `Uptake of each bone · PETs of ${corta(antesPet)} and ${corta(ultimo)}, same scanner`) }}</p>
+      <p class="ht__recuento"><b>{{ capt.baja }}</b> {{ L('huesos captan menos', 'bones take up less') }} · <b>{{ capt.igual }}</b> {{ L('sin cambio medible', 'no measurable change') }} · <b>{{ capt.sube }}</b> {{ L('captan más', 'take up more') }}</p>
+      <p class="ht__recuento">{{ L(`Focos: ${capt.focos[0]} → ${capt.focos[1]} · volumen que capta: ${capt.ml[0]} → ${capt.ml[1]} ml`, `Foci: ${capt.focos[0]} → ${capt.focos[1]} · volume taking up: ${capt.ml[0]} → ${capt.ml[1]} ml`) }}</p>
+      <p class="ht__nota">{{ L(`Huesos con algún foco en una de las dos fechas, por su SUVmax. Los dos PET son del mismo equipo y se hicieron a la misma hora tras la inyección. «Sin cambio medible» es un cambio entre ${pct1(BANDA_RUIDO.baja)} % y ${pct1(BANDA_RUIDO.sube)} %, lo que varía de por sí una lesión ósea de una prueba a otra en el mismo equipo.`, `Bones with a focus on either date, by SUVmax. Both PETs are from the same scanner and were taken at the same time after injection. “No measurable change” means between ${pct1(BANDA_RUIDO.baja)}% and ${pct1(BANDA_RUIDO.sube)}%, what a bone lesion varies by itself from one scan to the next on the same scanner.`) }}</p>
+      <details class="ht__como">
+        <summary>{{ L('Hueso a hueso', 'Bone by bone') }}</summary>
+        <ul class="ht__lista">
+          <li v-for="x in capt.huesos" :key="x.hueso">{{ nombreHueso(x.hueso, locale) }}: {{ pct1(x.pct) }} %<span v-if="x.sentido === 'igual'"> · {{ L('sin cambio medible', 'no measurable change') }}</span></li>
+        </ul>
+      </details>
     </div>
   </section>
 </template>
@@ -99,7 +106,6 @@ const capt = computed(() => (props.antesPet ? recuentoCaptacionEntreEquipos(prop
 .ht__titulo { margin: 0; font: 600 var(--texto-md, 1.125rem) / 1.3 var(--font-body); }
 .ht .ht__rotulo, .ht__tabla caption { font: 600 var(--texto-sm) / 1.3 var(--font-body); text-align: left; padding-bottom: var(--sp-4); }
 .ht__bloque { display: grid; gap: var(--sp-8); padding-top: var(--sp-8); border-top: 1px solid var(--trazo-interactivo); }
-.ht__bloque--contexto { opacity: 0.85; }
 .ht .ht__recuento, .ht .ht__global { font-variant-numeric: tabular-nums; }
 .ht .ht__nota, .ht__como, .ht .ht__aviso { font-size: var(--texto-xs); }
 .ht .ht__aviso { padding-left: var(--sp-8); border-left: 3px solid currentColor; }

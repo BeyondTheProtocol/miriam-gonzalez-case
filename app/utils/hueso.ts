@@ -23,7 +23,8 @@ export const BANDA_RUIDO = { baja: -16.3, sube: 19.4 }
  * PET que existen y cuya imagen no está en el archivo: salen en la serie como hueco, con su motivo, y no se miden.
  * El del 5 oct es con el que compara el radiólogo el del 1 dic; de él solo hay informe.
  */
-export const HUECOS: { fecha: string; motivo: 'solo_informe' }[] = [{ fecha: '2026-10-05', motivo: 'solo_informe' }]
+// el PET del 5 oct era un hueco (solo informe) hasta el 29 dic; llegaron sus imágenes y ya es una prueba medida
+export const HUECOS: { fecha: string; motivo: 'solo_informe' }[] = []
 
 /**
  * Las cuatro lesiones óseas de referencia del informe del PET del 1 dic, que compara con el del 5 oct: SUVmax tal como los da el
@@ -171,16 +172,12 @@ export function filaDeFoco(d: DatosHueso, fecha: string, f: { num: number; hueso
 /** El tratamiento actual empezó el 7 oct (fuente de verdad de Polaris, verificado el 29 dic). */
 export const TRATAMIENTO_NUEVO = { inicio: '2026-10-07' } as const
 
-/** Variación de SUVmax entre dos PET de equipos distintos (Kurland 2019, PMID 30361381: 18 % entre modelos frente a 8 % en el
- *  mismo; 82 lesiones óseas, mayoría de mama). Entre equipos, un cambio dentro de ±18 % no se distingue de la medida. */
-export const BANDA_ENTRE_EQUIPOS = 18
-
 /** Las pruebas de hueso de antes y de después del 7 oct, y si el par se puede comparar. Verificado el 29 dic en las cabeceras
  *  DICOM por la ventanilla clínica: mismo equipo y, en el TC, mismo kVp y reconstrucción. Sin nombres de equipo. */
 export const PRUEBAS_TRATAMIENTO: { id: 'tc' | 'rm' | 'pet' | 'tcpet' | 'gamma'; antes: string | null; despues: string | null; par: 'medido' | 'lectura' | 'falta_imagen' | 'no' | 'sin_pareja' }[] = [
   { id: 'tc', antes: '2026-10-02', despues: '2026-12-01', par: 'medido' },
   { id: 'rm', antes: '2026-10-02', despues: '2026-12-01', par: 'lectura' },
-  { id: 'pet', antes: '2026-10-05', despues: '2026-12-01', par: 'falta_imagen' },
+  { id: 'pet', antes: '2026-10-05', despues: '2026-12-01', par: 'medido' },
   { id: 'tcpet', antes: '2026-10-05', despues: '2026-12-01', par: 'no' },
   { id: 'gamma', antes: '2026-10-01', despues: null, par: 'sin_pareja' },
 ]
@@ -210,20 +207,20 @@ export function recuentoDensidad(d: DatosDensidad) {
   return r
 }
 
-/** Captación por hueso entre dos PET de equipos distintos, solo como contexto: huesos con foco en alguna de las dos fechas,
- *  SUVmax de hueso.json, con la banda entre equipos. Nunca en un hueso no fiable. */
-export function recuentoCaptacionEntreEquipos(d: DatosHueso, de: string, a: string) {
+/** Captación por hueso entre dos PET del mismo equipo (el 5 oct y el 1 dic, a 60 min de la inyección los dos): huesos con algún
+ *  foco en una de las dos fechas, por su SUVmax de hueso.json, con la banda de ruido del mismo equipo (cambioHueso). Nunca en un
+ *  hueso no fiable ni entre equipos distintos. */
+export function recuentoCaptacion(d: DatosHueso, de: string, a: string) {
   const r = { baja: 0, igual: 0, sube: 0, huesos: [] as { hueso: string; pct: number; sentido: 'baja' | 'igual' | 'sube' }[] }
   const conFoco = new Set([...(d.focos[de] ?? []), ...(d.focos[a] ?? [])].filter((f) => !f.no_fiable).map((f) => f.hueso))
   for (const h of [...conFoco].sort()) {
-    const x = d.huesos[h]
-    if (!x || x.no_fiable) continue
-    const s0 = x.fechas[de]?.suvmax, s1 = x.fechas[a]?.suvmax
-    if (s0 == null || s1 == null || s0 <= 0) continue
-    const pct = (s1 / s0 - 1) * 100
-    const sentido = pct > BANDA_ENTRE_EQUIPOS ? 'sube' : pct < -BANDA_ENTRE_EQUIPOS ? 'baja' : 'igual'
+    const c = cambioHueso(d, h, de, a)
+    if (!c) continue
+    const sentido = c.dentro ? 'igual' : c.pct < 0 ? 'baja' : 'sube'
     r[sentido]++
-    r.huesos.push({ hueso: h, pct: Math.round(pct), sentido })
+    r.huesos.push({ hueso: h, pct: Math.round(c.pct), sentido })
   }
-  return r
+  const focos = (f: string) => (d.focos[f] ?? []).filter((x) => !x.no_fiable)
+  const ml = (f: string) => Math.round(focos(f).reduce((s, x) => s + (x.ml ?? 0), 0))
+  return { ...r, focos: [focos(de).length, focos(a).length] as [number, number], ml: [ml(de), ml(a)] as [number, number] }
 }

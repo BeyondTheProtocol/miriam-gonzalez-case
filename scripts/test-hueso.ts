@@ -21,7 +21,7 @@
 // Uso:  pnpm test:hueso
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { BANDA_RUIDO, cambioHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, tramoAnimable, BANDA_ENTRE_EQUIPOS, PRUEBAS_TRATAMIENTO, recuentoCaptacionEntreEquipos, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
+import { BANDA_RUIDO, cambioHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, tramoAnimable, PRUEBAS_TRATAMIENTO, recuentoCaptacion, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
 
 const d: DatosHueso = JSON.parse(readFileSync('app/data/hueso.json', 'utf-8'))
 const ESQ = JSON.parse(readFileSync('app/data/esqueleto.json', 'utf-8'))
@@ -78,7 +78,7 @@ ok(cs(10, 8.371)?.dentro === true && cs(10, 8.369)?.dentro === false, 'el borde 
 ok(cs(10, 11.945)?.pct === 19.45, 'el porcentaje va a dos decimales (la página lo enseña a uno salvo en el borde)')
 ok(cs(10, 30, '2030-02-01', '2030-03-01') === null, 'entre grupos distintos no hay cambio ni banda')
 ok(HUECOS.every((h) => FECHA.test(h.fecha) && !d.pruebas.some((p) => p.fecha === h.fecha)), 'el PET sin imagen es un hueco, no una prueba medida')
-ok(HUECOS.some((h) => h.fecha === INFORME.fechas[0]), 'la fecha de referencia del informe está en la serie como hueco')
+ok(INFORME.fechas.every((f) => d.pruebas.some((p) => p.fecha === f)), 'las dos fechas del informe son pruebas medidas (el 5 oct llegó con imágenes el 29 dic)')
 ok(INFORME.fechas[1] === d.pruebas.map((p) => p.fecha).sort().at(-1), 'la segunda fecha del informe es el último PET medido')
 const ident = INFORME.lesiones.filter((x) => focoDelInforme(d, x.hueso, x.valores[1]!)).map((x) => x.hueso).sort()
 ok(JSON.stringify(ident) === JSON.stringify(['sacrum', 'sternum', 'vertebrae_L2']), `sacro, L2 y esternón son un foco medido el 1 dic (${ident.join(', ')})`)
@@ -266,11 +266,13 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
   ok(sentidoDensidad({ num: 1, hueso: 'x', rel: [0, 50], delta_rel: 50 }, 20) === 'mas' && sentidoDensidad({ num: 1, hueso: 'x', rel: [0, 10], delta_rel: 10 }, 20) === 'igual'
      && sentidoDensidad({ num: 1, hueso: 'x', rel: [0, -50], delta_rel: -50 }, 20) === 'menos' && sentidoDensidad({ num: 1, hueso: 'x', rel: [0, 50], delta_rel: 50 }, null) === null,
      'densidad: más / parecido / menos con la banda; sin banda no se clasifica')
-  ok(BANDA_ENTRE_EQUIPOS === 18, 'captación entre equipos: la banda es la del estudio (18 %, PMID 30361381)')
   const antes = d.pruebas.map((p) => p.fecha).filter((f) => f < TRATAMIENTO_NUEVO.inicio).sort().at(-1)!
-  const c = recuentoCaptacionEntreEquipos(d, antes, ultimoPet)
-  ok(c.huesos.every((x) => !d.huesos[x.hueso]!.no_fiable), 'captación entre equipos: nunca un hueso no fiable')
-  ok(c.huesos.every((x) => (Math.abs(x.pct) <= BANDA_ENTRE_EQUIPOS) === (x.sentido === 'igual')), 'captación entre equipos: dentro de ±18 % es «sin cambio medible»')
+  const g = (f: string) => d.pruebas.find((p) => p.fecha === f)!.grupo
+  ok(g(antes) != null && g(antes) === g(ultimoPet), 'captación: el último PET de antes y el de después son del mismo equipo')
+  const c = recuentoCaptacion(d, antes, ultimoPet)
+  ok(c.huesos.every((x) => !d.huesos[x.hueso]!.no_fiable), 'captación: nunca un hueso no fiable')
+  ok(c.huesos.every((x) => (x.sentido === 'igual') === cambioHueso(d, x.hueso, antes, ultimoPet)!.dentro), 'captación: «sin cambio medible» es la banda del mismo equipo')
+  ok(c.baja + c.igual + c.sube === c.huesos.length && c.focos.every(Number.isInteger), 'captación: el recuento cuadra')
   const comp = readFileSync('app/components/HuesoTratamiento.vue', 'utf-8')
   const texto = comp.replace(/<style[\s\S]*$/, '').replace(/\/\*\*[\s\S]*?\*\//g, '')
   ok(!/\b(respuesta|responde|progresi[oó]n|progresa|mejora|empeora|curaci[oó]n|response|progress|improv|worsen|healing)\b/i.test(texto), 'tratamiento: ningún veredicto en el texto')
