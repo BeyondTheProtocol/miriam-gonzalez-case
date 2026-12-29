@@ -269,10 +269,13 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
   const antes = d.pruebas.map((p) => p.fecha).filter((f) => f < TRATAMIENTO_NUEVO.inicio).sort().at(-1)!
   const g = (f: string) => d.pruebas.find((p) => p.fecha === f)!.grupo
   ok(g(antes) != null && g(antes) === g(ultimoPet), 'captación: el último PET de antes y el de después son del mismo equipo')
-  const c = recuentoCaptacion(d, antes, ultimoPet)
+  const c = recuentoCaptacion(d, antes, ultimoPet)!
+  ok(c != null, 'captación: el par es del mismo equipo')
   ok(c.huesos.every((x) => !d.huesos[x.hueso]!.no_fiable), 'captación: nunca un hueso no fiable')
-  ok(c.huesos.every((x) => (x.sentido === 'igual') === cambioHueso(d, x.hueso, antes, ultimoPet)!.dentro), 'captación: «sin cambio medible» es la banda del mismo equipo')
-  ok(c.baja + c.igual + c.sube === c.huesos.length && c.focos.every(Number.isInteger), 'captación: el recuento cuadra')
+  ok(c.huesos.every((x) => x.sentido !== 'nuevo' || (x.pctMax == null && x.pctPico == null)), 'captación: un hueso sin foco antes no lleva porcentaje')
+  ok(c.huesos.filter((x) => x.sentido === 'igual').every((x) => cambioHueso(d, x.hueso, antes, ultimoPet)!.dentro), '«sin cambio medible» exige el máximo dentro de su banda')
+  ok(c.baja + c.igual + c.sube + c.discordante + c.nuevo === c.huesos.length && c.focos.every(Number.isInteger), 'captación: el recuento cuadra')
+  ok(recuentoCaptacion(d, '2026-09-08', ultimoPet) === null, 'captación: entre equipos distintos no se cuenta')
   const comp = readFileSync('app/components/HuesoTratamiento.vue', 'utf-8')
   const texto = comp.replace(/<style[\s\S]*$/, '').replace(/\/\*\*[\s\S]*?\*\//g, '')
   ok(!/\b(respuesta|responde|progresi[oó]n|progresa|mejora|empeora|curaci[oó]n|response|progress|improv|worsen|healing)\b/i.test(texto), 'tratamiento: ningún veredicto en el texto')

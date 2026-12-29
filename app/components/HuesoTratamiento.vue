@@ -9,7 +9,7 @@
  * densidad suba puede ser hueso que se repara (Du 2007, PMID 17592153), el ácido zoledrónico (PMID 17912514) o el flare de las
  * primeras semanas (PMID 41079074).
  */
-import { BANDA_RUIDO, nombreHueso, PRUEBAS_TRATAMIENTO, recuentoCaptacion, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso } from '~/utils/hueso'
+import { BANDA_PICO, BANDA_RUIDO, nombreHueso, PRUEBAS_TRATAMIENTO, recuentoCaptacion, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso } from '~/utils/hueso'
 
 const props = defineProps<{ d: DatosHueso; dens: DatosDensidad | null; antesPet: string | null }>()
 const { locale } = useI18n()
@@ -42,6 +42,12 @@ const SENT: Record<string, [string, string]> = {
 }
 const ultimo = computed(() => props.d.pruebas.map((p) => p.fecha).sort().at(-1)!)
 const capt = computed(() => (props.antesPet ? recuentoCaptacion(props.d, props.antesPet, ultimo.value) : null))
+const num2 = (v: number) => v.toLocaleString(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const SENTC: Record<string, [string, string]> = {
+  igual: ['sin cambio medible', 'no measurable change'],
+  discordante: ['las dos medidas no coinciden', 'the two measures disagree'],
+  nuevo: ['sin foco en la fecha de antes: no se da porcentaje', 'no focus on the earlier date: no percentage given'],
+}
 const pct1 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toLocaleString(locale.value, { maximumFractionDigits: 1 })}`
 </script>
 
@@ -87,13 +93,13 @@ const pct1 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).to
 
     <div v-if="capt && antesPet" class="ht__bloque">
       <p class="ht__rotulo">{{ L(`Captación de cada hueso · PET del ${corta(antesPet)} y del ${corta(ultimo)}, mismo equipo`, `Uptake of each bone · PETs of ${corta(antesPet)} and ${corta(ultimo)}, same scanner`) }}</p>
-      <p class="ht__recuento"><b>{{ capt.baja }}</b> {{ L('huesos captan menos', 'bones take up less') }} · <b>{{ capt.igual }}</b> {{ L('sin cambio medible', 'no measurable change') }} · <b>{{ capt.sube }}</b> {{ L('captan más', 'take up more') }}</p>
+      <p class="ht__recuento"><b>{{ capt.baja }}</b> {{ L('huesos captan menos', 'bones take up less') }} · <b>{{ capt.igual }}</b> {{ L('sin cambio medible', 'no measurable change') }} · <b>{{ capt.sube }}</b> {{ L('captan más', 'take up more') }} · <b>{{ capt.discordante }}</b> {{ L('con las dos medidas en desacuerdo', 'where the two measures disagree') }}<template v-if="capt.nuevo"> · <b>{{ capt.nuevo }}</b> {{ L('con foco solo en la fecha de después', 'with a focus only on the later date') }}</template></p>
       <p class="ht__recuento">{{ L(`Focos: ${capt.focos[0]} → ${capt.focos[1]} · volumen que capta: ${capt.ml[0]} → ${capt.ml[1]} ml`, `Foci: ${capt.focos[0]} → ${capt.focos[1]} · volume taking up: ${capt.ml[0]} → ${capt.ml[1]} ml`) }}</p>
-      <p class="ht__nota">{{ L(`Huesos con algún foco en una de las dos fechas, por su SUVmax. Los dos PET son del mismo equipo y se hicieron a la misma hora tras la inyección. «Sin cambio medible» es un cambio entre ${pct1(BANDA_RUIDO.baja)} % y ${pct1(BANDA_RUIDO.sube)} %, lo que varía de por sí una lesión ósea de una prueba a otra en el mismo equipo.`, `Bones with a focus on either date, by SUVmax. Both PETs are from the same scanner and were taken at the same time after injection. “No measurable change” means between ${pct1(BANDA_RUIDO.baja)}% and ${pct1(BANDA_RUIDO.sube)}%, what a bone lesion varies by itself from one scan to the next on the same scanner.`) }}</p>
+      <p class="ht__nota">{{ L(`Huesos con algún foco en una de las dos fechas. Los dos PET son del mismo equipo y se hicieron a la misma hora tras la inyección. Cada hueso se mira con dos medidas: el punto que más capta (SUVmax) y la media del centímetro cúbico que más capta (SUVpico). Cada una tiene su banda de lo que varía de por sí una lesión ósea de una prueba a otra: ${pct1(BANDA_RUIDO.baja)} a ${pct1(BANDA_RUIDO.sube)} % el máximo y ${pct1(BANDA_PICO.baja)} a ${pct1(BANDA_PICO.sube)} % el pico. Si las dos no dicen lo mismo, el hueso cuenta como «en desacuerdo». La banda viene de lesiones sueltas en otro equipo; aquí se aplica al hueso entero.`, `Bones with a focus on either date. Both PETs are from the same scanner and were taken at the same time after injection. Each bone is read with two measures: the hottest point (SUVmax) and the average of the hottest cubic centimetre (SUVpeak). Each has its own band for how much a bone lesion varies by itself from one scan to the next: ${pct1(BANDA_RUIDO.baja)} to ${pct1(BANDA_RUIDO.sube)}% for the maximum and ${pct1(BANDA_PICO.baja)} to ${pct1(BANDA_PICO.sube)}% for the peak. If the two disagree, the bone counts as “disagreeing”. The band comes from single lesions on another scanner; here it is applied to the whole bone.`) }}</p>
       <details class="ht__como">
         <summary>{{ L('Hueso a hueso', 'Bone by bone') }}</summary>
         <ul class="ht__lista">
-          <li v-for="x in capt.huesos" :key="x.hueso">{{ nombreHueso(x.hueso, locale) }}: {{ pct1(x.pct) }} %<span v-if="x.sentido === 'igual'"> · {{ L('sin cambio medible', 'no measurable change') }}</span></li>
+          <li v-for="x in capt.huesos" :key="x.hueso">{{ nombreHueso(x.hueso, locale) }}: {{ L('máximo', 'max') }} {{ num2(x.max[0]) }} → {{ num2(x.max[1]) }}<template v-if="x.pctMax != null"> ({{ pct1(x.pctMax) }} %)</template> · {{ L('pico', 'peak') }} {{ num2(x.pico[0]) }} → {{ num2(x.pico[1]) }}<template v-if="x.pctPico != null"> ({{ pct1(x.pctPico) }} %)</template><span v-if="x.sentido !== 'baja' && x.sentido !== 'sube'"> · {{ L(...SENTC[x.sentido]!) }}</span></li>
         </ul>
       </details>
     </div>

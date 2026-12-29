@@ -207,20 +207,42 @@ export function recuentoDensidad(d: DatosDensidad) {
   return r
 }
 
+/** Banda de repetibilidad del pico de captación en lesión ósea, mismo equipo (Muzi 2024, PMID 38536511, Tabla 2: SULpeak en cubo
+ *  de ~1,5 cc, −17,5 / +21,2 %; la de SUVmax es BANDA_RUIDO). Comité médico y verificación, 29-dic: ninguna métrica sola justifica
+ *  la etiqueta; si discrepan, se dice «discordante» con las dos cifras. */
+export const BANDA_PICO = { baja: -17.5, sube: 21.2 } as const
+
+export type SentidoCaptacion = 'baja' | 'igual' | 'sube' | 'discordante' | 'nuevo'
+
 /** Captación por hueso entre dos PET del mismo equipo (el 5 oct y el 1 dic, a 60 min de la inyección los dos): huesos con algún
- *  foco en una de las dos fechas, por su SUVmax de hueso.json, con la banda de ruido del mismo equipo (cambioHueso). Nunca en un
- *  hueso no fiable ni entre equipos distintos. */
+ *  foco en una de las dos fechas, por SUVmax y por SUVpico, cada uno con su banda. Si las dos métricas no caen en la misma
+ *  categoría, «discordante». Un hueso sin foco en la fecha de antes no lleva porcentaje («nuevo»): su basal está a nivel de fondo.
+ *  Nunca un hueso no fiable ni entre equipos distintos. */
 export function recuentoCaptacion(d: DatosHueso, de: string, a: string) {
-  const r = { baja: 0, igual: 0, sube: 0, huesos: [] as { hueso: string; pct: number; sentido: 'baja' | 'igual' | 'sube' }[] }
-  const conFoco = new Set([...(d.focos[de] ?? []), ...(d.focos[a] ?? [])].filter((f) => !f.no_fiable).map((f) => f.hueso))
-  for (const h of [...conFoco].sort()) {
-    const c = cambioHueso(d, h, de, a)
-    if (!c) continue
-    const sentido = c.dentro ? 'igual' : c.pct < 0 ? 'baja' : 'sube'
-    r[sentido]++
-    r.huesos.push({ hueso: h, pct: Math.round(c.pct), sentido })
-  }
+  const r = { baja: 0, igual: 0, sube: 0, discordante: 0, nuevo: 0,
+    huesos: [] as { hueso: string; max: [number, number]; pico: [number, number]; pctMax: number | null; pctPico: number | null; sentido: SentidoCaptacion }[] }
+  const g = (f: string) => d.pruebas.find((p) => p.fecha === f)?.grupo ?? null
+  if (!g(de) || g(de) !== g(a)) return null
   const focos = (f: string) => (d.focos[f] ?? []).filter((x) => !x.no_fiable)
+  const conFoco = new Set([...focos(de), ...focos(a)].map((f) => f.hueso))
+  const clase = (pct: number, b: { baja: number; sube: number }) => (pct < b.baja ? 'baja' : pct > b.sube ? 'sube' : 'igual')
+  for (const h of [...conFoco].sort()) {
+    const x = d.huesos[h]
+    if (!x || x.no_fiable) continue
+    const m0 = x.fechas[de]?.suvmax, m1 = x.fechas[a]?.suvmax, p0 = x.fechas[de]?.suvpico, p1 = x.fechas[a]?.suvpico
+    if (m0 == null || m1 == null || p0 == null || p1 == null || m0 <= 0 || p0 <= 0) continue
+    const base = { hueso: h, max: [m0, m1] as [number, number], pico: [p0, p1] as [number, number] }
+    if (!focos(de).some((f) => f.hueso === h)) {
+      r.nuevo++
+      r.huesos.push({ ...base, pctMax: null, pctPico: null, sentido: 'nuevo' })
+      continue
+    }
+    const pm = (m1 / m0 - 1) * 100, pp = (p1 / p0 - 1) * 100
+    const cm = clase(pm, BANDA_RUIDO), cp = clase(pp, BANDA_PICO)
+    const sentido: SentidoCaptacion = cm === cp ? cm : 'discordante'
+    r[sentido]++
+    r.huesos.push({ ...base, pctMax: Math.round(pm), pctPico: Math.round(pp), sentido })
+  }
   const ml = (f: string) => Math.round(focos(f).reduce((s, x) => s + (x.ml ?? 0), 0))
   return { ...r, focos: [focos(de).length, focos(a).length] as [number, number], ml: [ml(de), ml(a)] as [number, number] }
 }
