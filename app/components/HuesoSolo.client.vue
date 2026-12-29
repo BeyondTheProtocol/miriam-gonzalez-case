@@ -27,7 +27,7 @@ import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 import type { DatosHuesoEvo, PiezaEvo, PiezaHueso3D } from '~/utils/hueso'
-import { bytesEvo } from '~/utils/hueso'
+import { bytesEvo, tramoAnimable } from '~/utils/hueso'
 
 // cifras: el texto de cada foco ya hecho por la página desde hueso.json (fuente única); el 3D no pinta cifras propias
 // pieza: el hueso de la fecha de la página (null en evolución si ese día no tiene focos propios)
@@ -84,6 +84,10 @@ let radios: Uint16Array[][] = []            // [pista][fecha] → un radio por d
 let centrosEvo: THREE.Vector3[][] = []      // [pista][fecha]
 let pintasEvo: (Record<'fdg' | 'hu', Float32Array> | null)[] = []
 let mezcla: THREE.BufferAttribute | null = null
+// tramos entre equipos: los focos de cada extremo con su umbral propio, en malla rayada (relleno tenue + alambre);
+// no se tocan ni llevan ficha: muestran dónde sigue cada foco, no cuánto cambia
+const cruces: { tramo: number; relleno: THREE.Mesh; alambre: THREE.Mesh; r: [Uint16Array, Uint16Array]; c: [THREE.Vector3, THREE.Vector3]; pareja: boolean; robusto: boolean }[] = []
+const enCruce = ref(false)                  // el momento que se ve está dentro de un tramo entre equipos
 const quieta = ref(true)                    // la animación ha llegado a la fecha elegida
 /** Las pistas (mallas) de la fila k de la lista en la fecha elegida: con el umbral común una zona del día puede partirse en dos,
  *  y las dos son suyas. Sin evolución, la malla k. */
@@ -107,6 +111,7 @@ function kDe(i: number): number | null {
 }
 
 const info = computed(() => {
+  if (enCruce.value) return null
   const k = debajo.value ?? elegido.value
   const f = k == null ? null : props.pieza?.focos[k]
   return f ? { k, titulo: `${L('Foco', 'Focus')} ${k! + 1}`, dato: props.cifras[k!] ?? '' } : null
@@ -197,6 +202,7 @@ const fechasEvo = computed(() => (EVO.value ? EVO.value.datos.fechas.map((f, i) 
   suelta: !EVO.value!.pieza.registro[i]?.valido,
 })) : []))
 const avisoFecha = computed(() => {
+  if (enCruce.value) return L('Tramo entre equipos distintos: muestra dónde sigue cada foco; el cambio de tamaño lo valora el informe de medicina nuclear.', 'Stretch between different scanners: it shows where each focus continues; the change in size is assessed by the nuclear medicine report.')
   const x = fechasEvo.value[momento.value]
   if (!x) return ''
   if (x.suelta) return L(`El ${x.t} este hueso no se pudo superponer al del último PET: esa fecha va sin pintado ni zona.`, `On ${x.t} this bone could not be overlaid on the latest PET: that date has no painting and no zone.`)
@@ -356,6 +362,21 @@ async function cargaEvo(gh: THREE.BufferGeometry) {
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: COLOR_FOCO, emissive: COLOR_FOCO, emissiveIntensity: 0.12, roughness: 0.5 }))
     focos.push(m); escena.add(m)
   })
+  const resto = new Uint16Array(b, o + N * T * D * 2, (P.cruces?.length ?? 0) * 2 * D)
+  P.cruces?.forEach((x, j) => {
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(D * 3), 3).setUsage(THREE.DynamicDrawUsage))
+    g.setIndex(new THREE.BufferAttribute(caras, 1)); g.boundingSphere = new THREE.Sphere()
+    const robusto = x.robusto.every(Boolean), pareja = x.estado === 'pareja'
+    // una pareja: relleno tenue y alambre; sin pareja: solo el alambre; poco robusto: todo más apagado
+    const relleno = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: COLOR_FOCO, emissive: COLOR_FOCO, emissiveIntensity: 0.1, roughness: 0.6, transparent: true, opacity: 0, depthWrite: false }))
+    const alambre = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: COLOR_FOCO, wireframe: true, transparent: true, opacity: 0 }))
+    relleno.visible = alambre.visible = false
+    escena.add(relleno, alambre)
+    cruces.push({ tramo: x.tramo, relleno, alambre, pareja, robusto,
+      r: [resto.subarray(2 * j * D, (2 * j + 1) * D), resto.subarray((2 * j + 1) * D, (2 * j + 2) * D)],
+      c: [new THREE.Vector3(...x.centros[0]).applyMatrix4(RAS_A_THREE), new THREE.Vector3(...x.centros[1]).applyMatrix4(RAS_A_THREE)] })
+  })
   // una fecha sin pintado (no se superpuso, o no llegó) se ve «sin dato»: nunca se inventa con la de al lado
   const n = gh.getAttribute('position').count
   const crudos = await Promise.all(P.pintas.map((u) => (u ? trae(E.base + u).catch((e) => { console.error('[HuesoSolo] pintado', u, e); return null }) : Promise.resolve(null))))
@@ -383,20 +404,42 @@ function situa() {
   }
   forma.clear()
   const D = dirs.length / 3
-  focos.forEach((m, i) => {
-    const ra = radios[i]![a]!, rb = radios[i]![b]!, ca = centrosEvo[i]![a]!, cb = centrosEvo[i]![b]!
-    const at = m.geometry.getAttribute('position') as THREE.BufferAttribute, pos = at.array as Float32Array
-    const cx = ca.x + (cb.x - ca.x) * f, cy = ca.y + (cb.y - ca.y) * f, cz = ca.z + (cb.z - ca.z) * f
+  // dibuja una icosfera deformada: centro y radios mezclados entre dos extremos; devuelve el radio mayor (mm)
+  const dibuja = (g: THREE.BufferGeometry, ra: Uint16Array, rb: Uint16Array, ca: THREE.Vector3, cb: THREE.Vector3, t: number) => {
+    const at = g.getAttribute('position') as THREE.BufferAttribute, pos = at.array as Float32Array
+    const cx = ca.x + (cb.x - ca.x) * t, cy = ca.y + (cb.y - ca.y) * t, cz = ca.z + (cb.z - ca.z) * t
     let max = 0
     for (let k = 0; k < D; k++) {
-      const rr = (ra[k]! + (rb[k]! - ra[k]!) * f) / 100
+      const rr = (ra[k]! + (rb[k]! - ra[k]!) * t) / 100
       if (rr > max) max = rr
       pos[3 * k] = cx + dirs[3 * k]! * rr; pos[3 * k + 1] = cy + dirs[3 * k + 1]! * rr; pos[3 * k + 2] = cz + dirs[3 * k + 2]! * rr
     }
+    at.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere()
+    return max
+  }
+  // Tramo entre equipos: los focos de la fecha (umbral común de su equipo) se funden con los del tramo (umbral propio)
+  // al salir y al llegar, en el primer y el último 15 %; en medio solo se ven los del tramo.
+  const cruza = a !== b && !EVO.value.datos.comparable[a]
+  const w = !cruza ? 0 : Math.min(1, f / 0.15, (1 - f) / 0.15)
+  enCruce.value = cruza && w > 0.5
+  const fFoco = cruza ? (f < 0.5 ? 0 : 1) : f      // en un tramo entre equipos los focos de la fecha no se transforman
+  focos.forEach((m, i) => {
+    const max = dibuja(m.geometry, radios[i]![a]!, radios[i]![b]!, centrosEvo[i]![a]!, centrosEvo[i]![b]!, fFoco)
+    const mat = m.material as THREE.MeshStandardMaterial
+    mat.transparent = w > 0; mat.opacity = 1 - w; mat.depthWrite = w === 0
+    m.visible = w < 1
     // por debajo de medio milímetro no se ve ni se puede tocar: es una pista que aún no ha nacido o ya se ha apagado
-    if (max > 0.5) forma.add(i)
-    at.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere()
+    if (max > 0.5 && !enCruce.value) forma.add(i)
   })
+  for (const x of cruces) {
+    const suyo = cruza && x.tramo === a
+    x.relleno.visible = x.alambre.visible = suyo && w > 0
+    if (!x.relleno.visible) continue
+    dibuja(x.relleno.geometry, x.r[0], x.r[1], x.c[0], x.c[1], x.pareja ? f : 0)
+    const tenue = x.robusto ? 1 : 0.45;
+    (x.relleno.material as THREE.MeshStandardMaterial).opacity = (x.pareja ? 0.45 : 0) * tenue * w;
+    (x.alambre.material as THREE.MeshBasicMaterial).opacity = 0.7 * tenue * w
+  }
   pinta = true
 }
 async function geometria(url: string) {
@@ -487,11 +530,11 @@ async function init() {
     if (!enVista) return
     if (EVO.value && vivo !== momento.value) {
       // como el hígado: pasa por las fechas de en medio, ~1,25 s por tramo; con movimiento reducido, de golpe.
-      // Un tramo entre equipos distintos no se interpola: se salta con un fundido (un morfado ahí dibujaría un cambio
-      // que es del equipo y no del hueso; comité médico, 28-dic-26)
+      // Un tramo entre equipos distintos se recorre con sus cruces (umbral propio en cada extremo, malla rayada); solo se
+      // salta con un fundido si una de las dos fechas no se superpuso o el PET no ve el hueso (comité médico, 29-dic-26)
       const sube = momento.value > vivo, de = sube ? Math.floor(vivo) : Math.ceil(vivo) - 1
       const paso = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 9 : dt * 0.8
-      if (de >= 0 && de < nFechas.value - 1 && !EVO.value.datos.comparable[de] && Number.isInteger(vivo)) {
+      if (de >= 0 && de < nFechas.value - 1 && !tramoAnimable(EVO.value.datos, EVO.value.pieza, de) && Number.isInteger(vivo)) {
         vivo = sube ? de + 1 : de
         renderer?.domElement.animate([{ opacity: 0.15 }, { opacity: 1 }], 350)
       } else vivo = Math.abs(momento.value - vivo) <= paso ? momento.value : vivo + Math.sign(momento.value - vivo) * paso
@@ -552,6 +595,7 @@ onBeforeUnmount(() => {
           </template>
         </div>
         <p v-if="EVO && fechasEvo.some((x) => x.corte)" class="hs3__leyfechas"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"><path d="M5 1v12" /></svg>{{ L('equipo distinto: no se compara', 'different scanner: not compared') }}</p>
+        <p v-if="enCruce" class="hs3__leyfechas"><span class="hs3__rayado" aria-hidden="true" />{{ L('malla rayada: foco con su pareja; solo la malla: sin pareja comparable; más apagado: poco firme', 'hatched mesh: focus with its partner; mesh only: no comparable partner; fainter: not robust') }}</p>
         <p v-if="EVO && avisoFecha" class="hs3__avisofecha">{{ avisoFecha }}</p>
       </div>
       <div class="hs3__marco">
@@ -607,6 +651,7 @@ onBeforeUnmount(() => {
 /* la fecha elegida, con borde grueso y sin relleno: no se confunde con la vista elegida, que va llena */
 .hs3 .hs3__fechas button[aria-checked="true"] { border: 2px solid var(--escena-texto); font-weight: 700; }
 .hs3__sinsup { font-weight: 400; opacity: 0.8; }
+.hs3__rayado { width: 14px; height: 14px; flex: none; border: 1px solid var(--color-cta); background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-cta) 55%, transparent) 0 2px, transparent 2px 4px); }
 .hs3__leyfechas { display: flex; align-items: center; gap: var(--sp-4); margin: 0; color: var(--escena-texto); font-size: var(--texto-xs); }
 .hs3 .hs3__fechas button:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
 /* entre dos fechas de equipo distinto, una línea discontinua: el tramo no se compara */

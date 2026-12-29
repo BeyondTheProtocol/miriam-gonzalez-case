@@ -142,12 +142,21 @@ export const RATIO_FORMA = { min: 0.9, max: 1.1 } as const
  * no (el PET lo ve y no pasa el umbral) o fuera (esa fecha no ve el hueso o no se superpuso).
  */
 export type EstadoEvo = 'medida' | 'no' | 'fuera'
+/**
+ * Un tramo entre equipos distintos (29-dic-2026, Miriam: «aunque sea equipo distinto yo necesito que se vea la evolución»;
+ * comité médico, aprobado con matiz): cada extremo con su umbral propio; muestra DÓNDE sigue cada foco, no cuánto cambia.
+ * `pareja` va de un extremo al otro; `sin_pareja` se queda quieto en su sitio (nunca aparece ni desaparece animado).
+ * `robusto[e]` es falso si con el umbral ±12 % el foco no sale igual: se dibuja atenuado.
+ */
+export interface CruceEvo { tramo: number; centros: [[number, number, number], [number, number, number]]; estado: 'pareja' | 'sin_pareja'; num: (number | null)[]; robusto: boolean[] }
 export interface PistaEvo { centros: [number, number, number][]; estado: EstadoEvo[]; num: (number | null)[] }
 export interface RegistroEvo { valido: boolean; mediana_mm?: number; p90_mm?: number; giro_grados?: number }
-export interface PiezaEvo { malla: string; evo: string; pintas: (string | null)[]; direcciones: number; caras: number; registro: RegistroEvo[]; ve: boolean[]; tamano_mm: [number, number, number]; pistas: PistaEvo[] }
+export interface PiezaEvo { malla: string; evo: string; pintas: (string | null)[]; direcciones: number; caras: number; registro: RegistroEvo[]; ve: boolean[]; tamano_mm: [number, number, number]; pistas: PistaEvo[]; cruces?: CruceEvo[] }
 export interface DatosHuesoEvo { version: number; fechas: string[]; equipos: string[]; comparable: boolean[]; umbrales: number[]; pinta: Omit<PintaHueso, 'archivo'>; huesos: Record<string, PiezaEvo>; avisos: string[] }
-/** Bytes de `evo.bin`: direcciones (float32 ×3), caras de la icosfera (uint16 ×3) y radios (uint16, pista × fecha × dirección). */
-export const bytesEvo = (p: PiezaEvo, fechas: number) => p.direcciones * 12 + p.caras * 6 + p.pistas.length * fechas * p.direcciones * 2
+/** Bytes de `evo.bin`: direcciones (float32 ×3), caras de la icosfera (uint16 ×3), radios (uint16, pista × fecha × dirección) y, detrás, los de los cruces (cruce × 2 extremos × dirección). */
+export const bytesEvo = (p: PiezaEvo, fechas: number) => p.direcciones * 12 + p.caras * 6 + (p.pistas.length * fechas + (p.cruces?.length ?? 0) * 2) * p.direcciones * 2
+/** El tramo t → t+1 se puede recorrer poco a poco: mismo equipo, o equipo distinto con las dos fechas superpuestas y vistas (entonces lleva cruces). */
+export const tramoAnimable = (d: DatosHuesoEvo, p: PiezaEvo, t: number) => d.comparable[t] || (!!p.registro[t]?.valido && !!p.registro[t + 1]?.valido && !!p.ve[t] && !!p.ve[t + 1])
 
 /** La fila de hueso.json que es este foco 3D: por su número, y solo si casan sus cifras (si no, null y el test salta). */
 export function filaDeFoco(d: DatosHueso, fecha: string, f: { num: number; hueso: string; suvmax: number; suvpico: number; ml: number }): FocoHueso | null {

@@ -21,7 +21,7 @@
 // Uso:  pnpm test:hueso
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { BANDA_RUIDO, cambioHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
+import { BANDA_RUIDO, cambioHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, tramoAnimable, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
 
 const d: DatosHueso = JSON.parse(readFileSync('app/data/hueso.json', 'utf-8'))
 const ESQ = JSON.parse(readFileSync('app/data/esqueleto.json', 'utf-8'))
@@ -211,6 +211,19 @@ ok(Object.values(d3.cuerpos).every((c) => JSON.stringify(c.escala_corte) === JSO
       // ningún foco se sigue de un equipo a otro: una pista solo se mide en fechas de un mismo grupo
       if (new Set(q.estado.flatMap((x, t) => (x === 'medida' ? [e.equipos[t]] : []))).size > 1) malE.push(`${h} pista ${i}: cruza de un equipo a otro`)
       if (q.centros.some((c) => c.some((x, k) => Math.abs(x) > p.tamano_mm[k]! / 2 + 15))) malE.push(`${h} pista ${i}: un centro cae lejos del hueso`)
+    }
+    // tramos entre equipos (29-dic-26): solo entre fechas de equipo distinto con las dos superpuestas; una pareja lleva fila
+    // en los dos extremos; un foco sin pareja, en uno solo y quieto (mismo centro en los dos extremos)
+    for (const [j, c] of (p.cruces ?? []).entries()) {
+      const t = c.tramo, n0 = c.num[0], n1 = c.num[1]
+      if (!(t >= 0 && t < T - 1) || e.comparable[t] || !tramoAnimable(e, p, t)) malE.push(`${h} cruce ${j}: tramo ${t} no es uno entre equipos con las dos fechas superpuestas`)
+      if (c.centros.length !== 2 || c.num.length !== 2 || c.robusto.length !== 2) malE.push(`${h} cruce ${j}: no trae dos extremos`)
+      if (c.estado === 'pareja' ? n0 == null || n1 == null : c.estado === 'sin_pareja' ? (n0 == null) === (n1 == null) || c.centros[0].some((x, k) => x !== c.centros[1][k]) : true) malE.push(`${h} cruce ${j}: estado ${c.estado} no casa con sus extremos`)
+      for (const [e2, n] of [[0, n0], [1, n1]] as const) {
+        if (n == null) continue
+        const f = d.focos[e.fechas[t + e2]!]?.[n - 1]
+        if (!f || f.hueso !== h) malE.push(`${h} cruce ${j}: la fila ${n} del ${e.fechas[t + e2]} no es un foco suyo`)
+      }
     }
   }
   ok(malE.length === 0, `${Object.keys(e.huesos).length} huesos con evolución casan con hueso.json y con sus ficheros${malE.length ? `: ${malE.slice(0, 6).join(' · ')}` : ''}`)
