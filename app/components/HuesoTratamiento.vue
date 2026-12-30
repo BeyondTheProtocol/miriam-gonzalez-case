@@ -14,6 +14,8 @@ import { BANDA_PICO, BANDA_RUIDO, UMBRAL_CONSENSO, nombreHueso, PRUEBAS_TRATAMIE
 const props = defineProps<{ d: DatosHueso; dens: DatosDensidad | null; evo: DatosHuesoEvo; antesPet: string | null }>()
 const { locale } = useI18n()
 const L = (es: string, en: string) => (locale.value === 'en' ? en : es)
+/** «antes a después» en palabras: la flecha suelta cuenta como icono en el sistema (R6). */
+const de = (a: string | number, b: string | number) => L(`${a} a ${b}`, `${a} to ${b}`)
 const corta = (f: string) => new Date(f + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(' ', '\u00a0')
 const conSigno = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toLocaleString(locale.value)}`
 
@@ -90,12 +92,12 @@ const pct1 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).to
       </p>
       <p v-if="dens.cambio_global_hu != null" class="ht__global">{{ L(`El hueso sin focos también cambia: en la mediana de ${dens.n_huesos_global} huesos, ${conSigno(dens.cambio_global_hu)} HU de un TC a otro. El contraste y la calibración del TC son parecidos en las dos fechas, así que no lo explican. Por eso cada foco se mide frente a su hueso de alrededor.`, `Bone without foci changes too: the median of ${dens.n_huesos_global} bones moves ${conSigno(dens.cambio_global_hu)} HU from one CT to the other. Contrast and CT calibration are similar on both dates, so they don't explain it. That is why each focus is measured against the bone around it.`) }}</p>
       <p class="ht__nota">{{ L(`Cada foco del PET del ${corta(dens.fechas[1])} se mide en la misma zona en los dos TC, frente al hueso de su alrededor del mismo día. «Parecido» es un cambio dentro de ±${dens.banda_hu ?? '—'} HU: lo que cambian, medidas igual, ${dens.n_huesos_banda} zonas del mismo tamaño en hueso sin focos. Es una medida nuestra; no hay una publicada para este protocolo.`, `Each focus on the ${corta(dens.fechas[1])} PET is measured in the same area on both CTs, against the bone around it on the same day. “Similar” means a change within ±${dens.banda_hu ?? '—'} HU: how much ${dens.n_huesos_banda} same-sized areas in bone without foci change when measured the same way. It's our own measure; there is no published one for this protocol.`) }}</p>
-      <p class="ht__aviso">{{ L('Que un foco se haga más denso puede ser hueso que se repara, pero también lo hacen el ácido zoledrónico y el flare de las primeras semanas de un tratamiento. Y una lesión que sigue activa también puede seguir densa. Por eso se lee junto con la captación y el informe.', 'A focus getting denser can be bone repairing itself, but zoledronic acid and the flare of a treatment’s first weeks do it too. And a lesion that is still active can stay dense. That is why it is read together with uptake and the report.') }}</p>
+      <Aviso tipo="limites" :titulo="L('Densidad y tratamiento', 'Density and treatment')"><p>{{ L('Que un foco se haga más denso puede ser hueso que se repara, pero también lo hacen el ácido zoledrónico y el flare de las primeras semanas de un tratamiento. Y una lesión que sigue activa también puede seguir densa. Por eso se lee junto con la captación y el informe.', 'A focus getting denser can be bone repairing itself, but zoledronic acid and the flare of a treatment’s first weeks do it too. And a lesion that is still active can stay dense. That is why it is read together with uptake and the report.') }}</p></Aviso>
       <details class="ht__como">
         <summary>{{ L('Foco a foco', 'Focus by focus') }}</summary>
         <ul class="ht__lista">
           <li v-for="f in lista" :key="f.num">
-            {{ L(`Foco ${f.num}`, `Focus ${f.num}`) }} · {{ nombreHueso(f.hueso, locale) }}: {{ L(`${conSigno(f.rel![0])} → ${conSigno(f.rel![1])} HU frente a su hueso`, `${conSigno(f.rel![0])} → ${conSigno(f.rel![1])} HU vs its bone`) }}<span v-if="f.s"> · {{ L(...SENT[f.s]!) }}</span>
+            {{ L(`Foco ${f.num}`, `Focus ${f.num}`) }} · {{ nombreHueso(f.hueso, locale) }}: {{ L(`${conSigno(f.rel![0])} a ${conSigno(f.rel![1])} HU frente a su hueso`, `${conSigno(f.rel![0])} to ${conSigno(f.rel![1])} HU vs its bone`) }}<span v-if="f.s"> · {{ L(...SENT[f.s]!) }}</span>
           </li>
         </ul>
       </details>
@@ -104,17 +106,17 @@ const pct1 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).to
     <div v-if="capt && antesPet" class="ht__bloque">
       <p class="ht__rotulo">{{ L(`Captación de cada hueso · PET del ${corta(antesPet)} y del ${corta(ultimo)}, mismo equipo`, `Uptake of each bone · PETs of ${corta(antesPet)} and ${corta(ultimo)}, same scanner`) }}</p>
       <p class="ht__recuento"><b>{{ capt.baja }}</b> {{ L('huesos captan menos', 'bones take up less') }} · <b>{{ capt.igual }}</b> {{ L('sin cambio medible', 'no measurable change') }} · <b>{{ capt.sube }}</b> {{ L('captan más', 'take up more') }} · <b>{{ capt.discordante }}</b> {{ L('con las dos medidas en desacuerdo', 'where the two measures disagree') }}<template v-if="capt.nuevo"> · <b>{{ capt.nuevo }}</b> {{ L('con foco solo en la fecha de después', 'with a focus only on the later date') }}</template></p>
-      <p class="ht__recuento">{{ L(`Focos: ${capt.focos[0]} → ${capt.focos[1]} · volumen que capta: ${capt.ml[0]} → ${capt.ml[1]} ml`, `Foci: ${capt.focos[0]} → ${capt.focos[1]} · volume taking up: ${capt.ml[0]} → ${capt.ml[1]} ml`) }}</p>
+      <p class="ht__recuento">{{ L(`Focos: ${capt.focos[0]} a ${capt.focos[1]} · volumen que capta: ${capt.ml[0]} a ${capt.ml[1]} ml`, `Foci: ${capt.focos[0]} to ${capt.focos[1]} · volume taking up: ${capt.ml[0]} to ${capt.ml[1]} ml`) }}</p>
       <p class="ht__nota">{{ L(`Huesos con algún foco en una de las dos fechas. Los dos PET son del mismo equipo y se hicieron a la misma hora tras la inyección. Cada hueso se mira con dos medidas: el punto que más capta (SUVmax) y la media del centímetro cúbico que más capta (SUVpico). Cada una tiene su banda de lo que varía de por sí una lesión ósea de una prueba a otra: ${pct1(BANDA_RUIDO.baja)} a ${pct1(BANDA_RUIDO.sube)} % el máximo y ${pct1(BANDA_PICO.baja)} a ${pct1(BANDA_PICO.sube)} % el pico. Si las dos no dicen lo mismo, el hueso cuenta como «en desacuerdo». La banda viene de lesiones sueltas en otro equipo; aquí se aplica al hueso entero.`, `Bones with a focus on either date. Both PETs are from the same scanner and were taken at the same time after injection. Each bone is read with two measures: the hottest point (SUVmax) and the average of the hottest cubic centimetre (SUVpeak). Each has its own band for how much a bone lesion varies by itself from one scan to the next: ${pct1(BANDA_RUIDO.baja)} to ${pct1(BANDA_RUIDO.sube)}% for the maximum and ${pct1(BANDA_PICO.baja)} to ${pct1(BANDA_PICO.sube)}% for the peak. If the two disagree, the bone counts as “disagreeing”. The band comes from single lesions on another scanner; here it is applied to the whole bone.`) }}</p>
       <details class="ht__como">
         <summary>{{ L('Hueso a hueso', 'Bone by bone') }}</summary>
         <ul class="ht__lista">
-          <li v-for="x in capt.huesos" :key="x.hueso">{{ nombreHueso(x.hueso, locale) }}: {{ L('máximo', 'max') }} {{ num2(x.max[0]) }} → {{ num2(x.max[1]) }}<template v-if="x.pctMax != null"> ({{ pct1(x.pctMax) }} %)</template> · {{ L('pico', 'peak') }} {{ num2(x.pico[0]) }} → {{ num2(x.pico[1]) }}<template v-if="x.pctPico != null"> ({{ pct1(x.pctPico) }} %)</template><span v-if="x.sentido !== 'baja' && x.sentido !== 'sube'"> · {{ L(...SENTC[x.sentido]!) }}</span></li>
+          <li v-for="x in capt.huesos" :key="x.hueso">{{ nombreHueso(x.hueso, locale) }}: {{ L('máximo', 'max') }} {{ de(num2(x.max[0]), num2(x.max[1])) }}<template v-if="x.pctMax != null"> ({{ pct1(x.pctMax) }} %)</template> · {{ L('pico', 'peak') }} {{ de(num2(x.pico[0]), num2(x.pico[1])) }}<template v-if="x.pctPico != null"> ({{ pct1(x.pctPico) }} %)</template><span v-if="x.sentido !== 'baja' && x.sentido !== 'sube'"> · {{ L(...SENTC[x.sentido]!) }}</span></li>
         </ul>
       </details>
       <template v-if="ff && ff.parejas.length">
         <p class="ht__rotulo ht__rotulo--sub">{{ L('Foco a foco: el mismo sitio del hueso en las dos fechas', 'Focus by focus: the same spot of the bone on both dates') }}</p>
-        <p class="ht__aviso">{{ L('Cambio automático, sin validar. No valora cómo va el tratamiento.', 'Automatic change, not validated. It does not assess how the treatment is going.') }}</p>
+        <Aviso tipo="limites" :titulo="L('Sin validar', 'Not validated')"><p>{{ L('Cambio automático, sin validar. No valora cómo va el tratamiento.', 'Automatic change, not validated. It does not assess how the treatment is going.') }}</p></Aviso>
         <p class="ht__recuento"><b>{{ ff.parejas.length }}</b> {{ L('focos se ven en las dos fechas', 'foci are seen on both dates') }}:</p>
         <ul class="ht__lista ht__lista--recuento">
           <li><b>{{ ff.baja }}</b> {{ L('captan menos, con claridad', 'take up less, clearly') }} · <b>{{ ff.baja_debil }}</b> {{ L('captan menos, medida poco fiable', 'take up less, unreliable measure') }}</li>
@@ -126,7 +128,7 @@ const pct1 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).to
         <details class="ht__como">
           <summary>{{ L('Foco a foco', 'Focus by focus') }}</summary>
           <ul class="ht__lista">
-            <li v-for="x in ff.parejas" :key="x.num.join('-')">{{ nombreHueso(x.hueso, locale) }}, n.º {{ x.num[0] }} → {{ x.num[1] }}: {{ L('máximo', 'max') }} {{ num2(x.max[0]) }} → {{ num2(x.max[1]) }} ({{ pct1(x.pctMax) }} %) · {{ L('pico', 'peak') }} {{ num2(x.pico[0]) }} → {{ num2(x.pico[1]) }} ({{ pct1(x.pctPico) }} %) · {{ num1(x.ml[0]) }} → {{ num1(x.ml[1]) }} ml · {{ L(...SENTF[x.sentido]!) }}<template v-if="x.pequeno"> · {{ L('menos de 1 ml', 'under 1 ml') }}</template><template v-if="x.vecino"> · {{ L('otro foco a menos de 15 mm', 'another focus within 15 mm') }}</template></li>
+            <li v-for="x in ff.parejas" :key="x.num.join('-')">{{ nombreHueso(x.hueso, locale) }}, n.º {{ de(x.num[0], x.num[1]) }}: {{ L('máximo', 'max') }} {{ de(num2(x.max[0]), num2(x.max[1])) }} ({{ pct1(x.pctMax) }} %) · {{ L('pico', 'peak') }} {{ de(num2(x.pico[0]), num2(x.pico[1])) }} ({{ pct1(x.pctPico) }} %) · {{ de(num1(x.ml[0]), num1(x.ml[1])) }} ml · {{ L(...SENTF[x.sentido]!) }}<template v-if="x.pequeno"> · {{ L('menos de 1 ml', 'under 1 ml') }}</template><template v-if="x.vecino"> · {{ L('otro foco a menos de 15 mm', 'another focus within 15 mm') }}</template></li>
           </ul>
         </details>
       </template>
@@ -141,8 +143,7 @@ const pct1 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).to
 .ht .ht__rotulo, .ht__tabla caption { font: 600 var(--texto-sm) / 1.3 var(--font-body); text-align: left; padding-bottom: var(--sp-4); }
 .ht__bloque { display: grid; gap: var(--sp-8); padding-top: var(--sp-8); border-top: 1px solid var(--trazo-interactivo); }
 .ht .ht__recuento, .ht .ht__global { font-variant-numeric: tabular-nums; }
-.ht .ht__nota, .ht__como, .ht .ht__aviso { font-size: var(--texto-xs); }
-.ht .ht__aviso { padding-left: var(--sp-8); border-left: 3px solid currentColor; }
+.ht .ht__nota, .ht__como { font-size: var(--texto-xs); }
 .ht__como summary { display: inline-flex; align-items: center; min-height: var(--control-min); cursor: pointer; text-decoration: underline; text-underline-offset: 0.25em; }
 .ht__como summary:focus-visible { outline: 2px solid var(--anillo-foco); outline-offset: 2px; }
 .ht__rotulo--sub { margin-top: var(--sp-16); }
