@@ -22,21 +22,30 @@ const ALLOWED_ORIGINS = [
   'http://127.0.0.1:8888',
 ]
 
-function isAllowedRequest(req: Request): boolean {
+function refererOrigin(referer: string): string | null {
+  try {
+    return new URL(referer).origin
+  } catch {
+    return null
+  }
+}
+
+export function isAllowedRequest(req: Request): boolean {
   const origin = req.headers.get('origin')
   const referer = req.headers.get('referer')
   if (!origin && !referer) return true
-  if (origin && ALLOWED_ORIGINS.includes(origin)) return true
-  if (referer && ALLOWED_ORIGINS.some((o) => referer.startsWith(o))) return true
+  if (origin) return ALLOWED_ORIGINS.includes(origin)
+  if (referer) {
+    const refOrigin = refererOrigin(referer)
+    return refOrigin !== null && ALLOWED_ORIGINS.includes(refOrigin)
+  }
   return false
 }
 
-function securityHeaders(req: Request): HeadersInit {
+function baseHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get('origin') ?? ''
   const allowOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : 'https://helpmiriam.com'
   return {
-    'Netlify-CDN-Cache-Control': CDN,
-    'Cache-Control': 'public, max-age=0, must-revalidate',
     'X-Robots-Tag': 'noindex, nofollow',
     'X-Content-Type-Options': 'nosniff',
     'Access-Control-Allow-Origin': allowOrigin,
@@ -44,13 +53,29 @@ function securityHeaders(req: Request): HeadersInit {
   }
 }
 
-function forbidden(req: Request) {
-  return new Response('Forbidden', { status: 403, headers: securityHeaders(req) })
+export function securityHeaders(req: Request): Record<string, string> {
+  return {
+    ...baseHeaders(req),
+    'Netlify-CDN-Cache-Control': CDN,
+    'Cache-Control': 'public, max-age=0, must-revalidate',
+  }
+}
+
+function noStoreHeaders(req: Request): Record<string, string> {
+  return {
+    ...baseHeaders(req),
+    'Netlify-CDN-Cache-Control': 'private, no-store',
+    'Cache-Control': 'no-store',
+  }
+}
+
+export function forbidden(req: Request) {
+  return new Response('Forbidden', { status: 403, headers: noStoreHeaders(req) })
 }
 
 export default async (req: Request) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
-    return new Response('Method not allowed', { status: 405 })
+    return new Response('Method not allowed', { status: 405, headers: noStoreHeaders(req) })
   }
 
   if (!isAllowedRequest(req)) {
@@ -79,6 +104,6 @@ export default async (req: Request) => {
         },
       })
     }
-    return new Response('donations unavailable', { status: 502 })
+    return new Response('donations unavailable', { status: 502, headers: noStoreHeaders(req) })
   }
 }
