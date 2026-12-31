@@ -286,6 +286,9 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
     ok(vue.includes('cambiosPorHueso(') && /sentido === 'nuevo'/.test(vue) && /sentido === 'discordante'/.test(vue),
       'hueso.vue: cambio() sale de cambiosPorHueso y trata «nuevo» y «discordante»')
     ok(!readFileSync('app/utils/hueso.ts', 'utf-8').includes('su basal está a nivel de fondo'), 'hueso.ts: sin la justificación falsa de «nuevo»')
+    const solo = readFileSync('app/components/HuesoSolo.client.vue', 'utf-8')
+    ok(/fPinta = cruza \? \(f < 0\.5 \? 0 : 1\) : f/.test(solo) && solo.includes('(y - x) * fPinta') && !solo.includes('x.pareja ? f :'),
+      'visor: entre equipos ni el pintado se funde ni la pareja crece (cambian a mitad del tramo)')
   }
   {
     const ev: DatosHuesoEvo = JSON.parse(readFileSync('app/data/hueso-evolucion.json', 'utf-8'))

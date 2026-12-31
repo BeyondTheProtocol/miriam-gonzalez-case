@@ -396,10 +396,14 @@ async function cargaEvo(gh: THREE.BufferGeometry) {
 function situa() {
   if (!EVO.value) return
   const T = nFechas.value, a = Math.max(0, Math.min(T - 1, Math.floor(vivo))), b = Math.min(T - 1, a + 1), f = vivo - a
+  // Tramo entre equipos: nada se funde ni se transforma (cabos de /hueso, 31-dic-2026: diseño y verificación vieron que la
+  // mezcla del pintado y de las parejas se leía como evolución). El pintado cambia de golpe a mitad del tramo.
+  const cruza = a !== b && !EVO.value.datos.comparable[a]
+  const fPinta = cruza ? (f < 0.5 ? 0 : 1) : f
   if (mezcla) {
     const canal = vista.value === 'hu' ? 'hu' : 'fdg', A = pintasEvo[a]?.[canal], B = pintasEvo[b]?.[canal], out = mezcla.array as Float32Array
     const s = [SIN_DATO.r, SIN_DATO.g, SIN_DATO.b]
-    for (let i = 0; i < out.length; i++) { const x = A ? A[i]! : s[i % 3]!, y = B ? B[i]! : s[i % 3]!; out[i] = x + (y - x) * f }
+    for (let i = 0; i < out.length; i++) { const x = A ? A[i]! : s[i % 3]!, y = B ? B[i]! : s[i % 3]!; out[i] = x + (y - x) * fPinta }
     mezcla.needsUpdate = true
   }
   forma.clear()
@@ -419,7 +423,6 @@ function situa() {
   }
   // Tramo entre equipos: los focos de la fecha (umbral común de su equipo) se funden con los del tramo (umbral propio)
   // al salir y al llegar, en el primer y el último 15 %; en medio solo se ven los del tramo.
-  const cruza = a !== b && !EVO.value.datos.comparable[a]
   const w = !cruza ? 0 : Math.min(1, f / 0.15, (1 - f) / 0.15)
   enCruce.value = cruza && w > 0.5
   const fFoco = cruza ? (f < 0.5 ? 0 : 1) : f      // en un tramo entre equipos los focos de la fecha no se transforman
@@ -435,7 +438,7 @@ function situa() {
     const suyo = cruza && x.tramo === a
     x.relleno.visible = x.alambre.visible = suyo && w > 0
     if (!x.relleno.visible) continue
-    dibuja(x.relleno.geometry, x.r[0], x.r[1], x.c[0], x.c[1], x.pareja ? f : 0)
+    dibuja(x.relleno.geometry, x.r[0], x.r[1], x.c[0], x.c[1], x.pareja ? fPinta : 0)   // la pareja salta, no crece
     const tenue = x.robusto ? 1 : 0.45;
     (x.relleno.material as THREE.MeshStandardMaterial).opacity = (x.pareja ? 0.45 : 0) * tenue * w;
     (x.alambre.material as THREE.MeshBasicMaterial).opacity = 0.7 * tenue * w
