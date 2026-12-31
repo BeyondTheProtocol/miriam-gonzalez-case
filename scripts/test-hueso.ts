@@ -308,6 +308,13 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
       }
       ok(!malP.length, `visor: el cambiador nunca entra con fracción en un tramo entre equipos${malP.length ? ' — ' + malP.slice(0, 3).join('; ') : ''}`)
     }
+    ok(vue.includes('BANDA_PICO.baja') && vue.includes('SUVpico de ${num(pico(ficha.h') && !vue.includes('cuánto cambia su SUVmax') && !vue.includes('un cambio de SUVmax entre'), 'lista: la nota, la ficha y «Cómo se lee» nombran las dos medidas que usa el rótulo')
+    {
+      // el test busca cadenas y no compila la página: un nombre declarado dos veces rompía el build y salía en verde (31-dic)
+      const dup = (src: string) => { const n = [...src.matchAll(/^(?:const|let|function)\s+([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]!); return n.filter((x, i) => n.indexOf(x) !== i) }
+      const dv = dup(vue), ds = dup(solo)
+      ok(!dv.length && !ds.length, `página y visor: ningún nombre de primer nivel declarado dos veces${dv.length || ds.length ? ' — ' + [...dv, ...ds].join(', ') : ''}`)
+    }
     ok(!vue.includes('para que su tamaño se compare') && !vue.includes('so that its size can be compared'), 'visor: la nota no promete que el tamaño de la zona medida se compare')
   }
   {
