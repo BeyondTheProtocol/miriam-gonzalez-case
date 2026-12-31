@@ -121,21 +121,6 @@
    }
   },
   {
-   "n": 9,
-   "mm": 7.7,
-   "segmento": 8,
-   "centro": [
-    79.07,
-    14.27,
-    17.93
-   ],
-   "sin_confirmar": true,
-   "pet": {
-    "suvmax": 4.1,
-    "dudoso": true
-   }
-  },
-  {
    "n": 10,
    "mm": 7.3,
    "segmento": 7,
@@ -172,20 +157,6 @@
    "antes_mm": 10.5,
    "pet": {
     "fondo": true
-   }
-  },
-  {
-   "n": 13,
-   "mm": 5.4,
-   "segmento": 8,
-   "centro": [
-    57.97,
-    45.77,
-    53.93
-   ],
-   "sin_confirmar": true,
-   "pet": {
-    "suvmax": 3.3
    }
   },
   {
@@ -287,6 +258,19 @@
     -3.37
    ],
    "antes_mm": 9.2
+  },
+  {
+   "n": 13,
+   "mm": 4.1,
+   "segmento": 8,
+   "centro": [
+    57.97,
+    45.77,
+    53.93
+   ],
+   "pet": {
+    "suvmax": 3.3
+   }
   },
   {
    "n": 22,
@@ -2164,48 +2148,17 @@
     ]
    },
    {
-    "n": 9,
-    "segmento": 8,
-    "estado": [
-     "no",
-     "no",
-     "auto"
-    ],
-    "mm": [
-     null,
-     null,
-     null
-    ],
-    "centros": [
-     [
-      79.07,
-      14.27,
-      17.93
-     ],
-     [
-      79.07,
-      14.27,
-      17.93
-     ],
-     [
-      79.07,
-      14.27,
-      17.93
-     ]
-    ]
-   },
-   {
     "n": 13,
     "segmento": 8,
     "estado": [
      "no",
      "medida",
-     "auto"
+     "medida"
     ],
     "mm": [
      null,
      9.2,
-     null
+     4.1
     ],
     "centros": [
      [
