@@ -1,10 +1,10 @@
 {
   "corte": "2026-12-31",
   "moneda": "EUR",
-  "comprometido": 94837.43,
-  "disponible": 15661.8,
+  "comprometido": 94837.88,
+  "disponible": 15661.35,
   "partidas": [
-    { "clave": "tax", "importe": 22394.72 },
+    { "clave": "tax", "importe": 22395.17 },
     { "clave": "travel", "importe": 19013.69 },
     { "clave": "ai", "importe": 16869.18 },
     { "clave": "legal", "importe": 11055.0 },
