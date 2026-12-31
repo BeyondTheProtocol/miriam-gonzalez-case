@@ -1,20 +1,20 @@
 {
-  "corte": "2026-11-17",
+  "corte": "2026-12-31",
   "moneda": "EUR",
-  "comprometido": 79429.63,
-  "disponible": 15521.55,
+  "comprometido": 94837.43,
+  "disponible": 15661.8,
   "partidas": [
-    { "clave": "tax", "importe": 17662.27 },
-    { "clave": "travel", "importe": 14755.06 },
-    { "clave": "ai", "importe": 14682.59 },
-    { "clave": "legal", "importe": 10043.0 },
-    { "clave": "diagnostics", "importe": 9480.88 },
-    { "clave": "treatment", "importe": 3854.91 },
+    { "clave": "tax", "importe": 22394.72 },
+    { "clave": "travel", "importe": 19013.69 },
+    { "clave": "ai", "importe": 16869.18 },
+    { "clave": "legal", "importe": 11055.0 },
+    { "clave": "diagnostics", "importe": 9577.67 },
+    { "clave": "treatment", "importe": 6174.83 },
+    { "clave": "equipment", "importe": 3905.94 },
     { "clave": "samples", "importe": 3724.15 },
-    { "clave": "equipment", "importe": 3310.45 },
-    { "clave": "outreach", "importe": 1916.32 }
+    { "clave": "outreach", "importe": 2122.25 }
   ],
-  "viajes": { "zurich": 6251.87, "ensayos": 6403.03, "congresos": 2100.16 },
+  "viajes": { "zurich": 6251.87, "ensayos": 9518.11, "congresos": 3243.71 },
   "rebiopsia": {
     "fecha": "2026-08-19",
     "ejecutado": 8051.29,
