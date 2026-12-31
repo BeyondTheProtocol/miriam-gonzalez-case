@@ -206,16 +206,13 @@ function submitFind() {
   findError.value = ''
   const q = findQuery.value.trim()
   if (!q) return
-  const ok = starMapRef.value?.focusByName(q)
-  if (!ok) {
+  const id = starMapRef.value?.focusByName(q)
+  if (!id) {
     findError.value = t('thanksWall.find_star_no_match')
     activeDonorId.value = null
     return
   }
-  const hit = donations.value.find((d) =>
-    d.name.toLowerCase().includes(q.toLowerCase())
-  )
-  activeDonorId.value = hit?.id ?? null
+  activeDonorId.value = id
 }
 
 onMounted(async () => {
