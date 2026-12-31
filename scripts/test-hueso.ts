@@ -286,8 +286,14 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
     ok(new Set(f.parejas.map((x) => x.num.join('-'))).size === f.parejas.length, 'foco a foco: ninguna pareja repetida')
     ok(f.baja + f.baja_debil + f.igual + f.sube + f.sube_debil + f.discordante === f.parejas.length && Number.isInteger(f.soloAntes) && Number.isInteger(f.soloDespues), 'foco a foco: el recuento cuadra')
     ok(f.parejas.filter((x) => x.sentido === 'igual').every((x) => x.pctMax >= BANDA_RUIDO.baja && x.pctMax <= BANDA_RUIDO.sube), '«sin cambio medible» foco a foco exige el máximo dentro de su banda')
-    ok(f.parejas.every((x) => (x.sentido !== 'sube' && x.sentido !== 'baja') || (!x.pequeno && !x.vecino)), 'foco a foco: «con claridad» nunca lleva marca')
+    ok(f.parejas.every((x) => (x.sentido !== 'sube' && x.sentido !== 'baja') || (!x.pequeno && !x.vecino && !x.partido)), 'foco a foco: «pasa QIBA o PERCIST» nunca lleva marca')
     ok(f.parejas.filter((x) => x.sentido === 'sube' || x.sentido === 'baja').every((x) => Math.abs(x.pctMax) >= 28 || Math.abs(x.pctPico) >= 30), 'foco a foco: «con claridad» pasa un criterio de consenso')
+    // verificación, 31-dic-2026: todo foco de cada fecha cae en una casilla, y un foco que se parte no sale como «claro»
+    const nDespues = new Set(f.parejas.map((x) => x.num[1])).size
+    ok(f.parejas.length + f.soloAntes + f.sinAlinear[0] + f.sinPista[0] === f.total[0] && nDespues + f.soloDespues + f.enHuella + f.sinAlinear[1] + f.sinPista[1] === f.total[1], `foco a foco: parejas, sin pareja y sin seguir suman todos los focos de cada fecha (${f.total.join(' y ')})`)
+    const l2 = f.parejas.find((x) => x.hueso === 'vertebrae_L2')
+    ok(!l2 || l2.partido, 'foco a foco: L2 (el foco de octubre se parte en diciembre) sale marcado como partido')
+    ok(f.parejas.every((x) => !x.concentrada || [d.focos[antes]![x.num[0] - 1], d.focos[ultimoPet]![x.num[1] - 1]].some((y) => y?.aviso?.includes('concentrada'))), 'foco a foco: la marca de captación concentrada sale de su aviso')
     ok(f.parejas.every((x) => x.pequeno === (Math.min(...x.ml) < 1)), 'foco a foco: la marca de foco pequeño vale igual en las dos fechas')
     ok(/No valora cómo va el tratamiento\./.test(compF) && compF.indexOf('No valora cómo va el tratamiento') < compF.indexOf('class="ht__bloque"'), 'la sección lleva arriba, antes del primer bloque, el aviso de que no es una valoración')
     ok(!/(?<![.\w])(nuevos?|desaparec\w*|resuelt\w*|cambio real|significativ\w*)(?![\w:])/i.test(compF.replace(/<style[\s\S]*$/, '').replace(/\/\*\*[\s\S]*?\*\//g, '')), 'foco a foco: sin «nuevo», «desaparecido», «resuelto» ni «cambio real»')
