@@ -289,7 +289,7 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
     ok(f.parejas.every((x) => (x.sentido !== 'sube' && x.sentido !== 'baja') || (!x.pequeno && !x.vecino)), 'foco a foco: «con claridad» nunca lleva marca')
     ok(f.parejas.filter((x) => x.sentido === 'sube' || x.sentido === 'baja').every((x) => Math.abs(x.pctMax) >= 28 || Math.abs(x.pctPico) >= 30), 'foco a foco: «con claridad» pasa un criterio de consenso')
     ok(f.parejas.every((x) => x.pequeno === (Math.min(...x.ml) < 1)), 'foco a foco: la marca de foco pequeño vale igual en las dos fechas')
-    ok(/Cambio automático, sin validar\. No valora cómo va el tratamiento\./.test(compF), 'foco a foco: lleva el aviso de que no es una valoración')
+    ok(/No valora cómo va el tratamiento\./.test(compF) && compF.indexOf('No valora cómo va el tratamiento') < compF.indexOf('class="ht__bloque"'), 'la sección lleva arriba, antes del primer bloque, el aviso de que no es una valoración')
     ok(!/(?<![.\w])(nuevos?|desaparec\w*|resuelt\w*|cambio real|significativ\w*)(?![\w:])/i.test(compF.replace(/<style[\s\S]*$/, '').replace(/\/\*\*[\s\S]*?\*\//g, '')), 'foco a foco: sin «nuevo», «desaparecido», «resuelto» ni «cambio real»')
     ok(parejasFocos(d, ev, '2026-09-08', ultimoPet) === null, 'foco a foco: entre equipos distintos no se empareja')
   }
