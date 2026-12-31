@@ -383,6 +383,10 @@ function init() {
   for (const sc of scenes) sc.environment = envTex
   // UNA sola cámara + UN OrbitControls (las 3 vistas comparten orientación)
   controls = new OrbitControls(camera, renderer.domElement)
+  // El dedo en vertical baja por la página; en horizontal gira; con dos, acerca e inclina (como HigadoSolo). En «Ver en grande» no hay
+  // página que bajar: ahí un dedo gira en los dos ejes.
+  if (!host.value?.closest('[role="dialog"]')) renderer.domElement.style.touchAction = 'pan-y'
+  controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE
   // la rueda sola hace scroll de la página; Ctrl/⌘ + rueda (o pellizco) acerca (ver useAlVer.ts)
   sueltaRueda = ruedaConModificador(renderer.domElement.parentElement!, () => L('Ctrl o ⌘ + rueda para acercar', 'Ctrl or ⌘ + scroll to zoom'))
   controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false
@@ -1004,7 +1008,8 @@ onBeforeUnmount(() => {
     if (probeLeave) dom.removeEventListener('pointerleave', probeLeave)
   }
   disposeBiopsyNeedle(); disposeTargetMarker(); disposeMeshes()
-  pmrem?.dispose(); renderer?.dispose()
+  // Soltar el contexto WebGL YA: dispose() no lo hace, y cada visor cerrado dejaba el suyo vivo (mismo caso que CelulaExplorarEstructura)
+  controls?.dispose(); pmrem?.dispose(); renderer?.forceContextLoss(); renderer?.dispose()
 })
 </script>
 
@@ -1185,7 +1190,7 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- fallback digno sin-WebGL: fotograma del MISMO CT -->
-        <div v-if="failed" class="absolute inset-0">
+        <div v-if="failed" class="absolute inset-0 btv-respaldo">
           <BoneFrameViewer :mesh-key="meshKey" kind="vertebra" />
           <div
             class="absolute bottom-0 inset-x-0 px-2 py-1 text-xs text-center"
@@ -1250,6 +1255,12 @@ onBeforeUnmount(() => {
 
 /* El recuadro oscuro del visor (y su versión sin reconstrucción): el radio de los tres visores de /lesiones (--radius-btn). */
 .btv-caja { border-radius: var(--radius-btn); }
+
+/* Respaldo sin WebGL: el fotograma llena el hueco del visor (12/5 en escritorio, 4/5 en móvil). Con su 5/4 propio medía 576 px en un
+   hueco de 300 y el hueso salía cortado por abajo. La ayuda de giro sube para no pisar el rótulo de «Vista estática». */
+.btv-respaldo :deep(> div:first-child) { height: 100%; }
+.btv-respaldo :deep(.bfv-caja) { height: 100%; aspect-ratio: auto !important; }
+.btv-respaldo :deep(.bfv-hint) { bottom: 32px; }
 
 /* ---- títulos + leyenda por panel ---- */
 .btv-titles {

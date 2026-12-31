@@ -173,6 +173,8 @@ async function init() {
   scene.add(camera)
 
   controls = new OrbitControls(camera, renderer.domElement)
+  renderer.domElement.style.touchAction = 'pan-y' // el dedo en vertical baja por la página; en horizontal gira; con dos, acerca e inclina (como HigadoSolo)
+  controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE
   // la rueda sola hace scroll de la página; Ctrl/⌘ + rueda (o pellizco) acerca (ver useAlVer.ts)
   sueltaRueda = ruedaConModificador(renderer.domElement.parentElement!, () => L('Ctrl o ⌘ + rueda para acercar', 'Ctrl or ⌘ + scroll to zoom'))
   controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false
@@ -241,7 +243,8 @@ onBeforeUnmount(() => {
     const m = o as THREE.Mesh
     if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose() }
   })
-  controls?.dispose(); pmrem?.dispose(); renderer?.dispose()
+  // Soltar el contexto WebGL YA: dispose() no lo hace, y cada visor cerrado dejaba el suyo vivo (mismo caso que CelulaExplorarEstructura)
+  controls?.dispose(); pmrem?.dispose(); renderer?.forceContextLoss(); renderer?.dispose()
 })
 </script>
 

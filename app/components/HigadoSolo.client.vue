@@ -483,7 +483,8 @@ onMounted(() => {
 let ido = false            // se ha salido de la página: lo que llegue tarde se suelta y no arranca nada
 function suelta() {
   escena.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose() } })
-  controls?.dispose(); pmrem?.dispose(); renderer?.dispose()
+  // Soltar el contexto WebGL YA: dispose() no lo hace, y cada visor cerrado dejaba el suyo vivo (mismo caso que CelulaExplorarEstructura)
+  controls?.dispose(); pmrem?.dispose(); renderer?.forceContextLoss(); renderer?.dispose()
 }
 onBeforeUnmount(() => {
   ido = true
