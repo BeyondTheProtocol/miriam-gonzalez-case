@@ -27,7 +27,7 @@ import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 import type { DatosHuesoEvo, PiezaEvo, PiezaHueso3D } from '~/utils/hueso'
-import { bytesEvo, tramoAnimable } from '~/utils/hueso'
+import { bytesEvo, pasoVivo, tramoAnimable } from '~/utils/hueso'
 
 // cifras: el texto de cada foco ya hecho por la página desde hueso.json (fuente única); el 3D no pinta cifras propias
 // pieza: el hueso de la fecha de la página (null en evolución si ese día no tiene focos propios)
@@ -532,14 +532,13 @@ async function init() {
     if (!enVista) return
     if (EVO.value && vivo !== momento.value) {
       // como el hígado: pasa por las fechas de en medio, ~1,25 s por tramo; con movimiento reducido, de golpe.
-      // Un tramo entre equipos distintos se recorre con sus cruces (umbral propio en cada extremo, malla rayada); solo se
-      // salta con un fundido si una de las dos fechas no se superpuso o el PET no ve el hueso (comité médico, 29-dic-26)
+      // Un tramo entre equipos distintos se salta con un fundido (orden de Miriam, 31-dic-26: «apaga los cruces entre equipos»).
       const sube = momento.value > vivo, de = sube ? Math.floor(vivo) : Math.ceil(vivo) - 1
       const paso = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 9 : dt * 0.8
       if (de >= 0 && de < nFechas.value - 1 && !tramoAnimable(EVO.value.datos, EVO.value.pieza, de) && Number.isInteger(vivo)) {
         vivo = sube ? de + 1 : de
         renderer?.domElement.animate([{ opacity: 0.15 }, { opacity: 1 }], 350)
-      } else vivo = Math.abs(momento.value - vivo) <= paso ? momento.value : vivo + Math.sign(momento.value - vivo) * paso
+      } else vivo = pasoVivo(vivo, momento.value, paso)
       situa(); pintaEleccion()
       if (vivo === momento.value) quieta.value = true
     }

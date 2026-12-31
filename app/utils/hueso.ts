@@ -158,6 +158,12 @@ export interface DatosHuesoEvo { version: number; fechas: string[]; equipos: str
 export const bytesEvo = (p: PiezaEvo, fechas: number) => p.direcciones * 12 + p.caras * 6 + (p.pistas.length * fechas + (p.cruces?.length ?? 0) * 2) * p.direcciones * 2
 /** El tramo t → t+1 se puede recorrer poco a poco solo dentro de un mismo equipo. Entre equipos, salto con fundido y el aviso de
  *  equipo distinto, sin cruces ni seguimiento de focos (Miriam, 31-dic-2026: «apaga los cruces entre equipos»). */
+/** Un paso del cambiador hacia `meta`: nunca cruza una fecha entera de golpe, así cada tramo empieza en su extremo
+ *  (si no, al ir de julio a octubre se entraba con fracción en el tramo entre equipos y no se saltaba con fundido). */
+export const pasoVivo = (vivo: number, meta: number, paso: number) => {
+  const tope = meta > vivo ? Math.min(meta, Math.floor(vivo) + 1) : Math.max(meta, Math.ceil(vivo) - 1)
+  return Math.abs(tope - vivo) <= paso ? tope : vivo + Math.sign(tope - vivo) * paso
+}
 export const tramoAnimable = (d: DatosHuesoEvo, _p: PiezaEvo, t: number) => !!d.comparable[t]
 
 /** La fila de hueso.json que es este foco 3D: por su número, y solo si casan sus cifras (si no, null y el test salta). */

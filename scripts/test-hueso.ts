@@ -21,7 +21,7 @@
 // Uso:  pnpm test:hueso
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { BANDA_RUIDO, cambioHueso, cambiosPorHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, tramoAnimable, PRUEBAS_TRATAMIENTO, parejasFocos, recuentoCaptacion, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
+import { BANDA_RUIDO, cambioHueso, cambiosPorHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, pasoVivo, tramoAnimable, PRUEBAS_TRATAMIENTO, parejasFocos, recuentoCaptacion, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
 
 const d: DatosHueso = JSON.parse(readFileSync('app/data/hueso.json', 'utf-8'))
 const ESQ = JSON.parse(readFileSync('app/data/esqueleto.json', 'utf-8'))
@@ -292,6 +292,22 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
     ok(Object.values(evo.huesos).every((p) => (p.cruces ?? []).length === 0), 'visor: ningún cruce entre equipos en el JSON publicado')
     ok(evo.comparable.every((c, t) => c || Object.values(evo.huesos).every((p) => !tramoAnimable(evo, p, t))), 'visor: un tramo entre equipos no se anima (salto con fundido)')
     ok(!solo.includes('muestra dónde sigue cada foco') && !vue.includes('dónde sigue cada foco') && !vue.includes('malla rayada'), 'visor: ni la página ni el visor dicen que se sigue cada foco entre equipos')
+    {
+      // reproduce el bucle de tic(): de cualquier fecha a cualquier otra, con pasos de 60 fps y de 10 fps,
+      // nunca se queda con fracción dentro de un tramo entre equipos (si no, se ocultan los focos a mitad)
+      const T = evo.fechas.length, malP: string[] = []
+      for (const dt of [1 / 60, 0.1, 0.37]) for (let ini = 0; ini < T; ini++) for (let meta = 0; meta < T; meta++) {
+        let vivo = ini, n = 0
+        while (vivo !== meta && n++ < 10000) {
+          const sube = meta > vivo, de = sube ? Math.floor(vivo) : Math.ceil(vivo) - 1
+          if (!evo.comparable[de] && Number.isInteger(vivo)) vivo = sube ? de + 1 : de
+          else vivo = pasoVivo(vivo, meta, dt * 0.8)
+          if (!Number.isInteger(vivo) && !evo.comparable[Math.floor(vivo)]) { malP.push(`${ini}→${meta} dt ${dt}: ${vivo}`); break }
+        }
+        if (vivo !== meta) malP.push(`${ini}→${meta} dt ${dt}: no llega`)
+      }
+      ok(!malP.length, `visor: el cambiador nunca entra con fracción en un tramo entre equipos${malP.length ? ' — ' + malP.slice(0, 3).join('; ') : ''}`)
+    }
     ok(!vue.includes('para que su tamaño se compare') && !vue.includes('so that its size can be compared'), 'visor: la nota no promete que el tamaño de la zona medida se compare')
   }
   {
