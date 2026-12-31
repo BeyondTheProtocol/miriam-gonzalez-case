@@ -134,8 +134,11 @@ async function onSubmit(e: Event) {
       captchaFailed.value = true
       return
     }
+    // Desde aquí «Enviando…», con el botón apagado: otra pulsación mientras se verifica mandaría el formulario dos veces.
+    sending.value = true
     const verified = await verifyToken(turnstileToken.value)
     if (!verified) {
+      sending.value = false
       captchaFailed.value = true
       turnstileToken.value = ''
       turnstileRef.value?.reset()
@@ -160,6 +163,9 @@ async function onSubmit(e: Event) {
     sent.value = true
   } catch {
     failed.value = true
+    // La verificación sirve para un solo envío y ya se ha gastado: sin una nueva, el reintento se rechaza.
+    turnstileToken.value = ''
+    turnstileRef.value?.reset()
   } finally {
     sending.value = false
   }

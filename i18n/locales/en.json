@@ -51,7 +51,7 @@
   "captcha": {
     "required": "Complete the verification before sending.",
     "failed": "We couldn't verify the captcha. Please try again.",
-    "load_error": "Verification couldn't load. Reload the page or try again later."
+    "load_error": "Verification didn't load, but you can still send the form."
   },
   "pathways": {
     "eyebrow": "Where do I start?",
