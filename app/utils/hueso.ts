@@ -217,7 +217,7 @@ export type SentidoCaptacion = 'baja' | 'igual' | 'sube' | 'discordante' | 'nuev
 
 /** Captación por hueso entre dos PET del mismo equipo (el 5 oct y el 1 dic, a 60 min de la inyección los dos): huesos con algún
  *  foco en una de las dos fechas, por SUVmax y por SUVpico, cada uno con su banda. Si las dos métricas no caen en la misma
- *  categoría, «discordante». Un hueso sin foco listado en la fecha de antes no lleva porcentaje («nuevo»). Eso no quiere decir que su
+ *  categoría, «discordante». Un hueso sin foco listado en la fecha anterior no lleva porcentaje («nuevo»). Eso no quiere decir que su
  *  basal esté a nivel de fondo: el 5-oct el húmero dcho. (SUVmax 10,61) y D4 (6,72) pasaban el umbral del día en menos de 0,2 ml, el
  *  mínimo de un foco (FOCO_MIN_ML de visor3d); solo la costilla 11 izq. (2,24) estaba por debajo (cabos de /hueso, 31-dic-2026).
  *  Nunca un hueso no fiable ni entre equipos distintos. */

@@ -292,6 +292,7 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
     ok(Object.values(evo.huesos).every((p) => (p.cruces ?? []).length === 0), 'visor: ningún cruce entre equipos en el JSON publicado')
     ok(evo.comparable.every((c, t) => c || Object.values(evo.huesos).every((p) => !tramoAnimable(evo, p, t))), 'visor: un tramo entre equipos no se anima (salto con fundido)')
     ok(!solo.includes('muestra dónde sigue cada foco') && !vue.includes('dónde sigue cada foco') && !vue.includes('malla rayada'), 'visor: ni la página ni el visor dicen que se sigue cada foco entre equipos')
+    ok(!vue.includes('para que su tamaño se compare') && !vue.includes('so that its size can be compared'), 'visor: la nota no promete que el tamaño de la zona medida se compare')
   }
   {
     const ev: DatosHuesoEvo = JSON.parse(readFileSync('app/data/hueso-evolucion.json', 'utf-8'))
