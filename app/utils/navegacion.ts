@@ -210,8 +210,8 @@ export const COPY_HERRAMIENTAS: Record<string, { es: [string, string]; en: [stri
   },
   // app/pages/hueso.vue
   bone: {
-    es: ['Los huesos de Miriam en cada PET', 'Cuánto trazador capta cada hueso de Miriam en sus cuatro PET de 2026, medido sobre la imagen. Solo se comparan las pruebas hechas en el mismo equipo. Herramienta de apoyo, no diagnóstico.'],
-    en: ['Miriam’s bones on each PET', 'How much tracer each of Miriam’s bones takes up on her four PET scans of 2026, measured on the image. Only scans done on the same scanner are compared. A support tool, not a diagnosis.'],
+    es: ['Los huesos de Miriam en cada PET', 'Cuánto trazador capta cada hueso de Miriam en sus PET de 2026, medido sobre la imagen, y las lesiones de referencia del informe. Solo se comparan las pruebas hechas en el mismo equipo. Herramienta de apoyo, no diagnóstico.'],
+    en: ['Miriam’s bones on each PET', 'How much tracer each of Miriam’s bones takes up on her 2026 PET scans, measured on the image, plus the reference lesions from the report. Only scans done on the same scanner are compared. A support tool, not a diagnosis.'],
   },
   // app/pages/mapa-metastasis.vue
   map: {

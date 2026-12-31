@@ -1,0 +1,364 @@
+{
+ "version": 1,
+ "fechas": [
+  "2026-10-02",
+  "2026-12-01"
+ ],
+ "banda_hu": 72,
+ "n_huesos_banda": 12,
+ "cambio_global_hu": 54,
+ "n_huesos_global": 14,
+ "focos": [
+  {
+   "num": 9,
+   "hueso": "femur_left",
+   "registro_no_fiable": true
+  },
+  {
+   "num": 15,
+   "hueso": "femur_left",
+   "registro_no_fiable": true
+  },
+  {
+   "num": 25,
+   "hueso": "femur_left",
+   "registro_no_fiable": true
+  },
+  {
+   "num": 49,
+   "hueso": "femur_left",
+   "registro_no_fiable": true
+  },
+  {
+   "num": 17,
+   "hueso": "femur_right",
+   "registro_no_fiable": true
+  },
+  {
+   "num": 3,
+   "hueso": "hip_left",
+   "rel": [
+    -99,
+    -121
+   ],
+   "delta_rel": -21
+  },
+  {
+   "num": 18,
+   "hueso": "hip_left",
+   "rel": [
+    -154,
+    -170
+   ],
+   "delta_rel": -16
+  },
+  {
+   "num": 26,
+   "hueso": "hip_left",
+   "rel": [
+    -16,
+    21
+   ],
+   "delta_rel": 37
+  },
+  {
+   "num": 27,
+   "hueso": "hip_left",
+   "rel": [
+    -19,
+    -95
+   ],
+   "delta_rel": -76
+  },
+  {
+   "num": 2,
+   "hueso": "hip_right",
+   "rel": [
+    -45,
+    -11
+   ],
+   "delta_rel": 35
+  },
+  {
+   "num": 10,
+   "hueso": "hip_right",
+   "rel": [
+    -103,
+    -136
+   ],
+   "delta_rel": -33
+  },
+  {
+   "num": 19,
+   "hueso": "hip_right",
+   "rel": [
+    -192,
+    -244
+   ],
+   "delta_rel": -52
+  },
+  {
+   "num": 20,
+   "hueso": "hip_right",
+   "rel": [
+    -388,
+    -350
+   ],
+   "delta_rel": 39
+  },
+  {
+   "num": 21,
+   "hueso": "hip_right",
+   "rel": [
+    -112,
+    -44
+   ],
+   "delta_rel": 68
+  },
+  {
+   "num": 24,
+   "hueso": "hip_right",
+   "rel": [
+    -284,
+    -192
+   ],
+   "delta_rel": 92
+  },
+  {
+   "num": 38,
+   "hueso": "hip_right",
+   "rel": [
+    -130,
+    -121
+   ],
+   "delta_rel": 8
+  },
+  {
+   "num": 43,
+   "hueso": "hip_right",
+   "rel": [
+    -21,
+    -44
+   ],
+   "delta_rel": -23
+  },
+  {
+   "num": 44,
+   "hueso": "hip_right",
+   "rel": [
+    -184,
+    -24
+   ],
+   "delta_rel": 161
+  },
+  {
+   "num": 47,
+   "hueso": "hip_right",
+   "rel": [
+    -149,
+    97
+   ],
+   "delta_rel": 246
+  },
+  {
+   "num": 34,
+   "hueso": "humerus_right",
+   "fuera_de_campo": true
+  },
+  {
+   "num": 12,
+   "hueso": "rib_left_11",
+   "fuera_de_campo": true
+  },
+  {
+   "num": 5,
+   "hueso": "rib_left_6",
+   "registro_no_fiable": true
+  },
+  {
+   "num": 7,
+   "hueso": "sacrum",
+   "rel": [
+    172,
+    187
+   ],
+   "delta_rel": 15
+  },
+  {
+   "num": 23,
+   "hueso": "sacrum",
+   "rel": [
+    -75,
+    2
+   ],
+   "delta_rel": 77
+  },
+  {
+   "num": 14,
+   "hueso": "scapula_right",
+   "fuera_de_campo": true
+  },
+  {
+   "num": 40,
+   "hueso": "scapula_right",
+   "fuera_de_campo": true
+  },
+  {
+   "num": 8,
+   "hueso": "sternum",
+   "registro_no_fiable": true
+  },
+  {
+   "num": 16,
+   "hueso": "sternum",
+   "registro_no_fiable": true
+  },
+  {
+   "num": 11,
+   "hueso": "vertebrae_L1",
+   "rel": [
+    -89,
+    -127
+   ],
+   "delta_rel": -38
+  },
+  {
+   "num": 39,
+   "hueso": "vertebrae_L1",
+   "rel": [
+    -407,
+    -245
+   ],
+   "delta_rel": 162
+  },
+  {
+   "num": 6,
+   "hueso": "vertebrae_L2",
+   "rel": [
+    67,
+    -17
+   ],
+   "delta_rel": -84
+  },
+  {
+   "num": 31,
+   "hueso": "vertebrae_L2",
+   "rel": [
+    -81,
+    20
+   ],
+   "delta_rel": 101
+  },
+  {
+   "num": 29,
+   "hueso": "vertebrae_L5",
+   "rel": [
+    -186,
+    -258
+   ],
+   "delta_rel": -73
+  },
+  {
+   "num": 33,
+   "hueso": "vertebrae_L5",
+   "rel": [
+    -680,
+    -568
+   ],
+   "delta_rel": 112
+  },
+  {
+   "num": 45,
+   "hueso": "vertebrae_L5",
+   "rel": [
+    21,
+    -100
+   ],
+   "delta_rel": -122
+  },
+  {
+   "num": 13,
+   "hueso": "vertebrae_S1",
+   "rel": [
+    541,
+    374
+   ],
+   "delta_rel": -166
+  },
+  {
+   "num": 22,
+   "hueso": "vertebrae_S1",
+   "rel": [
+    -43,
+    115
+   ],
+   "delta_rel": 158
+  },
+  {
+   "num": 28,
+   "hueso": "vertebrae_T1",
+   "fuera_de_campo": true
+  },
+  {
+   "num": 37,
+   "hueso": "vertebrae_T10",
+   "rel": [
+    152,
+    199
+   ],
+   "delta_rel": 47
+  },
+  {
+   "num": 36,
+   "hueso": "vertebrae_T11",
+   "rel": [
+    -178,
+    -223
+   ],
+   "delta_rel": -45
+  },
+  {
+   "num": 42,
+   "hueso": "vertebrae_T11",
+   "rel": [
+    178,
+    94
+   ],
+   "delta_rel": -84
+  },
+  {
+   "num": 46,
+   "hueso": "vertebrae_T11",
+   "rel": [
+    -246,
+    -175
+   ],
+   "delta_rel": 71
+  },
+  {
+   "num": 30,
+   "hueso": "vertebrae_T12",
+   "rel": [
+    306,
+    209
+   ],
+   "delta_rel": -98
+  },
+  {
+   "num": 48,
+   "hueso": "vertebrae_T3",
+   "fuera_de_campo": true
+  },
+  {
+   "num": 35,
+   "hueso": "vertebrae_T4",
+   "fuera_de_campo": true
+  }
+ ],
+ "avisos": [
+  "Dos TC del mismo equipo, kVp y reconstrucción.",
+  "Cada foco se mide en la misma región las dos fechas: su huella en el PET de la fecha de después.",
+  "La densidad va frente al hueso de alrededor del mismo día.",
+  "Una subida de densidad también la dan el ácido zoledrónico y el flare de las primeras semanas."
+ ]
+}
