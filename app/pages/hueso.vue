@@ -17,7 +17,7 @@ import ESQ from '~/data/esqueleto.json'
 import datos3d from '~/data/hueso3d.json'
 import datosEvo from '~/data/hueso-evolucion.json'
 import datosDens from '~/data/hueso-densidad.json'
-import { cambioHueso, filaDeFoco, focoDelInforme, informeEnFecha, nombreHueso, ordenHueso, parejasComparables, BANDA_RUIDO, HUECOS, INFORME, SIN_DIBUJO, TRATAMIENTO_NUEVO, type AvisoFoco, type DatosDensidad, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo, type FocoHueso, type FocoHueso3D } from '~/utils/hueso'
+import { cambioHueso, cambiosPorHueso, filaDeFoco, focoDelInforme, informeEnFecha, nombreHueso, ordenHueso, parejasComparables, BANDA_RUIDO, HUECOS, INFORME, SIN_DIBUJO, TRATAMIENTO_NUEVO, type AvisoFoco, type DatosDensidad, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo, type FocoHueso, type FocoHueso3D } from '~/utils/hueso'
 
 const d = datos as unknown as DatosHueso
 const d3 = datos3d as unknown as DatosHueso3D
@@ -106,12 +106,18 @@ const filas = computed(() => Object.keys(d.huesos)
   .filter((h) => todos.value || conFoco.value.has(h))
   .sort((a, b) => (todos.value ? ordenHueso(a) - ordenHueso(b) : (pico(b, fecha.value) ?? 0) - (pico(a, fecha.value) ?? 0) || ordenHueso(a) - ordenHueso(b))))
 // el cambio solo se dice de un hueso con foco en alguna de las dos fechas: en un hueso que apenas capta, un tanto por ciento es ruido
+// la etiqueta sale de la misma clasificación que la sección del tratamiento (cambiosPorHueso): una sola regla en toda la página
+const cambios = computed(() => (pareja.value ? cambiosPorHueso(d, pareja.value[0], pareja.value[1]) : {}))
 function cambio(h: string) {
   const p = pareja.value
   if (!p || !(tieneFoco(h, p[0]) || tieneFoco(h, p[1]))) return null
+  const x = cambios.value[h]
+  if (!x) return null
+  if (x.sentido === 'nuevo') return { texto: L('sin foco listado en la fecha de antes', 'no focus listed on the earlier date'), sr: '' }
+  if (x.sentido === 'discordante') return { texto: L('las dos medidas no coinciden', 'the two measures disagree'), sr: '' }
+  if (x.sentido === 'igual') return { texto: L('sin cambio medible', 'no measurable change'), sr: '' }
   const c = cambioHueso(d, h, p[0], p[1])
   if (!c) return null
-  if (c.dentro) return { texto: L('SUVmax sin cambio medible', 'SUVmax: no measurable change'), sr: '' }
   // la flecha dice el sentido, sin color: no juzga si es bueno o malo
   // fuera de la banda por centésimas: con dos decimales, para que la cifra no parezca dentro
   const uno = Math.round(c.pct * 10) / 10

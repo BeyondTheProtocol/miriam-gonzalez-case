@@ -21,7 +21,7 @@
 // Uso:  pnpm test:hueso
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { BANDA_RUIDO, cambioHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, tramoAnimable, PRUEBAS_TRATAMIENTO, parejasFocos, recuentoCaptacion, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
+import { BANDA_RUIDO, cambioHueso, cambiosPorHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, tramoAnimable, PRUEBAS_TRATAMIENTO, parejasFocos, recuentoCaptacion, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
 
 const d: DatosHueso = JSON.parse(readFileSync('app/data/hueso.json', 'utf-8'))
 const ESQ = JSON.parse(readFileSync('app/data/esqueleto.json', 'utf-8'))
@@ -276,6 +276,17 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
   ok(c.huesos.filter((x) => x.sentido === 'igual').every((x) => cambioHueso(d, x.hueso, antes, ultimoPet)!.dentro), '«sin cambio medible» exige el máximo dentro de su banda')
   ok(c.baja + c.igual + c.sube + c.discordante + c.nuevo === c.huesos.length && c.focos.every(Number.isInteger), 'captación: el recuento cuadra')
   ok(recuentoCaptacion(d, '2026-09-08', ultimoPet) === null, 'captación: entre equipos distintos no se cuenta')
+  {
+    // una sola regla en la página (cabos de /hueso, 31-dic-2026): la lista «Por hueso» usa la clasificación de la sección
+    const lista = cambiosPorHueso(d, antes, ultimoPet)
+    ok(c.huesos.every((x) => lista[x.hueso]?.sentido === x.sentido), 'lista «Por hueso»: misma etiqueta que la sección del tratamiento')
+    ok(['humerus_right', 'vertebrae_T4', 'rib_left_11'].every((h) => lista[h]?.sentido === 'nuevo' && lista[h]?.pctMax == null),
+      'lista «Por hueso»: húmero dcho., D4 y costilla 11 izq. sin porcentaje (sin foco listado el 5-oct)')
+    const vue = readFileSync('app/pages/hueso.vue', 'utf-8')
+    ok(vue.includes('cambiosPorHueso(') && /sentido === 'nuevo'/.test(vue) && /sentido === 'discordante'/.test(vue),
+      'hueso.vue: cambio() sale de cambiosPorHueso y trata «nuevo» y «discordante»')
+    ok(!readFileSync('app/utils/hueso.ts', 'utf-8').includes('su basal está a nivel de fondo'), 'hueso.ts: sin la justificación falsa de «nuevo»')
+  }
   {
     const ev: DatosHuesoEvo = JSON.parse(readFileSync('app/data/hueso-evolucion.json', 'utf-8'))
     const f = parejasFocos(d, ev, antes, ultimoPet)!
