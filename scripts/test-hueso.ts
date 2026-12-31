@@ -287,7 +287,7 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
     ok(f.baja + f.baja_debil + f.igual + f.sube + f.sube_debil + f.discordante === f.parejas.length && Number.isInteger(f.soloAntes) && Number.isInteger(f.soloDespues), 'foco a foco: el recuento cuadra')
     ok(f.parejas.filter((x) => x.sentido === 'igual').every((x) => x.pctMax >= BANDA_RUIDO.baja && x.pctMax <= BANDA_RUIDO.sube), '«sin cambio medible» foco a foco exige el máximo dentro de su banda')
     ok(f.parejas.every((x) => (x.sentido !== 'sube' && x.sentido !== 'baja') || (!x.pequeno && !x.vecino && !x.partido)), 'foco a foco: «pasa QIBA o PERCIST» nunca lleva marca')
-    ok(f.parejas.filter((x) => x.sentido === 'sube' || x.sentido === 'baja').every((x) => Math.abs(x.pctMax) >= 28 || Math.abs(x.pctPico) >= 30), 'foco a foco: «con claridad» pasa un criterio de consenso')
+    ok(f.parejas.filter((x) => x.sentido === 'sube' || x.sentido === 'baja').every((x) => Math.abs(x.pctMax) >= 28 || Math.abs(x.pctPico) >= 30), 'foco a foco: «pasa QIBA o PERCIST» pasa un criterio de consenso')
     // verificación, 31-dic-2026: todo foco de cada fecha cae en una casilla, y un foco que se parte no sale como «claro»
     const nDespues = new Set(f.parejas.map((x) => x.num[1])).size
     ok(f.parejas.length + f.soloAntes + f.sinAlinear[0] + f.sinPista[0] === f.total[0] && nDespues + f.soloDespues + f.enHuella + f.sinAlinear[1] + f.sinPista[1] === f.total[1], `foco a foco: parejas, sin pareja y sin seguir suman todos los focos de cada fecha (${f.total.join(' y ')})`)
