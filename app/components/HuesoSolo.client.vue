@@ -202,7 +202,6 @@ const fechasEvo = computed(() => (EVO.value ? EVO.value.datos.fechas.map((f, i) 
   suelta: !EVO.value!.pieza.registro[i]?.valido,
 })) : []))
 const avisoFecha = computed(() => {
-  if (enCruce.value) return L('Tramo entre equipos distintos: muestra dónde sigue cada foco; el cambio de tamaño lo valora el informe de medicina nuclear.', 'Stretch between different scanners: it shows where each focus continues; the change in size is assessed by the nuclear medicine report.')
   const x = fechasEvo.value[momento.value]
   if (!x) return ''
   if (x.suelta) return L(`El ${x.t} este hueso no se pudo superponer al del último PET: esa fecha va sin pintado ni zona.`, `On ${x.t} this bone could not be overlaid on the latest PET: that date has no painting and no zone.`)
@@ -598,7 +597,6 @@ onBeforeUnmount(() => {
           </template>
         </div>
         <p v-if="EVO && fechasEvo.some((x) => x.corte)" class="hs3__leyfechas"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"><path d="M5 1v12" /></svg>{{ L('equipo distinto: no se compara', 'different scanner: not compared') }}</p>
-        <p v-if="enCruce" class="hs3__leyfechas"><span class="hs3__rayado" aria-hidden="true" />{{ L('malla rayada: foco con su pareja; solo la malla: sin pareja comparable; más apagado: poco firme', 'hatched mesh: focus with its partner; mesh only: no comparable partner; fainter: not robust') }}</p>
         <p v-if="EVO && avisoFecha" class="hs3__avisofecha">{{ avisoFecha }}</p>
       </div>
       <div class="hs3__marco">

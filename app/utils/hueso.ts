@@ -156,8 +156,9 @@ export interface PiezaEvo { malla: string; evo: string; pintas: (string | null)[
 export interface DatosHuesoEvo { version: number; fechas: string[]; equipos: string[]; comparable: boolean[]; umbrales: number[]; pinta: Omit<PintaHueso, 'archivo'>; huesos: Record<string, PiezaEvo>; avisos: string[] }
 /** Bytes de `evo.bin`: direcciones (float32 ×3), caras de la icosfera (uint16 ×3), radios (uint16, pista × fecha × dirección) y, detrás, los de los cruces (cruce × 2 extremos × dirección). */
 export const bytesEvo = (p: PiezaEvo, fechas: number) => p.direcciones * 12 + p.caras * 6 + (p.pistas.length * fechas + (p.cruces?.length ?? 0) * 2) * p.direcciones * 2
-/** El tramo t → t+1 se puede recorrer poco a poco: mismo equipo, o equipo distinto con las dos fechas superpuestas y vistas (entonces lleva cruces). */
-export const tramoAnimable = (d: DatosHuesoEvo, p: PiezaEvo, t: number) => d.comparable[t] || (!!p.registro[t]?.valido && !!p.registro[t + 1]?.valido && !!p.ve[t] && !!p.ve[t + 1])
+/** El tramo t → t+1 se puede recorrer poco a poco solo dentro de un mismo equipo. Entre equipos, salto con fundido y el aviso de
+ *  equipo distinto, sin cruces ni seguimiento de focos (Miriam, 31-dic-2026: «apaga los cruces entre equipos»). */
+export const tramoAnimable = (d: DatosHuesoEvo, _p: PiezaEvo, t: number) => !!d.comparable[t]
 
 /** La fila de hueso.json que es este foco 3D: por su número, y solo si casan sus cifras (si no, null y el test salta). */
 export function filaDeFoco(d: DatosHueso, fecha: string, f: { num: number; hueso: string; suvmax: number; suvpico: number; ml: number }): FocoHueso | null {

@@ -1333,224 +1333,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 0,
-     "centros": [
-      [
-       -15.0,
-       12.6,
-       2.4
-      ],
-      [
-       -15.0,
-       12.6,
-       2.4
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      16
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -10.2,
-       -6.9,
-       -10.2
-      ],
-      [
-       -7.2,
-       -10.1,
-       -14.4
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      8,
-      9
-     ],
-     "robusto": [
-      true,
-      false
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       1.6,
-       -19.7,
-       35.9
-      ],
-      [
-       -2.0,
-       -18.1,
-       32.0
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      18,
-      22
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -7.4,
-       -18.4,
-       -70.3
-      ],
-      [
-       -6.3,
-       -23.0,
-       -70.4
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      17,
-      17
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -50.5,
-       24.4,
-       74.6
-      ],
-      [
-       -47.8,
-       22.0,
-       67.2
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      21,
-      46
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -19.3,
-       23.3,
-       0.5
-      ],
-      [
-       -17.1,
-       20.4,
-       -2.1
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      24,
-      57
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -32.0,
-       40.0,
-       13.0
-      ],
-      [
-       -32.0,
-       40.0,
-       13.0
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      41
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       2.2,
-       -5.5,
-       -45.8
-      ],
-      [
-       2.2,
-       -5.5,
-       -45.8
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      9
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -30.7,
-       27.0,
-       23.1
-      ],
-      [
-       -30.7,
-       27.0,
-       23.1
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      41
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    }
-   ]
+   "cruces": []
   },
   "hip_right": {
    "malla": "hip_right/malla.ply",
@@ -2599,248 +2382,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 0,
-     "centros": [
-      [
-       10.9,
-       -4.1,
-       -7.0
-      ],
-      [
-       10.9,
-       -4.1,
-       -7.0
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      8
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 0,
-     "centros": [
-      [
-       6.6,
-       -20.1,
-       54.0
-      ],
-      [
-       6.6,
-       -20.1,
-       54.0
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      15
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       12.9,
-       2.3,
-       -6.7
-      ],
-      [
-       13.2,
-       -0.6,
-       -8.6
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      11,
-      14
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       5.3,
-       -31.3,
-       62.5
-      ],
-      [
-       4.3,
-       -35.3,
-       57.0
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      15,
-      19
-     ],
-     "robusto": [
-      true,
-      false
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       16.4,
-       -23.5,
-       -71.3
-      ],
-      [
-       16.4,
-       -23.5,
-       -71.3
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      20
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       40.7,
-       44.2,
-       56.0
-      ],
-      [
-       40.7,
-       44.2,
-       56.0
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      32
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       45.3,
-       13.0,
-       79.2
-      ],
-      [
-       45.3,
-       13.0,
-       79.2
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      18
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -5.5,
-       20.1,
-       -36.5
-      ],
-      [
-       -5.5,
-       20.1,
-       -36.5
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      29
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       28.8,
-       16.4,
-       40.6
-      ],
-      [
-       28.8,
-       16.4,
-       40.6
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      18
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       17.2,
-       -11.4,
-       56.2
-      ],
-      [
-       17.2,
-       -11.4,
-       56.2
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      78
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    }
-   ]
+   "cruces": []
   },
   "humerus_right": {
    "malla": "humerus_right/malla.ply",
@@ -3149,32 +2691,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       23.3,
-       -43.2,
-       39.0
-      ],
-      [
-       23.3,
-       -43.2,
-       39.0
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      35
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    }
-   ]
+   "cruces": []
   },
   "rib_left_6": {
    "malla": "rib_left_6/malla.ply",
@@ -3320,32 +2837,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -0.4,
-       62.5,
-       -63.5
-      ],
-      [
-       -4.8,
-       60.8,
-       -62.5
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      20,
-      12
-     ],
-     "robusto": [
-      false,
-      true
-     ]
-    }
-   ]
+   "cruces": []
   },
   "rib_right_3": {
    "malla": "rib_right_3/malla.ply",
@@ -3757,32 +3249,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       14.5,
-       50.5,
-       -64.8
-      ],
-      [
-       14.5,
-       50.5,
-       -64.8
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      42
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    }
-   ]
+   "cruces": []
   },
   "sacrum": {
    "malla": "sacrum/malla.ply",
@@ -4100,80 +3567,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 0,
-     "centros": [
-      [
-       34.3,
-       17.0,
-       31.5
-      ],
-      [
-       34.3,
-       17.0,
-       31.5
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      13
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       2.9,
-       8.4,
-       20.8
-      ],
-      [
-       4.2,
-       5.1,
-       17.7
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      3,
-      6
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       32.7,
-       19.4,
-       32.4
-      ],
-      [
-       32.3,
-       17.0,
-       30.5
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      26,
-      8
-     ],
-     "robusto": [
-      false,
-      true
-     ]
-    }
-   ]
+   "cruces": []
   },
   "scapula_right": {
    "malla": "scapula_right/malla.ply",
@@ -4362,32 +3756,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       25.4,
-       3.6,
-       -63.9
-      ],
-      [
-       25.4,
-       3.6,
-       -63.9
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      73
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    }
-   ]
+   "cruces": []
   },
   "sternum": {
    "malla": "sternum/malla.ply",
@@ -4619,56 +3988,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -7.1,
-       20.0,
-       -25.9
-      ],
-      [
-       -6.5,
-       16.5,
-       -28.9
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      19,
-      3
-     ],
-     "robusto": [
-      false,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       10.0,
-       15.9,
-       -9.0
-      ],
-      [
-       10.0,
-       15.9,
-       -9.0
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      1
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_C1": {
    "malla": "vertebrae_C1/malla.ply",
@@ -4874,32 +4194,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -1.1,
-       -15.8,
-       -1.6
-      ],
-      [
-       -1.1,
-       -15.8,
-       -1.6
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      65
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_C3": {
    "malla": "vertebrae_C3/malla.ply",
@@ -5002,32 +4297,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       17.2,
-       -1.8,
-       1.5
-      ],
-      [
-       17.2,
-       -1.8,
-       1.5
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      62
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_C6": {
    "malla": "vertebrae_C6/malla.ply",
@@ -5637,128 +4907,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 0,
-     "centros": [
-      [
-       -10.5,
-       27.5,
-       13.1
-      ],
-      [
-       -10.5,
-       27.5,
-       13.1
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      21
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -18.5,
-       -6.2,
-       9.3
-      ],
-      [
-       -19.0,
-       -3.7,
-       8.9
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      12,
-      15
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -11.2,
-       27.3,
-       11.8
-      ],
-      [
-       -11.2,
-       27.3,
-       11.8
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      12,
-      null
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -0.3,
-       -21.6,
-       -7.5
-      ],
-      [
-       -0.3,
-       -21.6,
-       -7.5
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      28
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       3.9,
-       26.6,
-       14.8
-      ],
-      [
-       3.9,
-       26.6,
-       14.8
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      54
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_L2": {
    "malla": "vertebrae_L2/malla.ply",
@@ -5990,56 +5139,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -2.4,
-       22.4,
-       14.9
-      ],
-      [
-       -0.5,
-       20.0,
-       13.3
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      2,
-      2
-     ],
-     "robusto": [
-      true,
-      false
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -19.4,
-       -9.8,
-       11.3
-      ],
-      [
-       -19.4,
-       -9.8,
-       11.3
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      16
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_L4": {
    "malla": "vertebrae_L4/malla.ply",
@@ -6271,80 +5371,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 0,
-     "centros": [
-      [
-       -2.4,
-       32.1,
-       0.3
-      ],
-      [
-       -2.4,
-       32.1,
-       0.3
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      9
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -3.8,
-       31.0,
-       3.8
-      ],
-      [
-       -2.9,
-       28.3,
-       3.0
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      16,
-      31
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       23.4,
-       -3.9,
-       7.7
-      ],
-      [
-       23.4,
-       -3.9,
-       7.7
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      23
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_L5": {
    "malla": "vertebrae_L5/malla.ply",
@@ -6748,128 +5775,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 0,
-     "centros": [
-      [
-       -20.0,
-       12.4,
-       1.3
-      ],
-      [
-       -20.0,
-       12.4,
-       1.3
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      12
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 0,
-     "centros": [
-      [
-       23.0,
-       11.0,
-       5.7
-      ],
-      [
-       23.0,
-       11.0,
-       5.7
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      10
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       19.3,
-       7.8,
-       4.0
-      ],
-      [
-       25.1,
-       3.8,
-       4.3
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      14,
-      25
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -20.7,
-       15.0,
-       1.2
-      ],
-      [
-       -22.5,
-       9.8,
-       1.1
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      14,
-      33
-     ],
-     "robusto": [
-      false,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       12.8,
-       26.2,
-       -12.1
-      ],
-      [
-       12.8,
-       26.2,
-       -12.1
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      25
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_S1": {
    "malla": "vertebrae_S1/malla.ply",
@@ -7187,32 +6093,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       8.9,
-       14.0,
-       -3.3
-      ],
-      [
-       9.7,
-       10.9,
-       -4.9
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      27,
-      63
-     ],
-     "robusto": [
-      false,
-      true
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_T1": {
    "malla": "vertebrae_T1/malla.ply",
@@ -7401,80 +6282,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 0,
-     "centros": [
-      [
-       3.3,
-       25.3,
-       -2.1
-      ],
-      [
-       3.3,
-       25.3,
-       -2.1
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      20
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       2.2,
-       25.5,
-       -4.5
-      ],
-      [
-       3.8,
-       17.9,
-       -5.7
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      36,
-      30
-     ],
-     "robusto": [
-      false,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -20.1,
-       6.2,
-       5.0
-      ],
-      [
-       -20.1,
-       6.2,
-       5.0
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      40
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_T10": {
    "malla": "vertebrae_T10/malla.ply",
@@ -7620,32 +6428,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -11.9,
-       5.7,
-       1.5
-      ],
-      [
-       -11.9,
-       5.7,
-       1.5
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      5
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_T11": {
    "malla": "vertebrae_T11/malla.ply",
@@ -7877,56 +6660,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 0,
-     "centros": [
-      [
-       0.0,
-       10.5,
-       -1.0
-      ],
-      [
-       -4.7,
-       13.0,
-       6.3
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      6,
-      11
-     ],
-     "robusto": [
-      false,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -0.3,
-       15.7,
-       2.6
-      ],
-      [
-       -3.4,
-       8.3,
-       3.4
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      35,
-      10
-     ],
-     "robusto": [
-      false,
-      true
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_T12": {
    "malla": "vertebrae_T12/malla.ply",
@@ -8072,32 +6806,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -3.5,
-       22.0,
-       -0.0
-      ],
-      [
-       -5.1,
-       20.9,
-       -0.3
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      31,
-      50
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_T2": {
    "malla": "vertebrae_T2/malla.ply",
@@ -8200,32 +6909,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       8.0,
-       19.4,
-       -7.9
-      ],
-      [
-       8.0,
-       19.4,
-       -7.9
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      34
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_T3": {
    "malla": "vertebrae_T3/malla.ply",
@@ -8457,56 +7141,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -13.3,
-       11.4,
-       -5.1
-      ],
-      [
-       -13.3,
-       11.4,
-       -5.1
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      52
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       2.4,
-       17.6,
-       -2.6
-      ],
-      [
-       2.4,
-       17.6,
-       -2.6
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      75
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_T4": {
    "malla": "vertebrae_T4/malla.ply",
@@ -8841,80 +7476,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 0,
-     "centros": [
-      [
-       -3.9,
-       21.9,
-       -2.4
-      ],
-      [
-       -3.9,
-       21.9,
-       -2.4
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      17
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -5.3,
-       18.4,
-       0.3
-      ],
-      [
-       -11.2,
-       10.2,
-       -2.7
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      13,
-      13
-     ],
-     "robusto": [
-      true,
-      false
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -16.8,
-       -6.5,
-       3.2
-      ],
-      [
-       -16.8,
-       -6.5,
-       3.2
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      47
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_T7": {
    "malla": "vertebrae_T7/malla.ply",
@@ -9060,32 +7622,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       1.6,
-       18.4,
-       1.6
-      ],
-      [
-       1.6,
-       18.4,
-       1.6
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      55
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    }
-   ]
+   "cruces": []
   },
   "vertebrae_T8": {
    "malla": "vertebrae_T8/malla.ply",
@@ -9506,80 +8043,7 @@
      ]
     }
    ],
-   "cruces": [
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       -1.5,
-       -14.2,
-       -1.6
-      ],
-      [
-       -4.7,
-       -15.4,
-       -2.3
-      ]
-     ],
-     "estado": "pareja",
-     "num": [
-      4,
-      4
-     ],
-     "robusto": [
-      true,
-      false
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       16.3,
-       -12.2,
-       6.5
-      ],
-      [
-       16.3,
-       -12.2,
-       6.5
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      4
-     ],
-     "robusto": [
-      false,
-      false
-     ]
-    },
-    {
-     "tramo": 2,
-     "centros": [
-      [
-       6.5,
-       8.9,
-       5.3
-      ],
-      [
-       6.5,
-       8.9,
-       5.3
-      ]
-     ],
-     "estado": "sin_pareja",
-     "num": [
-      null,
-      21
-     ],
-     "robusto": [
-      true,
-      true
-     ]
-    }
-   ]
+   "cruces": []
   }
  },
  "avisos": [

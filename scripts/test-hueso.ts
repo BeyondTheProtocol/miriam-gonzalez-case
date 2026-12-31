@@ -287,8 +287,11 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
       'hueso.vue: cambio() sale de cambiosPorHueso y trata «nuevo» y «discordante»')
     ok(!readFileSync('app/utils/hueso.ts', 'utf-8').includes('su basal está a nivel de fondo'), 'hueso.ts: sin la justificación falsa de «nuevo»')
     const solo = readFileSync('app/components/HuesoSolo.client.vue', 'utf-8')
-    ok(/fPinta = cruza \? \(f < 0\.5 \? 0 : 1\) : f/.test(solo) && solo.includes('(y - x) * fPinta') && !solo.includes('x.pareja ? f :'),
-      'visor: entre equipos ni el pintado se funde ni la pareja crece (cambian a mitad del tramo)')
+    // Miriam, 31-dic-2026: «apaga los cruces entre equipos»
+    const evo: DatosHuesoEvo = JSON.parse(readFileSync('app/data/hueso-evolucion.json', 'utf-8'))
+    ok(Object.values(evo.huesos).every((p) => (p.cruces ?? []).length === 0), 'visor: ningún cruce entre equipos en el JSON publicado')
+    ok(evo.comparable.every((c, t) => c || Object.values(evo.huesos).every((p) => !tramoAnimable(evo, p, t))), 'visor: un tramo entre equipos no se anima (salto con fundido)')
+    ok(!solo.includes('muestra dónde sigue cada foco') && !vue.includes('dónde sigue cada foco') && !vue.includes('malla rayada'), 'visor: ni la página ni el visor dicen que se sigue cada foco entre equipos')
   }
   {
     const ev: DatosHuesoEvo = JSON.parse(readFileSync('app/data/hueso-evolucion.json', 'utf-8'))
