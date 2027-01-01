@@ -89,7 +89,7 @@ entries:
       multidisciplinary team forms with specialists from three countries.
     highlight: true
     link: https://x.com/miriamgonp/status/2041824144484917749
-    linkLabel: 'See the original thread on Twitter →'
+    linkLabel: 'See the original thread on Twitter'
 
   - date: 'Apr 7, 2026'
     tag: Molecular
@@ -108,7 +108,7 @@ entries:
       to high-level specialists.
     highlight: true
     link: https://x.com/javilop/status/2041905341059973294
-    linkLabel: 'See documentation thread →'
+    linkLabel: 'See documentation thread'
 
   - date: 'Apr 13, 2026'
     tag: Molecular
@@ -128,7 +128,7 @@ entries:
       ecosystem after two years.
     highlight: true
     link: https://x.com/miriamgonp/status/2046266823209890162
-    linkLabel: 'See the thread on Twitter →'
+    linkLabel: 'See the thread on Twitter'
 
   - date: 'Apr 30, 2026'
     tag: Molecular
@@ -167,7 +167,7 @@ entries:
       spread the case.
     highlight: false
     link: https://x.com/miriamgonp/status/2055872406858682514
-    linkLabel: 'Watch the video →'
+    linkLabel: 'Watch the video'
 
   - date: 'May 21, 2026'
     tag: Molecular
@@ -186,7 +186,7 @@ entries:
       RB1 + SSTR behavior) and opens the radioligand therapy path (PRRT).
     highlight: true
     link: https://x.com/miriamgonp/status/2060649242037723567
-    linkLabel: 'See the Ga-68 PET thread →'
+    linkLabel: 'See the Ga-68 PET thread'
 
   - date: 'Jun 5, 2026'
     tag: Molecular
@@ -206,7 +206,7 @@ entries:
       well received.
     highlight: true
     link: https://www.cancermamametastasico.es/premio-chiara/
-    linkLabel: 'About the M. Chiara Giorgetti Award →'
+    linkLabel: 'About the M. Chiara Giorgetti Award'
 
   - date: 'Jun 11, 2026'
     tag: Progression
@@ -227,7 +227,7 @@ entries:
       That same day, El Español tells her story. She shares it on X with great excitement.
     highlight: true
     link: https://x.com/miriamgonp/status/2068004136621109648
-    linkLabel: 'See the announcement on X →'
+    linkLabel: 'See the announcement on X'
 
   - date: 'Jun 26–30, 2026'
     tag: Clinical trials
@@ -275,7 +275,7 @@ entries:
       simply want to help.
     highlight: true
     link: https://www.youtube.com/watch?v=zVUECrux6zA
-    linkLabel: 'Watch the full interview →'
+    linkLabel: 'Watch the full interview'
 
   - date: 'Jul 15, 2026'
     tag: Clinical trials
@@ -286,7 +286,7 @@ entries:
       screening, with trips to Barcelona every few days.
     highlight: true
     link: https://clinicaltrials.gov/study/NCT07222267
-    linkLabel: 'See the BG-75202 trial →'
+    linkLabel: 'See the BG-75202 trial'
 
   - date: 'Aug 18, 2026'
     tag: Molecular
@@ -308,7 +308,7 @@ entries:
       first dose the liver lesions progress and she comes off the trial.
     highlight: false
     link: https://x.com/miriamgonp/status/2097729668380037166
-    linkLabel: 'Read it on X →'
+    linkLabel: 'Read it on X'
 
   - date: 'Oct 7, 2026'
     tag: Clinical trials
@@ -320,7 +320,7 @@ entries:
     video: adc
     anchor: adc
     link: https://x.com/miriamgonp/status/2108087307219923331
-    linkLabel: 'Read it on X →'
+    linkLabel: 'Read it on X'
 
   - date: 'Oct 16, 2026'
     tag: Molecular
@@ -330,7 +330,7 @@ entries:
       Paloma Cejas’s lab at Dana-Farber did it. They are explained on a page, limits included.
     highlight: false
     link: /en/cell-by-cell
-    linkLabel: 'See Cell by cell →'
+    linkLabel: 'See Cell by cell'
 
   - date: 'Dec 1, 2026'
     tag: Clinical trials
@@ -346,4 +346,4 @@ entries:
       on The case in data.
     highlight: false
     link: /en/data
-    linkLabel: 'See The case in data →'
+    linkLabel: 'See The case in data'
