@@ -852,9 +852,9 @@ function sinTapar(ev: FocusEvent) {
             <p v-if="!listo" class="exp__estado exp__leyendo" role="status">{{ L(`Leyendo ${nombreGen(activo)} en esta biopsia…`, `Reading ${nombreGen(activo)} in this biopsy…`) }}</p>
             <template v-else>
             <p class="exp__dlec"><span v-if="gen === 'ERBB2'" class="exp__dihq">{{ (lesion === 'higado' ? ETIQUETAS_FIJAS.her2 : ETIQUETAS_FIJAS.her2Hueso)[lang] }}</span><span v-if="gen === 'ERBB3' && lesion === 'higado' && !motivoDetalle" class="exp__dihq">{{ ETIQUETAS_FIJAS.her3Higado[lang] }}</span><template v-if="d.genes.includes(gen)">{{ ETIQUETAS_FIJAS.lectura[lang] }} <strong>{{ lecturaDetalle }}</strong><span v-if="motivoDetalle" class="exp__dmot" :data-motivo="motivoDetalle"> ({{ etiqueta(ETIQUETA_MOTIVO, motivoDetalle, lang) }})</span></template><template v-else>{{ lecturaDetalle }}</template></p>
-            <!-- HER2 ya lleva su IHQ y su lectura («manda la IHQ»): la línea sería la cuarta vez (avisos aligerados, 22-oct) -->
+            <!-- HER2 ya lleva su IHQ y su lectura («manda la IHQ»): la línea sería la cuarta vez (avisos aligerados, 22-oct-2026) -->
             <p v-if="aliasClinico && gen !== 'ERBB2'" class="exp__dlec">{{ L(`${aliasClinico} aquí es ARN, no IHQ.`, `${aliasClinico} here is RNA, not IHC.`) }}</p>
-            <!-- la otra biopsia (19-oct): la cifra de su grupo de interés, para comparar sin memorizar; ver `otra` -->
+            <!-- la otra biopsia (19-oct-2026): la cifra de su grupo de interés, para comparar sin memorizar; ver `otra` -->
             <p v-if="otra" class="exp__otra">
               <span class="exp__otrab">{{ L('La otra biopsia', 'The other biopsy') }} · {{ etiqueta(ETIQUETA_LESION, otra.l, lang) }}</span>
               <!-- las mismas etiquetas que su lista de llegada (CelulaExplorarInteres): IHQ de HER2 de cada biopsia y la nota de HER3 del hígado -->

@@ -38,46 +38,106 @@ const M = Object.keys(MESES).sort((a, b) => b.length - a.length).join('|')
 const LUGAR = new RegExp(
   [
     'VHIO', 'HUVH', "Vall d['’]Hebron", 'Vall d Hebron', 'CETIR', 'Morales Meseguer',
-    'Quir[oó]n', 'hospital', 'cl[ií]nica', 'clinic', 'Barcelona', 'Murcia', 'Madrid',
+    'Quir[oó]n', 'hospital',
+    '(?<!lectura\\s)(?<!progresi[oó]n\\s)(?<!respuesta\\s)(?<!informaci[oó]n\\s)(?<!decisi[oó]n\\s)(?<!pr[aá]ctica\\s)(?<!historia\\s)(?<!ficha\\s)(?<!evoluci[oó]n\\s)(?<!relevancia\\s)\\bcl[ií]nica\\b',
+    '\\bclinic\\b', 'Barcelona', 'Murcia', 'Madrid',
   ].join('|'),
   'i',
 )
 
-type Fecha = { y: number, m: number, d: number, txt: string, idx: number }
+type Fecha = { y: number | undefined, m: number, d: number, txt: string, idx: number }
 
-function fechas(texto: string, hoy: Date): Fecha[] {
+const RANGOS: { tipo: 'cross_es' | 'cross_en' | 'dias_es' | 'dias_en', rx: RegExp }[] = [
+  { tipo: 'cross_es', rx: new RegExp(`\\b(\\d{1,2})(?:\\s+de\\s+|[-\\s]+)(${M})\\.?\\s*(?:[–—-]|\\bal\\b|\\ba\\b|\\bto\\b)\\s*(\\d{1,2})(?:\\s+de\\s+|[-\\s]+)(${M})\\.?(?:\\s+de\\s+|[- ,\\s]+)(20\\d\\d)\\b`, 'gi') },
+  { tipo: 'cross_en', rx: new RegExp(`\\b(${M})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\s*(?:[–—-]|\\bto\\b)\\s*(${M})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(20\\d\\d)\\b`, 'gi') },
+  { tipo: 'dias_es', rx: new RegExp(`\\b(\\d{1,2})\\s*(?:[–—-]|\\bal\\b|\\ba\\b|\\bto\\b)\\s*(\\d{1,2})\\s+(?:de\\s+)?(${M})\\.?(?:\\s+de\\s+|[- ,\\s]+)(20\\d\\d)\\b`, 'gi') },
+  { tipo: 'dias_en', rx: new RegExp(`\\b(${M})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\s*(?:[–—-]|\\bto\\b)\\s*(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(20\\d\\d)\\b`, 'gi') },
+]
+
+function enmascara(s: string, start: number, len: number): string {
+  return s.slice(0, start) + ' '.repeat(len) + s.slice(start + len)
+}
+
+function fechas(texto: string): Fecha[] {
   const out: Fecha[] = []
+  let work = texto
   const add = (y: number | undefined, m: number, d: number, txt: string, idx: number) => {
-    if (!m || d < 1 || d > 31) return
-    out.push({ y: y ?? hoy.getUTCFullYear(), m, d, txt, idx })
+    if (!m || m < 1 || m > 12 || d < 1 || d > 31) return
+    const dt = new Date(Date.UTC(y ?? 2024, m - 1, d))
+    if (dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return
+    out.push({ y, m, d, txt, idx })
+  }
+  // Rangos contiguos pegados a un año explícito (no heredan año de otra fecha ni de hoy).
+  for (const { tipo, rx } of RANGOS) {
+    for (const x of work.matchAll(rx)) {
+      const idx = x.index!
+      if (tipo === 'cross_es') {
+        const y = +x[5]
+        add(y, MESES[x[2].toLowerCase()], +x[1], x[0], idx)
+        add(y, MESES[x[4].toLowerCase()], +x[3], x[0], idx)
+      }
+      else if (tipo === 'cross_en') {
+        const y = +x[5]
+        add(y, MESES[x[1].toLowerCase()], +x[2], x[0], idx)
+        add(y, MESES[x[3].toLowerCase()], +x[4], x[0], idx)
+      }
+      else if (tipo === 'dias_es') {
+        const y = +x[4], m = MESES[x[3].toLowerCase()]
+        add(y, m, +x[1], x[0], idx)
+        add(y, m, +x[2], x[0], idx)
+      }
+      else {
+        const y = +x[4], m = MESES[x[1].toLowerCase()]
+        add(y, m, +x[2], x[0], idx)
+        add(y, m, +x[3], x[0], idx)
+      }
+      work = enmascara(work, idx, x[0].length)
+    }
   }
   // ISO con día: 2026-10-01
-  for (const x of texto.matchAll(/\b(20\d\d)-(\d\d)-(\d\d)\b/g))
+  for (const x of work.matchAll(/\b(20\d\d)-(\d\d)-(\d\d)\b/g)) {
     add(+x[1], +x[2], +x[3], x[0], x.index!)
-  // 1-oct, 1 oct 2026, 1 de octubre (de 2026), semana del 28-sep
-  for (const x of texto.matchAll(new RegExp(`\\b(\\d{1,2})(?:-| de | )(${M})\\b\\.?(?:(?:-| de | )(20\\d\\d))?`, 'gi')))
+    work = enmascara(work, x.index!, x[0].length)
+  }
+  // Numérica DD/MM/YYYY o DD-MM-YYYY
+  for (const x of work.matchAll(/\b(\d{1,2})[/-](\d{1,2})[/-](20\d\d)\b/g)) {
+    add(+x[3], +x[2], +x[1], x[0], x.index!)
+    work = enmascara(work, x.index!, x[0].length)
+  }
+  // 1-oct, 1 oct 2026, 1 de octubre (de 2026), semana del 28-sep, 1st Oct 2027
+  for (const x of work.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?:[–—-]|\\s+de\\s+|\\s+)(${M})\\b\\.?(?:(?:[–—-]|\\s+de\\s+|,?\\s+)(20\\d\\d))?`, 'gi'))) {
     add(x[3] ? +x[3] : undefined, MESES[x[2].toLowerCase()], +x[1], x[0], x.index!)
+    work = enmascara(work, x.index!, x[0].length)
+  }
   // Oct 1, October 1(st), 2026
-  for (const x of texto.matchAll(new RegExp(`\\b(${M})\\.? (\\d{1,2})(?:st|nd|rd|th)?\\b(?:,? (20\\d\\d))?`, 'gi')))
+  for (const x of work.matchAll(new RegExp(`\\b(${M})\\.?\\s+(\\d{1,2})(?:[–—-]\\d{1,2})?(?:st|nd|rd|th)?\\b(?:,?\\s+(20\\d\\d))?`, 'gi'))) {
     add(x[3] ? +x[3] : undefined, MESES[x[1].toLowerCase()], +x[2], x[0], x.index!)
-  // Sin año se asume el de hoy. Límite conocido: «semana del 28» sin mes no se detecta.
+    work = enmascara(work, x.index!, x[0].length)
+  }
   return out
 }
 
-function esFutura(f: Fecha, hoy: Date): boolean {
+function esFuturaOSinAnio(f: Fecha, hoy: Date): 'futura' | 'sin-anio' | null {
+  if (f.y === undefined) return 'sin-anio'
   const t = Date.UTC(f.y, f.m - 1, f.d)
   const h = Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate())
-  return t > h
+  return t > h ? 'futura' : null
+}
+
+function hoyMadrid(): Date {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  return new Date(`${parts}T00:00:00Z`)
 }
 
 export function hallazgos(texto: string, hoy: Date): string[] {
   const res: string[] = []
-  for (const f of fechas(texto, hoy)) {
-    if (!esFutura(f, hoy)) continue
+  for (const f of fechas(texto)) {
+    const tipo = esFuturaOSinAnio(f, hoy)
+    if (!tipo) continue
     const ini = Math.max(0, f.idx - VENTANA)
     const trozo = texto.slice(ini, f.idx + f.txt.length + VENTANA)
     const lugar = trozo.match(LUGAR)
-    if (lugar) res.push(`«${f.txt}» junto a «${lugar[0]}»: …${trozo.replace(/\s+/g, ' ').slice(0, 220)}…`)
+    if (lugar) res.push(`«${f.txt}» (${tipo === 'sin-anio' ? 'sin año explícito' : 'futura'}) junto a «${lugar[0]}»: …${trozo.replace(/\s+/g, ' ').slice(0, 220)}…`)
   }
   return res
 }
@@ -102,12 +162,28 @@ ok(hallazgos('Pruebas la semana del 28-sep en el VHIO.', H).length === 1, 'detec
 ok(hallazgos('Primera dosis el 1-oct (Vall d’Hebron).', H).length === 1, 'detecta «1-oct» + Vall d’Hebron')
 ok(hallazgos('{"inicio":"2026-10-01","centro":"HUVH"}', H).length === 1, 'detecta ISO futura + HUVH en JSON')
 ok(hallazgos('First dose on Oct 1 at the hospital.', H).length === 1, 'detecta «Oct 1» + hospital (EN)')
-ok(hallazgos('Biopsia del 18-ago en el VHIO.', H).length === 0, 'una fecha PASADA con lugar no cuenta')
+ok(hallazgos('Biopsia del 18-ago en el VHIO.', H).length === 1, 'fail-closed: fecha sin año + lugar se rechaza (no asume pasado)')
+ok(hallazgos('Biopsia del 18-ago-2026 en el VHIO.', H).length === 0, 'una fecha PASADA con año explícito y lugar no cuenta')
 ok(hallazgos('Primera dosis prevista en oct 2026 (VHIO).', H).length === 0, 'solo el MES no cuenta')
 ok(hallazgos('Revisión el 2-oct.', H).length === 0, 'fecha futura SIN lugar no cuenta')
+// Rollover 2027 + rangos contiguos
+const H27 = new Date(Date.UTC(2027, 0, 1))
+ok(hallazgos('Pruebas del 15-ene al 18-ene-2027 en el VHIO.', H27).length === 2, 'detecta rango contiguo futuro en 2027 + VHIO')
+ok(hallazgos('Pruebas del 8–9 abr 2026 en el VHIO.', H27).length === 0, 'permite rango contiguo pasado con año explícito')
+ok(hallazgos('Tests on Apr 8–9, 2026 at the hospital.', H27).length === 0, 'permite rango contiguo EN pasado con año explícito')
+ok(hallazgos('Cita el 15-ene (vs TC 20-dic-2026) en el VHIO.', H27).length === 1, 'no hereda año de otra fecha vecina (fail-closed)')
+ok(hallazgos('Control el 01-10-2027 en el VHIO.', H27).length === 1, 'detecta fecha numérica DD-MM-YYYY futura con guiones')
+ok(hallazgos('Screening from 1 to 6 October 2026 at the hospital.', H27).length === 0, 'permite rango EN «1 to 6 October 2026» pasado')
+ok(hallazgos('Visit Oct 1st–3rd, 2026 at the hospital.', H27).length === 0, 'permite rango EN con ordinales pasado')
+ok(hallazgos('Revisión el 31-feb-2027 en el VHIO.', H27).length === 0, 'ignora fecha inválida de calendario (31-feb-2027)')
+ok(hallazgos("Del 15 de julio al 9 de septiembre de 2026, en Vall d'Hebron.", H27).length === 0, 'permite rango ES con «de 2026» pasado')
+ok(hallazgos('Cita el 15-ene en la clínica.', H27).length === 1, 'sigue detectando «la clínica» con fecha sin año')
+ok(hallazgos('Appointment on Oct 5 at the clinic.', H27).length === 1, 'sigue detectando «the clinic» con fecha sin año')
+ok(hallazgos('lectura clínica del 5 oct', H27).length === 0, 'no confunde adjetivo «lectura clínica» con lugar')
+ok(hallazgos('Clinical trials on Oct 5', H27).length === 0, 'no confunde «Clinical trials» con «clinic»')
 
 // ── el repo ──
-const hoy = process.env.CITAS_HOY ? new Date(`${process.env.CITAS_HOY}T00:00:00Z`) : new Date()
+const hoy = process.env.CITAS_HOY ? new Date(`${process.env.CITAS_HOY}T00:00:00Z`) : hoyMadrid()
 const raices = ['app/data', 'app/pages', 'app/components', 'public', 'i18n', 'content', '.output/public']
 let vistos = 0
 for (const r of raices) {

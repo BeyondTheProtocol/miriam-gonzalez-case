@@ -64,9 +64,9 @@ const { data: medidas } = await useAsyncData(
 )
 
 // Los tres bloques del nuevo enfoque (17-oct-2026). Hechos cotejados con las notas del caso: modelo por la etiqueta del implante
-// (24-sep); «power injectable» y forma triangular, web de BD; oclusión de retirada y vaina de fibrina, dossier del 24-sep (el equipo
+// (24-sep-2026); «power injectable» y forma triangular, web de BD; oclusión de retirada y vaina de fibrina, dossier del 24-sep-2026 (el equipo
 // habló de vaina; no confirmada). Sin cifras de la literatura, sin hospital ni fechas de intervención.
-// verificacion (17-oct): el contraste por el port no se vende como ventaja vigente (el comité del 24-sep desaconsejó inyectar sin
+// verificacion (17-oct-2026): el contraste por el port no se vende como ventaja vigente (el comité del 24-sep-2026 desaconsejó inyectar sin
 // retorno); «funda de tejido», no «fibrina» (a las semanas ya no lo es).
 const bloques = computed(() => [
   {
