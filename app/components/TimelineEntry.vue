@@ -52,16 +52,21 @@
       <NuxtImg v-if="entry.image" :src="entry.image" :alt="entry.imageAlt || ''"
         width="384" height="288" sizes="100vw sm:384px" format="webp"
         class="mt-4 rounded-card w-full max-w-sm aspect-[4/3] object-cover" loading="lazy" decoding="async" />
-      <a v-if="entry.link" :href="entry.link" target="_blank" rel="noopener"
+      <component :is="esInterno ? NuxtLink : 'a'" v-if="entry.link"
+        v-bind="esInterno ? { to: entry.link } : { href: entry.link, target: '_blank', rel: 'noopener' }"
         class="tl-link mt-3 inline-flex items-center gap-1.5 rounded-lg py-1.5 pr-2 lg:min-h-control text-xs font-medium text-miriam transition-colors">
-        <Icon name="ph:arrow-up-right-bold" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-        {{ entry.linkLabel || $t('timeline.read_more') }}<span class="sr-only"> {{ $t('a11y.new_tab') }}</span>
-      </a>
+        <Icon :name="esInterno ? 'ph:arrow-right-bold' : 'ph:arrow-up-right-bold'"
+          :class="esInterno ? 'w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5' : 'w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5'"
+          aria-hidden="true" />
+        {{ entry.linkLabel || $t('timeline.read_more') }}<span v-if="!esInterno" class="sr-only"> {{ $t('a11y.new_tab') }}</span>
+      </component>
     </div>
   </li>
 </template>
 
 <script setup lang="ts">
+import { NuxtLink } from '#components'
+
 const props = defineProps<{
   // `anchor` = es el hito más reciente: lleva el id="lo-ultimo" al que apuntan el hero y
   // la barra global, esté o no destacado. `live` (píldora y punto coral) sí depende de
@@ -83,6 +88,9 @@ const props = defineProps<{
     anchor?: string
   }
 }>()
+
+// Enlace interno (p. ej. /datos, /en/data, /celula-a-celula): navega en la misma pestaña sin icono externo.
+const esInterno = computed(() => !!props.entry.link && props.entry.link.startsWith('/') && !props.entry.link.startsWith('//'))
 
 // El vídeo del hito, por su clave (utils/videos.ts). Una clave desconocida no pinta nada.
 const video = computed(() => videoPorId(props.entry.video))
