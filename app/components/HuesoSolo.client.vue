@@ -27,7 +27,7 @@ import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 import type { DatosHuesoEvo, PiezaEvo, PiezaHueso3D } from '~/utils/hueso'
-import { bytesEvo, tramoAnimable } from '~/utils/hueso'
+import { bytesEvo, pasoVivo, tramoAnimable } from '~/utils/hueso'
 
 // cifras: el texto de cada foco ya hecho por la página desde hueso.json (fuente única); el 3D no pinta cifras propias
 // pieza: el hueso de la fecha de la página (null en evolución si ese día no tiene focos propios)
@@ -202,7 +202,6 @@ const fechasEvo = computed(() => (EVO.value ? EVO.value.datos.fechas.map((f, i) 
   suelta: !EVO.value!.pieza.registro[i]?.valido,
 })) : []))
 const avisoFecha = computed(() => {
-  if (enCruce.value) return L('Tramo entre equipos distintos: muestra dónde sigue cada foco; el cambio de tamaño lo valora el informe de medicina nuclear.', 'Stretch between different scanners: it shows where each focus continues; the change in size is assessed by the nuclear medicine report.')
   const x = fechasEvo.value[momento.value]
   if (!x) return ''
   if (x.suelta) return L(`El ${x.t} este hueso no se pudo superponer al del último PET: esa fecha va sin pintado ni zona.`, `On ${x.t} this bone could not be overlaid on the latest PET: that date has no painting and no zone.`)
@@ -396,10 +395,14 @@ async function cargaEvo(gh: THREE.BufferGeometry) {
 function situa() {
   if (!EVO.value) return
   const T = nFechas.value, a = Math.max(0, Math.min(T - 1, Math.floor(vivo))), b = Math.min(T - 1, a + 1), f = vivo - a
+  // Tramo entre equipos: nada se funde ni se transforma (cabos de /hueso, 31-dic-2026: diseño y verificación vieron que la
+  // mezcla del pintado y de las parejas se leía como evolución). El pintado cambia de golpe a mitad del tramo.
+  const cruza = a !== b && !EVO.value.datos.comparable[a]
+  const fPinta = cruza ? (f < 0.5 ? 0 : 1) : f
   if (mezcla) {
     const canal = vista.value === 'hu' ? 'hu' : 'fdg', A = pintasEvo[a]?.[canal], B = pintasEvo[b]?.[canal], out = mezcla.array as Float32Array
     const s = [SIN_DATO.r, SIN_DATO.g, SIN_DATO.b]
-    for (let i = 0; i < out.length; i++) { const x = A ? A[i]! : s[i % 3]!, y = B ? B[i]! : s[i % 3]!; out[i] = x + (y - x) * f }
+    for (let i = 0; i < out.length; i++) { const x = A ? A[i]! : s[i % 3]!, y = B ? B[i]! : s[i % 3]!; out[i] = x + (y - x) * fPinta }
     mezcla.needsUpdate = true
   }
   forma.clear()
@@ -419,7 +422,6 @@ function situa() {
   }
   // Tramo entre equipos: los focos de la fecha (umbral común de su equipo) se funden con los del tramo (umbral propio)
   // al salir y al llegar, en el primer y el último 15 %; en medio solo se ven los del tramo.
-  const cruza = a !== b && !EVO.value.datos.comparable[a]
   const w = !cruza ? 0 : Math.min(1, f / 0.15, (1 - f) / 0.15)
   enCruce.value = cruza && w > 0.5
   const fFoco = cruza ? (f < 0.5 ? 0 : 1) : f      // en un tramo entre equipos los focos de la fecha no se transforman
@@ -435,7 +437,7 @@ function situa() {
     const suyo = cruza && x.tramo === a
     x.relleno.visible = x.alambre.visible = suyo && w > 0
     if (!x.relleno.visible) continue
-    dibuja(x.relleno.geometry, x.r[0], x.r[1], x.c[0], x.c[1], x.pareja ? f : 0)
+    dibuja(x.relleno.geometry, x.r[0], x.r[1], x.c[0], x.c[1], x.pareja ? fPinta : 0)   // la pareja salta, no crece
     const tenue = x.robusto ? 1 : 0.45;
     (x.relleno.material as THREE.MeshStandardMaterial).opacity = (x.pareja ? 0.45 : 0) * tenue * w;
     (x.alambre.material as THREE.MeshBasicMaterial).opacity = 0.7 * tenue * w
@@ -530,14 +532,13 @@ async function init() {
     if (!enVista) return
     if (EVO.value && vivo !== momento.value) {
       // como el hígado: pasa por las fechas de en medio, ~1,25 s por tramo; con movimiento reducido, de golpe.
-      // Un tramo entre equipos distintos se recorre con sus cruces (umbral propio en cada extremo, malla rayada); solo se
-      // salta con un fundido si una de las dos fechas no se superpuso o el PET no ve el hueso (comité médico, 29-dic-26)
+      // Un tramo entre equipos distintos se salta con un fundido (orden de Miriam, 31-dic-26: «apaga los cruces entre equipos»).
       const sube = momento.value > vivo, de = sube ? Math.floor(vivo) : Math.ceil(vivo) - 1
       const paso = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 9 : dt * 0.8
       if (de >= 0 && de < nFechas.value - 1 && !tramoAnimable(EVO.value.datos, EVO.value.pieza, de) && Number.isInteger(vivo)) {
         vivo = sube ? de + 1 : de
         renderer?.domElement.animate([{ opacity: 0.15 }, { opacity: 1 }], 350)
-      } else vivo = Math.abs(momento.value - vivo) <= paso ? momento.value : vivo + Math.sign(momento.value - vivo) * paso
+      } else vivo = pasoVivo(vivo, momento.value, paso)
       situa(); pintaEleccion()
       if (vivo === momento.value) quieta.value = true
     }
@@ -595,7 +596,6 @@ onBeforeUnmount(() => {
           </template>
         </div>
         <p v-if="EVO && fechasEvo.some((x) => x.corte)" class="hs3__leyfechas"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"><path d="M5 1v12" /></svg>{{ L('equipo distinto: no se compara', 'different scanner: not compared') }}</p>
-        <p v-if="enCruce" class="hs3__leyfechas"><span class="hs3__rayado" aria-hidden="true" />{{ L('malla rayada: foco con su pareja; solo la malla: sin pareja comparable; más apagado: poco firme', 'hatched mesh: focus with its partner; mesh only: no comparable partner; fainter: not robust') }}</p>
         <p v-if="EVO && avisoFecha" class="hs3__avisofecha">{{ avisoFecha }}</p>
       </div>
       <div class="hs3__marco">

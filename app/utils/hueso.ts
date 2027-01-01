@@ -156,8 +156,15 @@ export interface PiezaEvo { malla: string; evo: string; pintas: (string | null)[
 export interface DatosHuesoEvo { version: number; fechas: string[]; equipos: string[]; comparable: boolean[]; umbrales: number[]; pinta: Omit<PintaHueso, 'archivo'>; huesos: Record<string, PiezaEvo>; avisos: string[] }
 /** Bytes de `evo.bin`: direcciones (float32 ×3), caras de la icosfera (uint16 ×3), radios (uint16, pista × fecha × dirección) y, detrás, los de los cruces (cruce × 2 extremos × dirección). */
 export const bytesEvo = (p: PiezaEvo, fechas: number) => p.direcciones * 12 + p.caras * 6 + (p.pistas.length * fechas + (p.cruces?.length ?? 0) * 2) * p.direcciones * 2
-/** El tramo t → t+1 se puede recorrer poco a poco: mismo equipo, o equipo distinto con las dos fechas superpuestas y vistas (entonces lleva cruces). */
-export const tramoAnimable = (d: DatosHuesoEvo, p: PiezaEvo, t: number) => d.comparable[t] || (!!p.registro[t]?.valido && !!p.registro[t + 1]?.valido && !!p.ve[t] && !!p.ve[t + 1])
+/** El tramo t → t+1 se puede recorrer poco a poco solo dentro de un mismo equipo. Entre equipos, salto con fundido y el aviso de
+ *  equipo distinto, sin cruces ni seguimiento de focos (Miriam, 31-dic-2026: «apaga los cruces entre equipos»). */
+/** Un paso del cambiador hacia `meta`: nunca cruza una fecha entera de golpe, así cada tramo empieza en su extremo
+ *  (si no, al ir de julio a octubre se entraba con fracción en el tramo entre equipos y no se saltaba con fundido). */
+export const pasoVivo = (vivo: number, meta: number, paso: number) => {
+  const tope = meta > vivo ? Math.min(meta, Math.floor(vivo) + 1) : Math.max(meta, Math.ceil(vivo) - 1)
+  return Math.abs(tope - vivo) <= paso ? tope : vivo + Math.sign(tope - vivo) * paso
+}
+export const tramoAnimable = (d: DatosHuesoEvo, _p: PiezaEvo, t: number) => !!d.comparable[t]
 
 /** La fila de hueso.json que es este foco 3D: por su número, y solo si casan sus cifras (si no, null y el test salta). */
 export function filaDeFoco(d: DatosHueso, fecha: string, f: { num: number; hueso: string; suvmax: number; suvpico: number; ml: number }): FocoHueso | null {
@@ -216,7 +223,9 @@ export type SentidoCaptacion = 'baja' | 'igual' | 'sube' | 'discordante' | 'nuev
 
 /** Captación por hueso entre dos PET del mismo equipo (el 5 oct y el 1 dic, a 60 min de la inyección los dos): huesos con algún
  *  foco en una de las dos fechas, por SUVmax y por SUVpico, cada uno con su banda. Si las dos métricas no caen en la misma
- *  categoría, «discordante». Un hueso sin foco en la fecha de antes no lleva porcentaje («nuevo»): su basal está a nivel de fondo.
+ *  categoría, «discordante». Un hueso sin foco listado en la fecha anterior no lleva porcentaje («nuevo»). Eso no quiere decir que su
+ *  basal esté a nivel de fondo: el 5-oct el húmero dcho. (SUVmax 10,61) y D4 (6,72) pasaban el umbral del día en menos de 0,2 ml, el
+ *  mínimo de un foco (FOCO_MIN_ML de visor3d); solo la costilla 11 izq. (2,24) estaba por debajo (cabos de /hueso, 31-dic-2026).
  *  Nunca un hueso no fiable ni entre equipos distintos. */
 export function recuentoCaptacion(d: DatosHueso, de: string, a: string) {
   const r = { baja: 0, igual: 0, sube: 0, discordante: 0, nuevo: 0,
@@ -245,6 +254,15 @@ export function recuentoCaptacion(d: DatosHueso, de: string, a: string) {
   }
   const ml = (f: string) => Math.round(focos(f).reduce((s, x) => s + (x.ml ?? 0), 0))
   return { ...r, focos: [focos(de).length, focos(a).length] as [number, number], ml: [ml(de), ml(a)] as [number, number] }
+}
+
+/** La etiqueta de cada hueso en la lista «Por hueso» y en su ficha: la MISMA clasificación que la sección del tratamiento
+ *  (`recuentoCaptacion`, dos medidas y sin porcentaje si no hay foco listado antes). Antes la lista miraba solo el SUVmax y daba
+ *  porcentaje a todo hueso con foco en alguna fecha: el 31-dic-2026 publicaba −33,7 % en el húmero dcho. y +335 % en la costilla
+ *  11 izq. mientras la sección decía «no se da porcentaje» (comité médico y verificación). */
+export function cambiosPorHueso(d: DatosHueso, de: string, a: string): Record<string, { sentido: SentidoCaptacion; pctMax: number | null }> {
+  const r = recuentoCaptacion(d, de, a)
+  return Object.fromEntries((r?.huesos ?? []).map((x) => [x.hueso, { sentido: x.sentido, pctMax: x.pctMax }]))
 }
 
 /** Umbrales de cambio más anchos que la banda de ruido, para separar lo que pasa también un criterio de consenso (comité médico,

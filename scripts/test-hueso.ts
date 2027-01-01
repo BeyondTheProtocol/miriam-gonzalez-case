@@ -21,7 +21,7 @@
 // Uso:  pnpm test:hueso
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { BANDA_RUIDO, cambioHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, tramoAnimable, PRUEBAS_TRATAMIENTO, parejasFocos, recuentoCaptacion, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
+import { BANDA_RUIDO, cambioHueso, cambiosPorHueso, filaDeFoco, focoDelInforme, HUECOS, RATIO_FORMA, informeEnFecha, INFORME, nombreHueso, parejasComparables, SIN_DIBUJO, bytesEvo, pasoVivo, tramoAnimable, PRUEBAS_TRATAMIENTO, parejasFocos, recuentoCaptacion, recuentoDensidad, sentidoDensidad, TRATAMIENTO_NUEVO, type DatosDensidad, type DatosHueso, type DatosHueso3D, type DatosHuesoEvo } from '../app/utils/hueso.ts'
 
 const d: DatosHueso = JSON.parse(readFileSync('app/data/hueso.json', 'utf-8'))
 const ESQ = JSON.parse(readFileSync('app/data/esqueleto.json', 'utf-8'))
@@ -276,6 +276,47 @@ for (const comp of ['app/components/HuesoPet.client.vue', 'app/components/HuesoS
   ok(c.huesos.filter((x) => x.sentido === 'igual').every((x) => cambioHueso(d, x.hueso, antes, ultimoPet)!.dentro), '«sin cambio medible» exige el máximo dentro de su banda')
   ok(c.baja + c.igual + c.sube + c.discordante + c.nuevo === c.huesos.length && c.focos.every(Number.isInteger), 'captación: el recuento cuadra')
   ok(recuentoCaptacion(d, '2026-09-08', ultimoPet) === null, 'captación: entre equipos distintos no se cuenta')
+  {
+    // una sola regla en la página (cabos de /hueso, 31-dic-2026): la lista «Por hueso» usa la clasificación de la sección
+    const lista = cambiosPorHueso(d, antes, ultimoPet)
+    ok(c.huesos.every((x) => lista[x.hueso]?.sentido === x.sentido), 'lista «Por hueso»: misma etiqueta que la sección del tratamiento')
+    ok(['humerus_right', 'vertebrae_T4', 'rib_left_11'].every((h) => lista[h]?.sentido === 'nuevo' && lista[h]?.pctMax == null),
+      'lista «Por hueso»: húmero dcho., D4 y costilla 11 izq. sin porcentaje (sin foco listado el 5-oct)')
+    const vue = readFileSync('app/pages/hueso.vue', 'utf-8')
+    ok(vue.includes('cambiosPorHueso(') && /sentido === 'nuevo'/.test(vue) && /sentido === 'discordante'/.test(vue),
+      'hueso.vue: cambio() sale de cambiosPorHueso y trata «nuevo» y «discordante»')
+    ok(!readFileSync('app/utils/hueso.ts', 'utf-8').includes('su basal está a nivel de fondo'), 'hueso.ts: sin la justificación falsa de «nuevo»')
+    const solo = readFileSync('app/components/HuesoSolo.client.vue', 'utf-8')
+    // Miriam, 31-dic-2026: «apaga los cruces entre equipos»
+    const evo: DatosHuesoEvo = JSON.parse(readFileSync('app/data/hueso-evolucion.json', 'utf-8'))
+    ok(Object.values(evo.huesos).every((p) => (p.cruces ?? []).length === 0), 'visor: ningún cruce entre equipos en el JSON publicado')
+    ok(evo.comparable.every((c, t) => c || Object.values(evo.huesos).every((p) => !tramoAnimable(evo, p, t))), 'visor: un tramo entre equipos no se anima (salto con fundido)')
+    ok(!solo.includes('muestra dónde sigue cada foco') && !vue.includes('dónde sigue cada foco') && !vue.includes('malla rayada'), 'visor: ni la página ni el visor dicen que se sigue cada foco entre equipos')
+    {
+      // reproduce el bucle de tic(): de cualquier fecha a cualquier otra, con pasos de 60 fps y de 10 fps,
+      // nunca se queda con fracción dentro de un tramo entre equipos (si no, se ocultan los focos a mitad)
+      const T = evo.fechas.length, malP: string[] = []
+      for (const dt of [1 / 60, 0.1, 0.37]) for (let ini = 0; ini < T; ini++) for (let meta = 0; meta < T; meta++) {
+        let vivo = ini, n = 0
+        while (vivo !== meta && n++ < 10000) {
+          const sube = meta > vivo, de = sube ? Math.floor(vivo) : Math.ceil(vivo) - 1
+          if (!evo.comparable[de] && Number.isInteger(vivo)) vivo = sube ? de + 1 : de
+          else vivo = pasoVivo(vivo, meta, dt * 0.8)
+          if (!Number.isInteger(vivo) && !evo.comparable[Math.floor(vivo)]) { malP.push(`${ini}→${meta} dt ${dt}: ${vivo}`); break }
+        }
+        if (vivo !== meta) malP.push(`${ini}→${meta} dt ${dt}: no llega`)
+      }
+      ok(!malP.length, `visor: el cambiador nunca entra con fracción en un tramo entre equipos${malP.length ? ' — ' + malP.slice(0, 3).join('; ') : ''}`)
+    }
+    ok(vue.includes('BANDA_PICO.baja') && vue.includes('SUVpico de ${num(pico(ficha.h') && !vue.includes('cuánto cambia su SUVmax') && !vue.includes('un cambio de SUVmax entre'), 'lista: la nota, la ficha y «Cómo se lee» nombran las dos medidas que usa el rótulo')
+    {
+      // el test busca cadenas y no compila la página: un nombre declarado dos veces rompía el build y salía en verde (31-dic)
+      const dup = (src: string) => { const n = [...src.matchAll(/^(?:const|let|function)\s+([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]!); return n.filter((x, i) => n.indexOf(x) !== i) }
+      const dv = dup(vue), ds = dup(solo)
+      ok(!dv.length && !ds.length, `página y visor: ningún nombre de primer nivel declarado dos veces${dv.length || ds.length ? ' — ' + [...dv, ...ds].join(', ') : ''}`)
+    }
+    ok(!vue.includes('para que su tamaño se compare') && !vue.includes('so that its size can be compared'), 'visor: la nota no promete que el tamaño de la zona medida se compare')
+  }
   {
     const ev: DatosHuesoEvo = JSON.parse(readFileSync('app/data/hueso-evolucion.json', 'utf-8'))
     const f = parejasFocos(d, ev, antes, ultimoPet)!
