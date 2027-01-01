@@ -17,6 +17,7 @@ const L = (es: string, en: string) => (locale.value === 'en' ? en : es)
 /** «antes a después» en palabras: la flecha suelta cuenta como icono en el sistema (R6). */
 const de = (a: string | number, b: string | number) => L(`${a} a ${b}`, `${a} to ${b}`)
 const corta = (f: string) => new Date(f + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(' ', '\u00a0')
+const cortaAnio = (f: string) => new Date(f + 'T12:00:00Z').toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(/ /g, '\u00a0')
 const conSigno = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toLocaleString(locale.value)}`
 
 const PRUEBA: Record<string, [string, string]> = {
@@ -65,7 +66,7 @@ const pct1 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).to
 
 <template>
   <section class="ht" aria-labelledby="ht-titulo">
-    <h2 id="ht-titulo" class="ht__titulo h3-seccion">{{ L(`Hueso con el tratamiento actual (desde el ${corta(TRATAMIENTO_NUEVO.inicio)})`, `Bone on the current treatment (since ${corta(TRATAMIENTO_NUEVO.inicio)})`) }}</h2>
+    <h2 id="ht-titulo" class="ht__titulo h3-seccion">{{ L(`Hueso con el tratamiento actual (desde el ${cortaAnio(TRATAMIENTO_NUEVO.inicio)})`, `Bone on the current treatment (since ${cortaAnio(TRATAMIENTO_NUEVO.inicio)})`) }}</h2>
     <p>{{ L('Qué pruebas hay de antes y de después de empezarlo, cuáles se pueden comparar y qué se ve en las que sí. Son medidas sobre la imagen; la lectura clínica es de sus médicos.', 'Which scans exist from before and after it started, which can be compared, and what the comparable ones show. These are measurements on the image; the clinical reading belongs to her doctors.') }}</p>
     <Aviso tipo="limites" :titulo="L('Sin validar', 'Not validated')"><p>{{ L('Todo lo de esta sección lo calcula un programa sobre las imágenes. No valora cómo va el tratamiento.', 'Everything in this section is computed by a program from the images. It does not assess how the treatment is going.') }}</p></Aviso>
 
