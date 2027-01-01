@@ -90,7 +90,7 @@ entries:
       multidisciplinar espontáneo con especialistas de tres países.
     highlight: true
     link: https://x.com/miriamgonp/status/2041824144484917749
-    linkLabel: 'Ver el hilo original en Twitter →'
+    linkLabel: 'Ver el hilo original en Twitter'
 
   - date: '7 abr 2026'
     tag: Molecular
@@ -109,7 +109,7 @@ entries:
       el caso a especialistas de alto nivel.
     highlight: true
     link: https://x.com/javilop/status/2041905341059973294
-    linkLabel: 'Ver hilo de documentación →'
+    linkLabel: 'Ver hilo de documentación'
 
   - date: '13 abr 2026'
     tag: Molecular
@@ -129,7 +129,7 @@ entries:
       ecosistema tech tras dos años.
     highlight: true
     link: https://x.com/miriamgonp/status/2046266823209890162
-    linkLabel: 'Ver el hilo en Twitter →'
+    linkLabel: 'Ver el hilo en Twitter'
 
   - date: '30 abr 2026'
     tag: Molecular
@@ -167,7 +167,7 @@ entries:
       llamamiento para difundir el caso.
     highlight: false
     link: https://x.com/miriamgonp/status/2055872406858682514
-    linkLabel: 'Ver el vídeo →'
+    linkLabel: 'Ver el vídeo'
 
   - date: '21 may 2026'
     tag: Molecular
@@ -188,7 +188,7 @@ entries:
       radioligandos (PRRT).
     highlight: true
     link: https://x.com/miriamgonp/status/2060649242037723567
-    linkLabel: 'Ver el hilo del PET Galio →'
+    linkLabel: 'Ver el hilo del PET Galio'
 
   - date: '5 jun 2026'
     tag: Molecular
@@ -208,7 +208,7 @@ entries:
       en Barcelona. Muy buena aceptación.
     highlight: true
     link: https://www.cancermamametastasico.es/premio-chiara/
-    linkLabel: 'Sobre el Premio M. Chiara Giorgetti →'
+    linkLabel: 'Sobre el Premio M. Chiara Giorgetti'
 
   - date: '11 jun 2026'
     tag: Progresión
@@ -229,7 +229,7 @@ entries:
       mismo día El Español cuenta su historia. Lo comparte en X con mucha ilusión.
     highlight: true
     link: https://x.com/miriamgonp/status/2068004136621109648
-    linkLabel: 'Ver el anuncio en X →'
+    linkLabel: 'Ver el anuncio en X'
 
   - date: '26-30 jun 2026'
     tag: Ensayos clínicos
@@ -278,7 +278,7 @@ entries:
       pacientes y gente que solo quiere ayudar.
     highlight: true
     link: https://www.youtube.com/watch?v=zVUECrux6zA
-    linkLabel: 'Ver la entrevista completa →'
+    linkLabel: 'Ver la entrevista completa'
 
   - date: '15 jul 2026'
     tag: Ensayos clínicos
@@ -290,7 +290,7 @@ entries:
       pocos días.
     highlight: true
     link: https://clinicaltrials.gov/study/NCT07222267
-    linkLabel: 'Ver el ensayo BG-75202 →'
+    linkLabel: 'Ver el ensayo BG-75202'
 
   - date: '18 ago 2026'
     tag: Molecular
@@ -312,7 +312,7 @@ entries:
       las lesiones del hígado progresan y Miriam sale del ensayo.
     highlight: false
     link: https://x.com/miriamgonp/status/2097729668380037166
-    linkLabel: 'Leerlo en X →'
+    linkLabel: 'Leerlo en X'
 
   - date: '7 oct 2026'
     tag: Ensayos clínicos
@@ -324,7 +324,7 @@ entries:
     video: adc
     anchor: adc
     link: https://x.com/miriamgonp/status/2108087307219923331
-    linkLabel: 'Leerlo en X →'
+    linkLabel: 'Leerlo en X'
 
   - date: '16 oct 2026'
     tag: Molecular
@@ -335,7 +335,7 @@ entries:
       una página, con sus límites.
     highlight: false
     link: /celula-a-celula
-    linkLabel: 'Ver Célula a célula →'
+    linkLabel: 'Ver Célula a célula'
 
   - date: '1 dic 2026'
     tag: Ensayos clínicos
@@ -352,4 +352,4 @@ entries:
       analíticas y los detalles por órgano están en El caso en datos.
     highlight: false
     link: /datos
-    linkLabel: 'Ver El caso en datos →'
+    linkLabel: 'Ver El caso en datos'
