@@ -498,7 +498,7 @@ const filasPat = computed<{ k: string; c: string[] }[]>(() => [
   ] },
   { k: L('Otros marcadores', 'Other markers'), c: [
     L('CK19 + · GATA-3 + · carcinoma in situ 20 %', 'CK19 + · GATA-3 + · in situ carcinoma 20%'),
-    L('PD-L1 CPS 0 %', 'PD-L1 CPS 0%'),
+    'PD-L1 CPS 0',
     L('TILs menos del 5 % · E-cadherina + · CK19 en mosaico · sin invasión vascular', 'TILs under 5% · E-cadherin + · mosaic CK19 · no vascular invasion'),
     ND,
     L('PD-L1 CPS 0 (22C3)', 'PD-L1 CPS 0 (22C3)'),
