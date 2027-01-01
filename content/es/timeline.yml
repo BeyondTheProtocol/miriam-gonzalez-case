@@ -350,6 +350,6 @@ entries:
       radiológica y la de columna (copia impresa, página 1 de 2) no muestra cambios frente al
       2 de octubre de 2026. Ningún informe incluye valoración RECIST; la evolución de las
       analíticas y los detalles por órgano están en El caso en datos.
-    highlight: true
+    highlight: false
     link: /datos
     linkLabel: 'Ver El caso en datos →'

@@ -344,6 +344,6 @@ entries:
       stability, and the spine MRI (printed copy, page 1 of 2) shows no changes since October 2,
       2026. None of the reports includes a RECIST assessment; lab trends and details by organ are
       on The case in data.
-    highlight: true
+    highlight: false
     link: /en/data
     linkLabel: 'See The case in data →'
