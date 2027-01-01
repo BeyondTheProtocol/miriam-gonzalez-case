@@ -832,7 +832,7 @@ const imagenGalio = computed(() => ciencia.value?.imaging ?? null)
         <!-- 7 · lo demás, plegado -->
         <section class="dt-sec dt-plegados" :aria-label="L('Más detalle', 'More detail')">
           <p class="dt-molecular">
-            {{ L('El diagnóstico completo, los receptores, la historia de tratamientos y el perfil molecular los tienes en', 'You’ll find the full diagnosis, receptors, treatment history and molecular profile on') }}
+            {{ L('El diagnóstico completo, los receptores y el perfil molecular los tienes en', 'You’ll find the full diagnosis, receptors and molecular profile on') }}
             <NuxtLink :to="localePath('/ciencia')" class="dt-link">{{ L('La ciencia', 'The science page') }}</NuxtLink>.
           </p>
           <details class="dt-det">
