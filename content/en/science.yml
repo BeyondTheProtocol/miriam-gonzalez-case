@@ -41,15 +41,15 @@ treatments:
     regimen: Fulvestrant + BG-75202 (KAT6A/B inhibitor), phase 1a/1b trial, with background goserelin (July–September 2026)
     outcome: >-
       From 15 July to 9 September 2026, at Vall d'Hebron. Screening imaging
-      (July) already showed liver lesions: the metastases, until then bone-only
+      (July 2026) already showed liver lesions: the metastases, until then bone-only
       (the breast primary is still present), were no longer confined to bone.
-      She came off the trial on 9 September 2026 for clinical liver progression at 8
-      weeks: by RECIST 1.1 it was stable disease (sum of the four target lesions
-      68 → 74 mm, +8.8%, no new lesions: liver s.II 18 → 20 and s.IVb 15 → 19,
-      breast 14 → 15, thoracic vertebra 21 → 20), but the liver lesions were
-      growing, with worsening liver function, and CA 15-3 rose from 145 to
-      509.5 U/mL. The FDG-PET of 8 September 2026 describes liver and bone progression
-      with new lesions. This exhausts the endocrine therapy options.
+      She came off the trial on 9 September 2026 for clinical liver progression
+      at 8 weeks: by RECIST 1.1 it was stable disease (sum of the four target
+      lesions 68 → 74 mm, +8.8%, no new lesions: liver s.II 18 → 20 and s.IVb
+      15 → 19, breast 14 → 15, thoracic vertebra 21 → 20), but the liver lesions
+      were growing, with worsening liver function, and CA 15-3 rose from 145 to
+      509.5 U/mL. The FDG-PET of 8 September 2026 describes liver and bone
+      progression with new lesions. This exhausts the endocrine therapy options.
     active: false
   - line: 4L
     regimen: Datopotamab deruxtecan (Dato-DXd), anti-TROP-2 ADC · TROPION-Breast06 trial (NCT07205822)
@@ -57,15 +57,21 @@ treatments:
       Single-arm phase IIIb trial for HR+/HER2 IHC 0 breast cancer refractory
       to endocrine therapy and with no prior chemotherapy in the metastatic
       setting; Dato-DXd 6 mg/kg every 3 weeks. The liver biopsy confirms HER2 0
-      and PD-L1 CPS 0 (September 2026 reports). Screening from 1 to 6 October 2026;
-      the hospital documents her enrolment and schedules cycle 1 for 7 October
-      2026. Before this trial she had never received chemotherapy, ADCs,
-      immunotherapy or radioligands. Performance status: ECOG 0 (October 2026).
-      Background goserelin (last documented dose: 8 September 2026); zoledronic
-      acid 4 mg every 3 months planned from cycle 2. RECIST baseline for the trial
-      (6 October 2026): liver s.II 27 mm, liver s.VII 18 mm, breast 10 mm; sum
-      55 mm. It is not compared with that of the earlier trial: another centre and
-      another baseline.
+      and PD-L1 CPS 0 (September 2026 reports). Screening from 1 to 6 October
+      2026; the hospital documents her enrolment and schedules cycle 1 for 7
+      October 2026. Before this trial she had never received chemotherapy, ADCs,
+      immunotherapy or radioligands. Performance status: ECOG 0 (7 October
+      2026). Background goserelin (last documented dose: 8 September 2026);
+      zoledronic acid 4 mg every 3 months planned from cycle 2. RECIST baseline
+      for the trial (6 October 2026): liver s.II 27 mm, liver s.VII 18 mm,
+      breast 10 mm; sum 55 mm. It is not compared with that of the earlier
+      trial: another centre and another baseline. 1 December 2026 scans (no
+      RECIST assessment in the reports): CT reports a decrease in liver lesions
+      and a slight increase in the sclerotic bone component; FDG-PET describes
+      an overall drop in metabolic activity in the right breast, bone and liver
+      (no clearly new bone lesions), plus new lung findings (some mildly avid)
+      to monitor over time; breast MRI reports radiological stability, and spine
+      MRI (printed copy, page 1 of 2) shows no changes since 2 October 2026.
     active: true
 paperSections:
   - title: Neuroendocrine Transformation and RB1 Loss
@@ -352,8 +358,8 @@ panelRows:
   - component: Germline reference (tumour-normal)
     method: 'DNA from blood, drawn at the hospital · uses no tissue'
     targets: 'Matched germline to separate inherited from tumour variants'
-    status: 'Pending: not yet shipped'
-    statusTone: pendiente
+    status: 'Received by the research lab (October 2026)'
+    statusTone: curso
     implication: 'Without it there is no telling which variant belongs to the tumour and which is inherited. FoundationOne has none'
   - component: Tissue genomic profile (panel)
     method: 'FoundationOne CDx on the Zurich bone biopsy · 324 genes'
@@ -364,9 +370,9 @@ panelRows:
   - component: Exome (WES)
     method: 'DNA from paraffin tissue, with matched germline · Paloma Cejas’s lab (Dana-Farber)'
     targets: 'Somatic mutations across the exome, copy number, true mutational burden'
-    status: 'Material at the lab'
+    status: 'Under analysis (research, status confirmed December 2026)'
     statusTone: curso
-    implication: 'The basis for neoantigen prediction; reliable only with the germline'
+    implication: 'The basis for neoantigen prediction; research analysis only, no clinical report'
   - component: Single-cell RNA-seq (10x Genomics Flex)
     method: 'On paraffin tissue, no fresh material needed · Paloma Cejas’s lab (Dana-Farber)'
     targets: 'What each cell expresses: neuroendocrine and luminal states, resistant clones, immune microenvironment, target genes and antigens'
@@ -377,14 +383,14 @@ panelRows:
     linkText: 'The first results are in Cell by cell'
   - component: Extended IHC
     method: 'Paraffin sections'
-    targets: 'Done on liver: ER, PR, HER2, chromogranin A, synaptophysin. Not done: TROP-2, SSTR2, DLL3, B7-H3, Nectin-4, Rb'
+    targets: 'Done on liver: ER, PR, HER2, chromogranin A, synaptophysin, PD-L1 (CPS 0, 22C3). Not done: TROP-2, SSTR2, DLL3, B7-H3, Nectin-4, Rb'
     status: 'Partial'
     statusTone: curso
     implication: 'TROP-2 → Dato-DXd · SSTR2 → PRRT · DLL3 → anti-DLL3 · Rb loss → CDK4/6i resistance'
   - component: High-resolution HLA typing
     method: 'Blood (or from the germline exome)'
     targets: 'HLA class I and II'
-    status: 'Pending'
+    status: 'Pending (no accredited clinical typing)'
     statusTone: pendiente
     implication: 'Decides which tumour peptides can be shown to her T cells: opens or closes the personalised vaccine and TCR-T'
   - component: Epigenetics

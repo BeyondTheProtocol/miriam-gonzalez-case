@@ -41,16 +41,17 @@ treatments:
     regimen: Fulvestrant + BG-75202 (inhibidor de KAT6A/B), ensayo de fase 1a/1b, con goserelina de fondo (julio–septiembre 2026)
     outcome: >-
       Del 15 de julio al 9 de septiembre de 2026, en Vall d'Hebron. Las pruebas
-      del cribado (julio) ya mostraban lesiones en el hígado: las metástasis,
-      hasta entonces solo óseas (el primario de mama sigue presente), dejaron de
-      estar confinadas al hueso. Sale del ensayo el 9 de septiembre de 2026 por
-      progresión clínica hepática a las 8 semanas: por RECIST 1.1 era enfermedad
-      estable (suma de las cuatro dianas 68 → 74 mm, +8,8 %, sin lesiones nuevas:
-      hígado s.II 18 → 20 y s.IVb 15 → 19, mama 14 → 15, vértebra dorsal
-      21 → 20), pero las lesiones hepáticas crecían con empeoramiento de la
-      función hepática y el CA 15-3 pasó de 145 a 509,5 U/mL. El PET-FDG del 8 de
-      septiembre de 2026 describe progresión hepática y ósea con lesiones nuevas. Con
-      ello se agotan las opciones de terapia endocrina.
+      del cribado (julio de 2026) ya mostraban lesiones en el hígado: las
+      metástasis, hasta entonces solo óseas (el primario de mama sigue
+      presente), dejaron de estar confinadas al hueso. Sale del ensayo el 9 de
+      septiembre de 2026 por progresión clínica hepática a las 8 semanas: por
+      RECIST 1.1 era enfermedad estable (suma de las cuatro dianas 68 → 74 mm,
+      +8,8 %, sin lesiones nuevas: hígado s.II 18 → 20 y s.IVb 15 → 19, mama
+      14 → 15, vértebra dorsal 21 → 20), pero las lesiones hepáticas crecían con
+      empeoramiento de la función hepática y el CA 15-3 pasó de 145 a 509,5
+      U/mL. El PET-FDG del 8 de septiembre de 2026 describe progresión hepática
+      y ósea con lesiones nuevas. Con ello se agotan las opciones de terapia
+      endocrina.
     active: false
   - line: 4L
     regimen: Datopotamab deruxtecan (Dato-DXd), ADC anti-TROP-2 · ensayo TROPION-Breast06 (NCT07205822)
@@ -59,14 +60,22 @@ treatments:
       refractario a endocrino y sin quimioterapia previa en metastásico;
       Dato-DXd 6 mg/kg cada 3 semanas. La biopsia hepática confirma HER2 0 y
       PD-L1 CPS 0 (informes de septiembre de 2026). Cribado del 1 al 6 de
-      octubre de 2026; el hospital documenta la inclusión y pauta el primer ciclo para
-      el 7 de octubre de 2026. Antes de este ensayo nunca había recibido
-      quimioterapia, ADC, inmunoterapia ni radioligandos. Estado funcional:
-      ECOG 0 (octubre de 2026). Goserelina de fondo (última dosis documentada:
-      08/09/2026); ácido zoledrónico 4 mg cada 3 meses previsto desde el 2.º
-      ciclo. Línea basal RECIST del ensayo (6 de octubre de 2026): hígado s.II
-      27 mm, hígado s.VII 18 mm, mama 10 mm; suma 55 mm. No se compara con la del
-      ensayo anterior: otro centro y otra basal.
+      octubre de 2026; el hospital documenta la inclusión y pauta el primer
+      ciclo para el 7 de octubre de 2026. Antes de este ensayo nunca había
+      recibido quimioterapia, ADC, inmunoterapia ni radioligandos. Estado
+      funcional: ECOG 0 (7 de octubre de 2026). Goserelina de fondo (última
+      dosis documentada: 08/09/2026); ácido zoledrónico 4 mg cada 3 meses
+      previsto desde el 2.º ciclo. Línea basal RECIST del ensayo (6 de octubre
+      de 2026): hígado s.II 27 mm, hígado s.VII 18 mm, mama 10 mm; suma 55 mm.
+      No se compara con la del ensayo anterior: otro centro y otra basal.
+      Control de imagen del 1 de diciembre de 2026 (sin valoración RECIST en los
+      informes): el TC informa disminución de las lesiones hepáticas y un
+      discreto aumento del componente escleroso óseo; el PET-FDG describe una
+      bajada global del índice metabólico en mama derecha, hueso e hígado (sin
+      lesiones óseas nuevas claras) y la aparición de hallazgos pulmonares
+      (algunos con leve hipermetabolismo) a seguir en próximos controles; la RM
+      de mama informa estabilidad radiológica y la de columna (copia impresa,
+      página 1 de 2) no muestra cambios frente al 2 de octubre de 2026.
     active: true
 paperSections:
   - title: Transformación Neuroendocrina y Pérdida de RB1
@@ -355,8 +364,8 @@ panelRows:
   - component: Referencia germinal (tumor-normal)
     method: 'ADN de sangre, extraído en el hospital · no gasta tejido'
     targets: 'Línea germinal pareada para separar lo heredado de lo tumoral'
-    status: 'Pendiente: aún no enviada'
-    statusTone: pendiente
+    status: 'Recibida por el lab de investigación (octubre de 2026)'
+    statusTone: curso
     implication: 'Sin ella no se puede saber qué variante es del tumor y cuál es heredada. FoundationOne no la lleva'
   - component: Perfil genómico de tejido (panel)
     method: 'FoundationOne CDx sobre la biopsia ósea de Zúrich · 324 genes'
@@ -367,9 +376,9 @@ panelRows:
   - component: Exoma (WES)
     method: 'ADN del tejido en parafina, con la germinal pareada · laboratorio de Paloma Cejas (Dana-Farber)'
     targets: 'Mutaciones somáticas en todo el exoma, número de copias, carga mutacional real'
-    status: 'Material en el laboratorio'
+    status: 'En análisis · investigación (confirmado en diciembre de 2026)'
     statusTone: curso
-    implication: 'Base para predecir neoantígenos; solo es fiable con la germinal'
+    implication: 'Base para predecir neoantígenos; solo análisis de investigación, sin informe clínico'
   - component: Single-cell RNA-seq (10x Genomics Flex)
     method: 'Sobre tejido en parafina, sin necesidad de fresco · laboratorio de Paloma Cejas (Dana-Farber)'
     targets: 'Qué expresa cada célula: estados neuroendocrino y luminal, clones resistentes, microambiente inmune, genes diana y antígenos'
@@ -380,14 +389,14 @@ panelRows:
     linkText: 'Los primeros resultados están en Célula a célula'
   - component: IHQ extendida
     method: 'Cortes de parafina'
-    targets: 'Hecho en hígado: RE, RP, HER2, cromogranina A, sinaptofisina. Sin hacer: TROP-2, SSTR2, DLL3, B7-H3, Nectin-4, Rb'
+    targets: 'Hecho en hígado: RE, RP, HER2, cromogranina A, sinaptofisina, PD-L1 (CPS 0, 22C3). Sin hacer: TROP-2, SSTR2, DLL3, B7-H3, Nectin-4, Rb'
     status: 'Parcial'
     statusTone: curso
     implication: 'TROP-2 → Dato-DXd · SSTR2 → PRRT · DLL3 → anti-DLL3 · pérdida de Rb → resistencia a CDK4/6i'
   - component: Tipado HLA de alta resolución
     method: 'Sangre (o a partir del exoma germinal)'
     targets: 'HLA de clase I y II'
-    status: 'Pendiente'
+    status: 'Pendiente (sin tipado clínico acreditado)'
     statusTone: pendiente
     implication: 'Decide qué péptidos del tumor pueden enseñarse a sus células T: abre o cierra la vacuna personalizada y el TCR-T'
   - component: Epigenética
