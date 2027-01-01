@@ -299,7 +299,7 @@ entries:
       Dentro del ensayo se toma una biopsia de una de las lesiones del hígado: dos cilindros,
       guiada por ecografía. Es la primera vez que se analiza tejido hepático y no solo óseo, y
       el material servirá además para los estudios que se están montando fuera del hospital. El
-      informe de anatomía patológica se firmó el 21 de septiembre.
+      informe de anatomía patológica se firmó el 21 de septiembre de 2026.
     highlight: false
 
   - date: '9 sep 2026'
@@ -318,7 +318,7 @@ entries:
     tag: Ensayos clínicos
     title: Empieza el TROPION-Breast06
     description: >
-      Miriam empieza el tratamiento del ensayo. El primer ciclo fue el 7 de octubre, en
+      Miriam empieza el tratamiento del ensayo. El primer ciclo fue el 7 de octubre de 2026, en
       Barcelona: un ADC dirigido contra TROP2.
     highlight: false
     video: adc
@@ -337,14 +337,19 @@ entries:
     link: /celula-a-celula
     linkLabel: 'Ver Célula a célula →'
 
-  - date: '27 oct 2026'
+  - date: '1 dic 2026'
     tag: Ensayos clínicos
-    title: Primera analítica de control con el ADC
+    title: Primer control de imagen en TROPION-Breast06
     description: >
-      Veinte días después del primer ciclo, antes del segundo. Frente a la analítica del 6 de
-      octubre, bajan el marcador tumoral CA 15-3, de 663 a 569 U/mL (lo normal, menos de 35), la
-      LDH, de 468 a 311, y la proteína C reactiva, de 1,52 a 0,15. Suben la fosfatasa alcalina, de
-      229 a 697 (lo normal, 46-116), y la ALT, de 43 a 88 (lo normal, 10-49). Los neutrófilos bajan
-      de 2,5 a 1,4 (lo normal, 2-7). Es una sola analítica tras un solo ciclo y ninguna de estas
-      cifras decide por sí sola cómo va el tratamiento. Lo valora su equipo médico.
+      Dos meses después de empezar el tratamiento, Miriam se hace el primer control de imagen
+      del ensayo (TC, PET-TC con FDG, RM de mama y RM de columna). El TC describe disminución de
+      las lesiones hepáticas y un discreto aumento del componente escleroso en el hueso; el
+      PET-TC recoge una reducción global del índice metabólico en mama derecha, hueso e hígado,
+      sin lesiones óseas nuevas claras, y la aparición de hallazgos pulmonares (algunos con leve
+      hipermetabolismo) que pide seguir en próximos controles. La RM de mama informa estabilidad
+      radiológica y la de columna (copia impresa, página 1 de 2) no muestra cambios frente al
+      2 de octubre de 2026. Ningún informe incluye valoración RECIST; la evolución de las
+      analíticas y los detalles por órgano están en El caso en datos.
     highlight: false
+    link: /datos
+    linkLabel: 'Ver El caso en datos →'

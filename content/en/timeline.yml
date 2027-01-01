@@ -75,7 +75,7 @@ entries:
     title: Bone progression
     description: >
       The PET-CT of 24 Mar 2026 confirms bone progression (more uptake in pelvis and right
-      femur; new foci in D1 and left iliac). On 30 Mar abemaciclib —always at 100 mg— is
+      femur; new foci in D1 and left iliac). On 30 Mar 2026 abemaciclib —always at 100 mg— is
       stopped due to the progression and mild hepatotoxicity that normalized once withdrawn.
       Zoladex and zoledronic acid continue; the search for the next strategy begins.
     highlight: true
@@ -295,7 +295,7 @@ entries:
       Within the trial, one of the liver lesions is biopsied: two cores, ultrasound-guided. It is
       the first time liver tissue is analysed rather than bone only, and the material will also
       feed the studies being set up outside the hospital. The pathology report was signed on
-      September 21.
+      September 21, 2026.
     highlight: false
 
   - date: 'Sep 9, 2026'
@@ -314,7 +314,7 @@ entries:
     tag: Clinical trials
     title: Starts TROPION-Breast06
     description: >
-      Miriam starts treatment in the trial. The first cycle was on October 7, in Barcelona: an
+      Miriam starts treatment in the trial. The first cycle was on October 7, 2026, in Barcelona: an
       ADC that targets TROP-2.
     highlight: false
     video: adc
@@ -332,14 +332,18 @@ entries:
     link: /en/cell-by-cell
     linkLabel: 'See Cell by cell →'
 
-  - date: 'Oct 27, 2026'
+  - date: 'Dec 1, 2026'
     tag: Clinical trials
-    title: First check-up blood test on the ADC
+    title: First follow-up scans on TROPION-Breast06
     description: >
-      Twenty days after the first cycle, before the second. Compared with the October 6 test, the
-      tumor marker CA 15-3 falls from 663 to 569 U/mL (normal is under 35), LDH from 468 to 311,
-      and C-reactive protein from 1.52 to 0.15. Alkaline phosphatase rises from 229 to 697 (normal
-      is 46-116), and ALT from 43 to 88 (normal is 10-49). Neutrophils drop from 2.5 to 1.4 (normal
-      is 2-7). This is one blood test after one cycle, and no single one of these numbers settles
-      how the treatment is going. Her medical team is assessing it.
+      Two months into treatment, Miriam has the trial's first follow-up scans (CT, FDG PET-CT,
+      breast MRI and spine MRI). The CT reports a decrease in the liver lesions and a slight
+      increase in the sclerotic component in bone; the PET-CT notes an overall drop in metabolic
+      activity in the right breast, bone and liver, with no clearly new bone lesions, and new
+      lung findings (some mildly avid) to monitor over time. The breast MRI reports radiological
+      stability, and the spine MRI (printed copy, page 1 of 2) shows no changes since October 2,
+      2026. None of the reports includes a RECIST assessment; lab trends and details by organ are
+      on The case in data.
     highlight: false
+    link: /en/data
+    linkLabel: 'See The case in data →'
