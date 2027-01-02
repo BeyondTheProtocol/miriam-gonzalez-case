@@ -79,6 +79,7 @@ const PROHIBIDO = [
   { re: /sin imagen cerebral en el archivo y sin clínica|no brain imaging on file and no recorded|no estudiado \(no es un negativo\)|not studied \(not a negative\)/, por: 'RM craneal 13-jul-2026 negativa' },
   { re: /RMN de columna cervical y dorsal \(11\/06\/2026\)/, por: 'el informe de la RM describe dorsal y lumbar' },
   { re: /revisado por Oncología Radioterápica|Oncología Radioterápica ya los revisó|en seguimiento por Oncología Radioterápica|reviewed by Radiation Oncology|under Radiation Oncology follow/, por: 'sin documento de revisión por Oncología Radioterápica' },
+  { re: /CDIS micropapilar|micropapillary and cribriform DCIS/i, por: 'verificado el 29-dic-2026: sin carcinoma intraductal asociado' },
 ]
 
 import { DEUDAS } from './lib/deudas-clinicas.mjs'
