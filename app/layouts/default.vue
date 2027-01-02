@@ -3,7 +3,7 @@
     <a href="#main-content" class="skip-link" @click="focusMain">{{
       $t('nav.skip_to_content')
     }}</a>
-    <div class="sticky top-0 z-50" data-cabecera-fija>
+    <div :class="cabeceraFija ? 'sticky top-0 z-50' : 'relative z-50'" data-cabecera-fija>
       <!-- Chrome mínimo (/links, /gracias, /expertos): sin la barra «lo último» (useChromeMinimo). -->
       <LatestUpdateBar v-if="!minimo" />
       <SiteNav />
@@ -43,6 +43,8 @@ const { minimo } = useChromeMinimo()
 const route = useRoute()
 const routeBaseName = useRouteBaseName()
 const conSalida = computed(() => SALIDA_HERRAMIENTA.includes(routeBaseName(route) ?? ''))
+// En /datos la cabecera global no es fija: deja sitio a la barra sticky única de secciones (≤52 px).
+const cabeceraFija = computed(() => routeBaseName(route) !== 'datos')
 
 function focusMain() {
   nextTick(() => {

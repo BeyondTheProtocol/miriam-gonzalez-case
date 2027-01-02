@@ -145,6 +145,12 @@ export const valCaso = (p: Pick<Punto, 'v' | 'cmp'>, lang: Lang): string => `${p
 /** Veces el límite superior normal del informe de ESE punto (null si no hay LSN). */
 export const xlsn = (p: Punto): number | null => (p.hi && p.hi > 0 ? p.v / p.hi : null)
 
+/** Formatea ×LSN con 2 decimales en [1,00..1,09] (evita redondear AST 1,03× a «1× ▲») y 1 decimal fuera. */
+export const fmtLsn = (v: number, lang: Lang): string => {
+  if (v >= 1.0 && v < 1.095) return numCaso(Math.round(v * 100) / 100, lang, 2)
+  return numCaso(Math.round(v * 10) / 10, lang, 1)
+}
+
 export const buscarAnalito = (grupos: Record<string, { analitos: Analito[] }>, key: string) => {
   for (const g of Object.values(grupos)) {
     const a = g.analitos.find((x) => x.key === key)
@@ -247,6 +253,19 @@ export const cambiosEntre = (grupos: Record<string, { analitos: Analito[] }>, fA
   }
   const peso = (c: Cambio) => (c.razon == null ? -1 : Math.abs(Math.log(c.razon)))
   return r.sort((x, y) => peso(y) - peso(x))
+}
+
+/** Separa cambios clínicamente prioritarios (fuera de rango antes o ahora, o cruce de umbral) de
+ *  variaciones intra-rango (como PCR 0,13 → 0,27 mg/dL), conservando el orden por |log(razon)|. */
+export const cambiosPriorizados = (cambios: readonly Cambio[]): { relevantes: Cambio[]; enRango: Cambio[] } => {
+  const relevantes: Cambio[] = []
+  const enRango: Cambio[] = []
+  for (const c of cambios) {
+    const fuera = !!c.antes.fuera || !!c.ahora.fuera
+    if (fuera) relevantes.push(c)
+    else enRango.push(c)
+  }
+  return { relevantes, enRango }
 }
 
 /** Valor de cambio de referencia (RCV): cuánto puede variar un marcador entre dos análisis solo por

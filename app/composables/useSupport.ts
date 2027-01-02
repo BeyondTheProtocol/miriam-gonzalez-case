@@ -190,6 +190,20 @@ export function useSupport() {
     trackUmami('VerVideo', { id })
   }
 
+  // Instrumentación ligera sin cookies dentro de /datos (tab de analíticas, cambio de ventana en QueCambio, descarga JSON, apertura ?peli=1).
+  function trackDatosTab(tab: string) {
+    trackUmami('Datos-tab', { tab, pagina: 'datos' })
+  }
+  function trackDatosCambio(modo: string) {
+    trackUmami('Datos-cambio', { modo, pagina: 'datos' })
+  }
+  function trackDatosJson() {
+    trackUmami('Datos-json', { pagina: 'datos' })
+  }
+  function trackDatosPeli(origen: string) {
+    trackUmami('Datos-peli', { origen, pagina: 'datos' })
+  }
+
   return {
     GOFUNDME_URL,
     GOFUNDME_CANONICAL_URL,
@@ -212,6 +226,10 @@ export function useSupport() {
     trackNav,
     trackIdioma,
     trackVideo,
+    trackDatosTab,
+    trackDatosCambio,
+    trackDatosJson,
+    trackDatosPeli,
     trackPuerta,
     track404,
   }

@@ -12,7 +12,7 @@
  */
 import type { Analito, Cambio, Lang, Punto } from '~/utils/datosCaso'
 // importación explícita: las constantes nuevas de datosCaso no llegaban por auto-import (500 en el prerender)
-import { RCV, RCV_FUENTE, rcvComparable, unidadTxt } from '~/utils/datosCaso'
+import { RCV, RCV_FUENTE, cambiosPriorizados, fmtLsn, rcvComparable, unidadTxt } from '~/utils/datosCaso'
 
 const props = defineProps<{
   grupos: Record<string, { analitos: Analito[] }>
@@ -24,19 +24,40 @@ const props = defineProps<{
   notas: Record<string, { txt: string; sello?: string }>
   /** claves que tienen gráfico en «Evolución»: la fila lleva hasta él */
   conGrafico: string[]
+  /** fecha basal opcional de referencia (inicio de 4L: 2026-10-06) */
+  basal4l?: string
   lang: Lang
 }>()
-const emit = defineEmits<{ ir: [key: string, fecha: string] }>()
+const emit = defineEmits<{ ir: [key: string, fecha: string]; modo: [m: '4l' | 'ultimas' | 'hoja'] }>()
 const L = (es: string, en: string) => (props.lang === 'en' ? en : es)
 
-const par = computed(() => dosUltimas(props.grupos))
+const parUlt = computed(() => dosUltimas(props.grupos))
+const tiene4l = computed(() => {
+  if (!props.basal4l || !parUlt.value) return false
+  const fFin = parUlt.value[1]
+  if (props.basal4l >= fFin) return false
+  return Object.values(props.grupos).some((g) => g.analitos.some((a) => a.puntos.some((p) => p.f === props.basal4l)))
+})
+const modoComp = ref<'4l' | 'ultimas'>('4l')
+const modoActivo = computed<'4l' | 'ultimas'>(() => (tiene4l.value ? modoComp.value : 'ultimas'))
+const par = computed<[string, string] | null>(() => {
+  if (!parUlt.value) return null
+  if (modoActivo.value === '4l' && props.basal4l && tiene4l.value) return [props.basal4l, parUlt.value[1]]
+  return parUlt.value
+})
+function cambiarModo(m: '4l' | 'ultimas') {
+  if (modoComp.value === m) return
+  modoComp.value = m
+  emit('modo', m)
+}
 const cambios = computed<Cambio[]>(() => (par.value ? cambiosEntre(props.grupos, par.value[0], par.value[1]) : []))
+const priorizados = computed(() => cambiosPriorizados(cambios.value))
 const nombre = (a: Analito) => props.nombres[a.key] ?? a.nombre
-const fc = (f: string) => fechaCorta(f, props.lang).replace(/,? \d{4}$/, '') // «8 sep» / «Sep 8», sin año
+const fc = (f: string) => fechaCorta(f, props.lang) // siempre con año explícito (test-citas-futuras)
 
 /* texto de cada fila: «100 → 59 U/L», «−41 %», «3,3× → 1,7×» */
 const n = (v: number) => numCaso(v, props.lang)
-const r1 = (v: number) => numCaso(Math.round(v * 10) / 10, props.lang)
+const r1 = (v: number) => fmtLsn(v, props.lang)
 const pct = (c: Cambio) => {
   if (c.razon == null) return ''
   const p = Math.round((c.razon - 1) * 100)
@@ -98,8 +119,8 @@ const rcvGeo = (c: Cambio) => {
 }
 const pct1 = (c: Cambio) => { if (c.razon == null) return ''; const p = Math.round((c.razon - 1) * 1000) / 10; return `${p > 0 ? '+' : p < 0 ? '−' : '±'}${numCaso(Math.abs(p), props.lang)}${props.lang === 'en' ? '%' : ' %'}` }
 
-/* resumen en «Hoy»: las tres primeras, cada una con su mini-pista en el MISMO eje (se anima al verse) */
-const top = computed(() => cambios.value.slice(0, 3))
+/* resumen en «Hoy»: las tres primeras priorizadas (fuera de rango primero) */
+const top = computed(() => (priorizados.value.relevantes.length ? priorizados.value.relevantes : cambios.value).slice(0, 3))
 const resCaja = ref<HTMLElement | null>(null)
 const WR = useAncho(resCaja, 300)
 const ejeRes = computed(() => hazEje(WR.value, 4))
@@ -119,6 +140,7 @@ function abrir() {
   hoja.value.showModal()
   document.documentElement.classList.add('qc-bloqueo')
   abierta.value = true
+  emit('modo', 'hoja')
   cierreBtn.value?.focus() // el foco, en «Cerrar» y no en el contenedor con scroll
 }
 function cerrar() {
@@ -149,9 +171,17 @@ defineExpose({ abrir })
 
 <template>
   <div v-if="par && cambios.length" class="qc">
+    <div v-if="tiene4l" class="qc-modos" role="group" :aria-label="L('Referencia de comparación', 'Comparison baseline')">
+      <button type="button" class="qc-modo" :aria-pressed="modoActivo === '4l'" @click="cambiarModo('4l')">
+        {{ L(`Desde 4L (${fc(basal4l!)})`, `Since 4L (${fc(basal4l!)})`) }}
+      </button>
+      <button type="button" class="qc-modo" :aria-pressed="modoActivo === 'ultimas'" @click="cambiarModo('ultimas')">
+        {{ L('2 últimas analíticas', 'Last 2 labs') }}
+      </button>
+    </div>
     <button type="button" class="qc-res" aria-haspopup="dialog" @click="abrir">
       <span class="qc-res__cab">
-        <span class="qc-res__t">{{ L('Qué cambió', 'What changed') }}</span>
+        <span class="qc-res__t">{{ L('Qué cambió (fuera de rango primero)', 'What changed (out of range first)') }}</span>
         <span class="qc-res__f nums">{{ fc(par[0]) }} → {{ fc(par[1]) }}</span>
       </span>
       <span ref="resCaja" class="qc-res__filas" :class="{ 'qc-res--armado': resArmado, 'qc-res--visto': resVisto }">
@@ -168,7 +198,7 @@ defineExpose({ abrir })
           </svg>
         </span>
       </span>
-      <span class="qc-res__mas">{{ L(`Las ${cambios.length} pruebas de las dos analíticas`, `All ${cambios.length} tests from both reports`) }} <span aria-hidden="true">↑</span></span>
+      <span class="qc-res__mas">{{ L(`Las ${cambios.length} pruebas (${priorizados.relevantes.length} fuera de rango · ${priorizados.enRango.length} en rango)`, `All ${cambios.length} tests (${priorizados.relevantes.length} out of range · ${priorizados.enRango.length} in range)`) }} <span aria-hidden="true">↑</span></span>
     </button>
 
     <dialog ref="hoja" class="qc-hoja" :class="{ 'qc-hoja--cerrando': cerrando, 'qc-hoja--tirando': arrastre > 0 }"
@@ -178,12 +208,20 @@ defineExpose({ abrir })
         <div class="qc-asa" aria-hidden="true" @pointerdown="asaAbajo" @pointermove="asaMueve" @pointerup="asaArriba" @pointercancel="asaArriba"><span /></div>
         <header class="qc-cab">
           <div>
-            <h2 id="qc-titulo" class="qc-cab__t">{{ L('Qué cambió entre las dos últimas analíticas', 'What changed between the last two lab reports') }}</h2>
+            <h2 id="qc-titulo" class="qc-cab__t">{{ modoActivo === '4l' ? L('Qué cambió desde el inicio de 4L', 'What changed since 4L start') : L('Qué cambió entre las dos últimas analíticas', 'What changed between the last two lab reports') }}</h2>
             <p class="qc-cab__f nums">{{ fechaCorta(par[0], lang) }} → {{ fechaCorta(par[1], lang) }}</p>
             <p class="qc-cab__s">{{ L('Todos los valores:', 'Every value:') }} <DatosSello s="extraido" :lang="lang" /></p>
           </div>
           <button ref="cierreBtn" type="button" class="qc-x" :aria-label="L('Cerrar', 'Close')" @click="cerrar"><Icon name="ph:x-bold" class="w-5 h-5" aria-hidden="true" /></button>
         </header>
+        <div v-if="tiene4l" class="qc-modos qc-modos--hoja" role="group" :aria-label="L('Referencia de comparación', 'Comparison baseline')">
+          <button type="button" class="qc-modo" :aria-pressed="modoActivo === '4l'" @click="cambiarModo('4l')">
+            {{ L(`Desde 4L (${fc(basal4l!)})`, `Since 4L (${fc(basal4l!)})`) }}
+          </button>
+          <button type="button" class="qc-modo" :aria-pressed="modoActivo === 'ultimas'" @click="cambiarModo('ultimas')">
+            {{ L('2 últimas analíticas', 'Last 2 labs') }}
+          </button>
+        </div>
         <p v-if="entre.length" class="qc-entre">
           <strong>{{ L('Entre las dos:', 'In between:') }}</strong>{{ ' ' }}
           <span v-for="(e, i) in entre" :key="i"> {{ e.txt }}<DatosSello v-if="e.sello" :s="e.sello" :lang="lang" class="ml-1" />{{ i < entre.length - 1 ? ' ·' : '' }}</span>
@@ -203,7 +241,7 @@ defineExpose({ abrir })
           <p class="qc-leyenda__eje">{{ L('Veces el límite superior de cada informe; en gris, su rango normal.', 'Multiples of each report’s upper limit; in gray, its normal range.') }}</p>
         </div>
         <ol class="qc-lista" :class="{ 'qc-lista--viva': abierta }">
-          <li v-for="(c, i) in cambios" :key="c.a.key" class="qc-fila" :style="{ '--i': i }">
+          <li v-for="(c, i) in priorizados.relevantes" :key="c.a.key" class="qc-fila" :style="{ '--i': i }">
             <component :is="conGrafico.includes(c.a.key) ? 'button' : 'div'" :type="conGrafico.includes(c.a.key) ? 'button' : undefined"
                        class="qc-fila__caja" :aria-label="lectura(c) + (conGrafico.includes(c.a.key) ? ' ' + L('Ver su gráfico.', 'See its chart.') : '')"
                        @click="conGrafico.includes(c.a.key) && ir(c)">
@@ -246,8 +284,24 @@ defineExpose({ abrir })
             <p v-if="notas[c.a.key]" class="qc-fila__nota">{{ notas[c.a.key]!.txt }} <DatosSello v-if="notas[c.a.key]!.sello" :s="notas[c.a.key]!.sello!" :lang="lang" /></p>
           </li>
         </ol>
-        <p class="qc-pie">{{ L('Solo las pruebas con valor en las dos fechas, ordenadas por cuánto cambiaron en proporción. El porcentaje sale de los dos valores; las veces el límite, de cada valor y el límite de su informe.',
-                               'Only tests with a value on both dates, sorted by relative change, largest first. The percentage comes from the two values; the multiple of the limit, from each value and its own report’s limit.') }}</p>
+        <div v-if="priorizados.enRango.length" class="qc-en-rango">
+          <h3 class="qc-en-rango__t">{{ L(`Dentro de rango en ambas fechas (${priorizados.enRango.length})`, `Within range on both dates (${priorizados.enRango.length})`) }}</h3>
+          <ol class="qc-lista qc-lista--sec">
+            <li v-for="c in priorizados.enRango" :key="c.a.key" class="qc-fila">
+              <component :is="conGrafico.includes(c.a.key) ? 'button' : 'div'" :type="conGrafico.includes(c.a.key) ? 'button' : undefined"
+                         class="qc-fila__caja" :aria-label="lectura(c) + (conGrafico.includes(c.a.key) ? ' ' + L('Ver su gráfico.', 'See its chart.') : '')"
+                         @click="conGrafico.includes(c.a.key) && ir(c)">
+                <span class="qc-fila__cab" aria-hidden="true">
+                  <span class="qc-fila__n">{{ nombre(c.a) }}</span>
+                  <span class="qc-fila__v nums">{{ n(c.antes.v) }} <Icon name="ph:arrow-right" class="inline w-3.5 h-3.5 align-middle" aria-hidden="true" /> <strong>{{ n(c.ahora.v) }}</strong> <span class="qc-fila__u">{{ unidadTxt(c.a.unidad) }}</span></span>
+                  <span class="qc-fila__p nums">{{ DIR[dir(c)]![0] }} {{ pct(c) }}</span>
+                </span>
+              </component>
+            </li>
+          </ol>
+        </div>
+        <p class="qc-pie">{{ L('Solo las pruebas con valor en las dos fechas: primero las que están fuera de rango en alguna de las dos, ordenadas por cambio en proporción; debajo, las que permanecen dentro de rango en ambas.',
+                               'Only tests with a value on both dates: first those out of range on either date, sorted by relative change; below, those staying within range on both.') }}</p>
       </div>
     </dialog>
   </div>
@@ -255,6 +309,13 @@ defineExpose({ abrir })
 
 <style scoped>
 .qc { grid-column: 1 / -1; }
+.qc-modos { display: flex; flex-wrap: wrap; gap: var(--sp-8); margin-bottom: var(--sp-8); }
+.qc-modos--hoja { margin-top: var(--sp-12); }
+.qc-modo { min-height: var(--control-min); padding: 0 var(--sp-12); border-radius: var(--radius-pill); border: 1px solid var(--trazo-medio); background: var(--color-bg); color: var(--texto-2); font: 600 var(--texto-xs)/1 var(--font-body); }
+.qc-modo[aria-pressed='true'] { background: var(--texto-1); color: var(--color-bg); border-color: var(--texto-1); }
+.qc-modo:focus-visible { outline: 2px solid var(--texto-1); outline-offset: 2px; }
+.qc-en-rango { margin-top: var(--sp-16); padding-top: var(--sp-12); border-top: 1px solid var(--trazo-suave); }
+.qc-en-rango__t { margin: 0 0 var(--sp-8); font: 700 var(--texto-xs)/1.3 var(--font-body); color: var(--texto-2); }
 /* resumen en «Hoy» */
 .qc-res { display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; padding: 14px 16px; border-radius: 14px;
   background: var(--color-bg-card); border: 1px solid rgb(var(--color-text-rgb) / 0.08); color: inherit;
@@ -279,8 +340,8 @@ defineExpose({ abrir })
    de WCAG 1.4.12, la fila entera medía 408 px a 390 y `.dt-raiz` la recortaba. Cada lado de la flecha sigue de una pieza. */
 .qc-res__v { font: 500 var(--texto-xs) var(--font-mono); color: var(--color-text-soft); white-space: normal; text-align: right; }
 .qc-res__v > * , .qc-res__lado { white-space: nowrap; }
-/* Por debajo de 360 px no caben nombre (8rem), valor y porcentaje en una fila: el nombre sube a su propia línea. */
-@media (max-width: 359.98px) {
+/* Por debajo de 480 px (con WCAG 1.4.12 puesto) no caben nombre (8rem), valor y porcentaje en una fila: el nombre sube a su propia línea. */
+@media (max-width: 479.98px) {
   .qc-res__fila { grid-template-columns: 1fr auto; }
   .qc-res__n { grid-column: 1 / -1; }
   .qc-res__v { text-align: left; }

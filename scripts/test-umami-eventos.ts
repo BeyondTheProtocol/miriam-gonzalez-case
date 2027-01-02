@@ -349,6 +349,9 @@ const sinComentarios = (src: string) => src.replace(/<!--[\s\S]*?-->/g, '').repl
 // Idioma { de, a, pagina }
 const siteNav = readFileSync('app/components/SiteNav.vue', 'utf-8')
 ok(/trackUmami\('Idioma',\s*\{\s*de,\s*a,\s*pagina\s*\}\)/.test(soporte), 'useSupport.ts emite «Idioma» { de, a, pagina }')
+// Eventos propios de /datos (sin cookies)
+const EVENTOS_DATOS = ['Datos-tab', 'Datos-cambio', 'Datos-json', 'Datos-peli']
+ok(EVENTOS_DATOS.every((n) => soporte.includes(`trackUmami('${n}'`) && ![...ANTIGUOS, 'Contacto-enviado', 'Puerta', 'Idioma', ...NUEVOS].includes(n)), `useSupport.ts emite ${EVENTOS_DATOS.join(', ')} sin pisar ningún evento existente`)
 const iMide = siteNav.indexOf('trackIdioma(locale.value, code, paginaBase(route.name))')
 const iNavega = siteNav.indexOf('await setLocale(code)')
 ok(iMide > 0 && iNavega > iMide, '«Idioma» se mide ANTES de setLocale: después, la ruta y el idioma ya son los de llegada')

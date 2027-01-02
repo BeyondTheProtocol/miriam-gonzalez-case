@@ -125,7 +125,7 @@ paperSections:
         link: 'https://doi.org/10.1016/j.modpat.2024.100541'
   - title: Biology of Breast Carcinoma with Neuroendocrine Differentiation
     anchor: biologia-bc-ned
-    tag: BC-NED biology
+    tag: NE differentiation
     tone: info
     subtitle: What is known about the subtype, and where it does and does not match this tumour's profile
     papers:

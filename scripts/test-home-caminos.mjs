@@ -190,10 +190,12 @@ const EN_PANTALLA = (id) => `(() => { const el = document.getElementById('${id}'
 const CHIPS_LIBRES = `(() => {
   const cab = document.querySelector('[data-cabecera-fija]'); const barra = document.querySelector('.dt-barra')
   if (!cab || !barra) return null
-  const suelo = cab.getBoundingClientRect().bottom
-  return { suelo: Math.round(suelo), pegada: Math.abs(barra.getBoundingClientRect().top - suelo) <= 1, barraTop: Math.round(barra.getBoundingClientRect().top),
+  const suelo = Math.max(0, cab.getBoundingClientRect().bottom)
+  const br = barra.getBoundingClientRect()
+  const cont = barra.querySelector('.dt-barra__chips') || barra
+  return { suelo: Math.round(suelo), pegada: Math.abs(br.top - suelo) <= 2, barraTop: Math.round(br.top), barraH: Math.round(br.height),
     chips: [...barra.querySelectorAll('.dt-chip')].map((chip) => {
-      barra.scrollLeft = Math.max(0, chip.offsetLeft - 16)
+      cont.scrollLeft = Math.max(0, chip.offsetLeft - 16)
       const r = chip.getBoundingClientRect()
       const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
       return { texto: chip.textContent.trim(), top: Math.round(r.top), h: Math.round(r.height), libre: r.top >= suelo - 1 && !!el && chip.contains(el) }

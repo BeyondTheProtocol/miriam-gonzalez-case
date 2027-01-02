@@ -159,6 +159,12 @@ try {
       ml: [`${num(vA.ml, lg)} ml`, `${num(vB.ml, lg)} ml`],
       les: [vA.n_lesiones, vB.n_lesiones].map(String),
     }
+    // Abrir pestaña Histórico 3L donde vive CargaTumoral
+    await nav.evaluate(`(() => {
+      const btn = [...document.querySelectorAll('#s-higado .dt-pestana')].find((b) => /3L/i.test(b.textContent || ''))
+      if (btn) btn.click()
+    })()`)
+    await nav.sleep(250)
     await nav.evaluate(`document.querySelector('.ct__otra').scrollIntoView({ block: 'center', behavior: 'instant' })`)
     await nav.sleep(2600) // que termine la entrada de la primera visita, si la hubo
     await nav.evaluate(`document.querySelector('.ct__otra').click()`)

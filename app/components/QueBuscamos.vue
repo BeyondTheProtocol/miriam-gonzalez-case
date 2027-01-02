@@ -42,7 +42,9 @@ const props = withDefaults(defineProps<{
   acciones?: boolean
   /** el sello de evidencia de cada petición (13 px, mono). Por defecto sí; /ciencia lo quita (sus peticiones, con su sello, en /datos#que-buscamos) */
   sellos?: boolean
-}>(), { verTodas: undefined, acciones: true, sellos: true })
+  /** en /datos: bloque único de cierre con dos .btn-secondary (oncologist y researcher), cero coral */
+  dobleCta?: boolean
+}>(), { verTodas: undefined, acciones: true, sellos: true, dobleCta: false })
 
 const { locale } = useI18n()
 const localePath = useLocalePath()
@@ -62,7 +64,17 @@ const enlaceTodas = computed(() => hayEnlaceTodas(props.verTodas, mostradas.valu
         <NuxtLink v-if="p.enlace === 'celula-a-celula'" :to="localePath('/celula-a-celula')" class="link-inline qb__resultados">{{ L('Los primeros resultados están en Célula a célula', 'The first results are in Cell by cell') }}</NuxtLink>
       </li>
     </ul>
-    <div v-if="acciones" class="qb__acciones">
+    <div v-if="acciones && dobleCta" class="qb__acciones qb__acciones--doble">
+      <NuxtLink :to="localePath({ name: 'contacto', query: { role: 'oncologist' } })" class="btn-secondary min-h-[44px] w-full sm:w-auto">
+        {{ L('Ensayo o criterio clínico', 'Trial or clinical opinion') }}
+        <Icon name="ph:arrow-right" class="w-4 h-4 shrink-0" aria-hidden="true" />
+      </NuxtLink>
+      <NuxtLink :to="localePath({ name: 'contacto', query: { role: 'researcher' } })" class="btn-secondary min-h-[44px] w-full sm:w-auto">
+        {{ L('Laboratorio o investigación', 'Lab or research') }}
+        <Icon name="ph:arrow-right" class="w-4 h-4 shrink-0" aria-hidden="true" />
+      </NuxtLink>
+    </div>
+    <div v-else-if="acciones" class="qb__acciones">
       <!-- el contacto profesional va por el formulario con su rol, sin correo directo ni plazo prometido -->
       <NuxtLink :to="localePath({ name: 'contacto', query: { role: 'researcher' } })" class="link-action group min-h-[44px] text-sm text-miriam">
         {{ L('Escríbenos', 'Write to us') }}
@@ -89,4 +101,5 @@ const enlaceTodas = computed(() => hayEnlaceTodas(props.verTodas, mostradas.valu
 /* el enlace va en su propia línea y con 44 px de alto: es un destino, no una palabra suelta del párrafo */
 .qb__resultados { display: flex; align-items: center; width: fit-content; min-height: 44px; }
 .qb__acciones { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 6px; }
+.qb__acciones--doble { gap: var(--sp-12); margin-top: var(--sp-16); }
 </style>

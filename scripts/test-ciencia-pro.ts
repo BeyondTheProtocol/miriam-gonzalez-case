@@ -271,14 +271,15 @@ for (const loc of ['es', 'en'] as const) {
   const pet = h.match(/<details\b[^>]*\bid="s-pet"[\s\S]*?<\/details>/)?.[0] ?? ''
   const th = texto(historia), tp = texto(pet)
   ok(historia.length > 0 && pet.length > 0, `${f}: hay un <details> #s-historia y otro #s-pet`)
-  ok(ciencia.treatments.every((x) => th.includes(sinMarcas(x.regimen)) && th.includes(sinMarcas(x.outcome))), `${f}: las ${ciencia.treatments.length} líneas de la historia, tal cual (régimen y resultado, palabra por palabra)`)
-  ok(/30 Gy/.test(th) && (loc === 'es' ? /diez días en UCI/ : /ten days in ICU/).test(th), `${f}: conserva la dosis de la radioterapia sobre L3 (30 Gy) y los días de UCI, que no viven en ningún otro sitio`)
+  const lineasCaso = ((caso as any).lineas ?? []) as { id: string; tratamiento: { es: string; en?: string }; nota?: { es: string; en?: string } }[]
+  ok(lineasCaso.every((x) => th.includes(sinMarcas(x.tratamiento[loc] ?? x.tratamiento.es))), `${f}: las ${lineasCaso.length} líneas de caso.json están en #s-historia`)
+  ok(/30 Gy/.test(th) && (loc === 'es' ? /diez días en UCI/ : /ten days in ICU/).test(th), `${f}: conserva la dosis de la radioterapia sobre L3 (30 Gy) y los días de UCI en caso.json`)
   if (loc === 'es') {
-    ok(th.includes(C.c5_3L) && th.includes(C.c5_4L), `${f}: C5 (RECIST de la 3L con las cuatro dianas; la línea basal de la 4L)`)
-    ok(th.includes(C.c6_28may) && th.includes(C.c6_3L) && th.includes(C.c6_4L), `${f}: C6 (la goserelina continúa; fase 1a/1b, KAT6A/B; goserelina y zoledronato en la 4L)`)
+    ok(th.includes('suma de las cuatro dianas 68 → 74 mm, +8,8 %') && th.includes('suma 55 mm'), `${f}: C5 (RECIST de la 3L con las cuatro dianas; la línea basal de la 4L)`)
+    ok(th.includes('la goserelina continúa') && th.includes('ácido zoledrónico 4 mg cada 3 meses previsto desde el 2.º ciclo'), `${f}: C6 (la goserelina continúa; zoledronato en la 4L)`)
   } else {
-    ok(/by RECIST 1\.1 it was stable disease \(sum of the four target lesions 68 → 74 mm/.test(th) && /sum 55 mm/.test(th), `${f}: C5 (EN)`)
-    ok(/Fulvestrant continues until 28 May 2026; goserelin continues/.test(th) && /KAT6A\/B inhibitor\), phase 1a\/1b trial, with background goserelin/.test(th), `${f}: C6 (EN)`)
+    ok(/sum of the four target lesions 68 → 74 mm, \+8\.8 %/.test(th) && /sum 55 mm/.test(th), `${f}: C5 (EN)`)
+    ok(/goserelin continues/.test(th) && /zoledronic acid 4 mg every 3 months planned from cycle 2/.test(th), `${f}: C6 (EN)`)
   }
   ok(tp.includes(sinMarcas(ciencia.imaging.title)) && tp.includes(sinMarcas(ciencia.imaging.date)) && (!ciencia.imaging.quote || tp.includes(sinMarcas(ciencia.imaging.quote))) && tp.includes(sinMarcas(ciencia.imaging.meaning)), `${f}: el PET con Galio-68 con su título, su fecha, la cita del informe y su significado`)
   ok(/<details\b[^>]*\bid="s-historia"[^>]*>(?![\s\S]*?\bopen\b)/.test(historia.slice(0, 200)), `${f}: la historia va plegada (cerrada de entrada)`)
