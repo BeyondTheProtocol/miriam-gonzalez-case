@@ -51,6 +51,16 @@ for (const [nombre, ruta] of Object.entries(RUTAS)) {
   ok(sin.length === 1 && sin[0].sello !== 'verificado', `${ruta}: la sinaptofisina no lleva el sello «verificado» (lleva «${sin[0]?.sello}»)`)
 }
 
+console.log('\n2b. Allowlist de se_busca y PET 1-dic-2026 sin SUVmax no cotejado')
+for (const [nombre, ruta] of Object.entries(RUTAS)) {
+  const seBusca = copias[nombre].se_busca ?? []
+  const seTxt = JSON.stringify(seBusca)
+  ok(seBusca.length === 5, `${ruta}: se_busca tiene exactamente 5 elementos públicos (${seBusca.length})`)
+  ok(!/FoundationOne CDx de hueso|hipoproliferativa|hypoproliferative|"publicar"/i.test(seTxt), `${ruta}: se_busca no filtra peticiones privadas (FoundationOne/anemia) ni la clave publicar`)
+  const petDic = (copias[nombre].enfermedad_medible?.pet ?? []).find((p) => p.fecha === '2026-12-01')
+  ok(!!petDic && !/\bSUV(?:max)?\b/i.test(JSON.stringify(petDic)), `${ruta}: el PET del 2026-12-01 no incluye SUVmax hasta cotejo visual`)
+}
+
 // Canarios (el test tiene que ponerse en rojo con el dato malo). Si fallan, el test está mal escrito.
 console.log('\n3. Canarios')
 {
