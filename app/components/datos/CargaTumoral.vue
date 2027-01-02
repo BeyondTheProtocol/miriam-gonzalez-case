@@ -39,9 +39,12 @@ const geo = computed(() => {
   // el globo va DEBAJO de su título: centro = título + margen + radio máximo (no pisa el texto)
   const cy = 98 + rMax
   const marcas = [0, 20, 40, 60, 80, 100, 120].filter((t) => t <= maxMm * 0.97)
+  const umbral = XR((r0.value.suma_mm ?? 0) * 1.2)
+  // Evita el solape entre la marca «+20 %» y el número del eje (p. ej. 80) en móvil (390 px).
+  const marcasRotulo = marcas.filter((t) => Math.abs(XR(t) - umbral) >= 24)
   // H ENTERO (T3-CI): con rMax = w × 0,26 (figura de menos de ~338 px) H salía fraccional (294,04 a 327 px); Chrome ajusta el `height` del SVG a 1/64 px
   // (294,03125) y, con `meet`, la escala baja a 0,99997: las etiquetas de 13 px se pintan a 12,9996 px y el suelo de 13 las cuenta. Con viewBox y alto enteros la escala es 1.
-  return { XR, R, cx: w / 2, cy, H: Math.ceil(cy + rMax + 26), umbral: XR((r0.value.suma_mm ?? 0) * 1.2), marcas }
+  return { XR, R, cx: w / 2, cy, H: Math.ceil(cy + rMax + 26), umbral, marcas, marcasRotulo }
 })
 const mm = computed(() => lerp(r0.value.suma_mm ?? 0, r1.value.suma_mm ?? 0))
 const ml = computed(() => lerp(v0.value.ml ?? 0, v1.value.ml ?? 0))
@@ -75,7 +78,7 @@ const fechaTxt = computed(() => (f.value < 0.5 ? fechaCorta(r0.value.fecha, prop
       <line :x1="geo.XR(0)" :x2="geo.XR(mm)" y1="34" y2="34" class="ct__regla" />
       <line v-for="t in geo.marcas" :key="t" :x1="geo.XR(t)" :x2="geo.XR(t)" y1="28" y2="40" class="ct__marca" />
       <!-- eje rotulado (0 mm y cada 20): el +20 % se lee contra una escala, no flota (diseno) -->
-      <text v-for="t in geo.marcas" :key="`t${t}`" :x="geo.XR(t)" y="52" :text-anchor="t === 0 ? 'start' : 'middle'" class="ct__eje nums">{{ t === 0 ? '0 mm' : t }}</text>
+      <text v-for="t in geo.marcasRotulo" :key="`t${t}`" :x="geo.XR(t)" y="52" :text-anchor="t === 0 ? 'start' : 'middle'" class="ct__eje nums">{{ t === 0 ? '0 mm' : t }}</text>
       <line :x1="geo.umbral" :x2="geo.umbral" y1="24" y2="44" class="ct__umbral" />
       <text :x="geo.umbral" y="68" text-anchor="middle" class="ct__umbral-txt">+20 %</text>
       <!-- la cifra, encima del final de la regla; la marca de +20 % queda libre debajo -->

@@ -524,20 +524,24 @@ if (existsSync('seed/fundraiser.json')) {
   // lo generado, en ES y EN
   // T2a (24-oct-2026): la franja #visores salió de /datos (el índice /herramientas volvió a ser una página); #reservorio queda como una fila con un enlace
   // T2c (24-oct-2026): la historia de tratamientos y el PET con Galio-68 salieron de /ciencia y viven en /datos, entre «Evolución» y el reservorio
-  const IDS = ['id="s-hoy"', 'id="que-buscamos"', 'id="s-tejido"', 'id="s-higado"', 'id="s-evo"', 'id="s-historia"', 'id="s-pet"', 'id="reservorio"', 'id="s-vitrina"']
-  for (const [idioma, pagina, contacto] of [['es', 'datos.html', '/contacto?role=researcher'], ['en', 'en/data.html', '/en/contact?role=researcher']] as const) {
+  const IDS = ['id="s-hoy"', 'id="que-buscamos"', 'id="s-higado"', 'id="s-evo"', 'id="s-tejido"', 'id="s-historia"', 'id="reservorio"', 'id="s-vitrina"']
+  for (const [idioma, pagina, contacto, contactoOnc] of [
+    ['es', 'datos.html', '/contacto?role=researcher', '/contacto?role=oncologist'],
+    ['en', 'en/data.html', '/en/contact?role=researcher', '/en/contact?role=oncologist'],
+  ] as const) {
     const h = html(pagina)
     ok((h.match(/\bid="que-buscamos"/g)?.length ?? 0) === 1, `${pagina}: exactamente un id="que-buscamos"`)
     const pos = IDS.map((id) => h.indexOf(id))
-    ok(pos.every((p, i) => p >= 0 && (i === 0 || p > pos[i - 1]!)), `${pagina}: orden Hoy → Qué buscamos → Tejido → Carga tumoral → Evolución → Historia de tratamientos → PET Ga-68 → reservorio → vitrina (${pos.join(' < ')})`)
+    ok(pos.every((p, i) => p >= 0 && (i === 0 || p > pos[i - 1]!)), `${pagina}: orden Hoy → Qué buscamos → Imagen → Evolución → Tejido → Historia → reservorio → vitrina (${pos.join(' < ')})`)
     ok(!h.includes('id="visores"') && !h.includes('href="#visores"'), `${pagina}: ya no lleva la franja #visores ni su chip (volvió a /herramientas)`)
-    const bloque = h.slice(h.indexOf('id="que-buscamos"'), h.indexOf('id="s-tejido"'))
+    const bloque = h.slice(h.indexOf('id="que-buscamos"'), h.indexOf('id="s-higado"'))
     ok((bloque.match(/<li\b/g)?.length ?? 0) === 5, `${pagina}: «Qué buscamos» pinta 5 peticiones (${bloque.match(/<li\b/g)?.length ?? 0})`)
     ok(!/<details\b/.test(bloque), `${pagina}: sin plegar: ninguna petición queda dentro de un <details>`)
     const puestos = publicas.map((p) => bloque.indexOf(p.valor[idioma].slice(0, 24)))
     ok(puestos.every((q, i) => q >= 0 && (i === 0 || q > puestos[i - 1]!)), `${pagina}: las 5 peticiones salen en el orden de prioridad (${puestos.join(' < ')})`)
     ok(!SIN_GATE.test(bloque), `${pagina}: ni la FoundationOne ni la anemia en «Qué buscamos»`)
-    ok(bloque.includes(`href="${contacto}"`), `${pagina}: «Escríbenos» va a ${contacto}, sin correo directo`)
+    ok(bloque.includes(`href="${contacto}"`) && bloque.includes(`href="${contactoOnc}"`), `${pagina}: «Qué buscamos» ofrece ambos CTAs (${contactoOnc} y ${contacto}), sin correo directo`)
+    ok(!/\bbtn-cta\b/.test(bloque) && !/\bbtn-cta\b/.test(readFileSync('app/pages/datos.vue', 'utf-8')), `${pagina}: cero botones coral (.btn-cta) en datos.vue y #que-buscamos (SalidaHerramienta del layout aparte)`)
     ok(!/mailto:/.test(bloque), `${pagina}: ningún mailto: en «Qué buscamos»`)
     ok(h.includes('href="#que-buscamos"'), `${pagina}: la barra de secciones tiene su chip «Qué buscamos»`)
   }
@@ -554,7 +558,7 @@ if (existsSync('seed/fundraiser.json')) {
       texto: m[2]!.replace(/<span class="sr-only"[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '').trim(),
     }))
   const bloque = (h: string, re: RegExp) => h.match(re)?.[0] ?? ''
-  const cabecera = (h: string) => bloque(h, /<div class="sticky top-0 z-50"[\s\S]*?<\/header>/)
+  const cabecera = (h: string) => bloque(h, /<div class="(?:sticky top-0|relative) z-50"[\s\S]*?<\/header>/)
   const pie = (h: string) => bloque(h, /<footer\b[\s\S]*?<\/footer>/)
   const menu = (h: string, etiqueta: string) => bloque(cabecera(h), new RegExp(`<nav\\b[^>]*aria-label="${etiqueta}"[\\s\\S]*?</nav>`))
 

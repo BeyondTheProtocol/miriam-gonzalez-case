@@ -6,7 +6,7 @@
 //
 // Uso:  pnpm test:que-cambio
 import { readFileSync } from 'node:fs'
-import { cambiosEntre, dosUltimas, rcvComparable, RCV, unidadTxt, type Analito } from '../app/utils/datosCaso.ts'
+import { cambiosEntre, cambiosPriorizados, dosUltimas, fmtLsn, rcvComparable, RCV, unidadTxt, type Analito } from '../app/utils/datosCaso.ts'
 
 let fallos = 0
 const ok = (cond: boolean, msg: string) => { console.log(`  ${cond ? '✅' : '❌'} ${msg}`); if (!cond) fallos++ }
@@ -54,6 +54,16 @@ ok(!!cea && rcvComparable(cea.antes, cea.ahora), 'con el caso real, el CEA 8→1
 
 // 5 · unidad mostrada con «×», no con la letra x
 ok(unidadTxt('x10³/µL') === '×10³/µL' && unidadTxt('mg/dL') === 'mg/dL' && unidadTxt('xyz') === 'xyz', 'unidadTxt: «x10³» → «×10³» y nada más')
+
+// 6 · cambiosPriorizados y fmtLsn (evita titular falso PCR intra-rango y AST 1,03× → 1×)
+const Pfuera = (f: string, v: number, hi: number, fuera: 'alto' | 'bajo' | null) => ({ f, v, lo: 0, hi, ref_de: 'informe' as const, fuera })
+const g3 = { g: { analitos: [
+  { key: 'pcr', nombre: 'PCR', unidad: 'mg/dL', ref: null, puntos: [Pfuera('2026-12-09', 0.13, 0.33, null), Pfuera('2026-12-29', 0.27, 0.33, null)] },
+  { key: 'got', nombre: 'AST', unidad: 'U/L', ref: null, puntos: [Pfuera('2026-12-09', 50, 34, 'alto'), Pfuera('2026-12-29', 35, 34, 'alto')] },
+] } }
+const prio = cambiosPriorizados(cambiosEntre(g3, '2026-12-09', '2026-12-29'))
+ok(prio.relevantes.map((x) => x.a.key).join() === 'got' && prio.enRango.map((x) => x.a.key).join() === 'pcr', 'cambiosPriorizados: fuera de rango primero (got), intra-rango aparte (pcr)')
+ok(fmtLsn(35 / 34, 'es') === '1,03' && fmtLsn(35 / 34, 'en') === '1.03' && fmtLsn(270 / 246, 'es') === '1,1', 'fmtLsn: 2 decimales en [1,00..1,095), 1 decimal fuera')
 
 console.log(fallos ? `\n❌ ${fallos} fallo(s)` : '\n✅ todo bien')
 process.exit(fallos ? 1 : 0)

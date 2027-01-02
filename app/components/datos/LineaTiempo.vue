@@ -56,9 +56,18 @@ const lineas = computed(() => props.lineas.map((l) => {
   return { ...l, rt, x: X(a), w: Math.max(3, X(b) - X(a)), futura: ini[0] > hoyMs.value, abierta: !fin }
 }).filter((l): l is NonNullable<typeof l> => !!l))
 
-const FORMA: Record<string, Forma> = { diagnostico: 'estrella', progresion: 'banderin', ingreso: 'aspa', molecular: 'rombo' }
+const FORMA: Record<string, Forma> = { diagnostico: 'estrella', progresion: 'banderin', ingreso: 'aspa', molecular: 'rombo', tratamiento: 'cuadrado' }
 const clave = (e: Evento) => e.dibujar && (e.clase === 'diagnostico' || e.clase === 'progresion' || e.clase === 'ingreso'
-  || (e.clase === 'molecular' && /biops/i.test(e.titulo.es)))
+  || e.clase === 'tratamiento'
+  || (e.clase === 'molecular' && (/biops|c[eé]lula/i.test(e.titulo.es) || e.destacado)))
+const nombreCortoLinea = (l: Linea): string => {
+  const txt = txtCaso(l.tratamiento, props.lang).split(' (')[0] ?? ''
+  if (/dato|datopotamab/i.test(txt)) return `${l.id} Dato-DXd`
+  if (/bg-?75202/i.test(txt)) return `${l.id} BG-75202`
+  if (/abemaciclib/i.test(txt)) return `${l.id} Fulv+Abema`
+  if (/ribociclib|letrozol/i.test(txt)) return `${l.id} ${L('Letrozol', 'Letrozole')}`
+  return l.id
+}
 const eventos = computed(() => {
   const filas: number[] = []
   return props.eventos.filter(clave)
@@ -103,14 +112,15 @@ const elegido = computed(() => (props.cabezal != null ? eventos.value[eventos.va
         <text :x="tk.x + 3" :y="Y_EJE" :class="['lt__tick', { 'lt__tick--anio': tk.anio }]">{{ tk.txt }}</text>
       </g>
       <g v-for="l in lineasPintadas" :key="l.id" :class="{ 'lt__lin': !l.rt && !compacta }" :tabindex="l.rt || compacta ? undefined : 0" :role="l.rt || compacta ? undefined : 'button'"
-         :aria-pressed="l.rt || compacta ? undefined : etapa === l.id" :aria-label="l.rt || compacta ? undefined : `${l.id}: ${txtCaso(l.tratamiento, lang)}. ${L('Resaltar en las analíticas', 'Highlight on the charts')}`"
+         :aria-pressed="l.rt || compacta ? undefined : etapa === l.id" :aria-label="l.rt || compacta ? undefined : `${l.w > 108 ? nombreCortoLinea(l) : l.id} — ${txtCaso(l.tratamiento, lang)}${l.motivo_fin ? `. ${txtCaso(l.motivo_fin, lang)}` : ''}. ${L('Resaltar en las analíticas', 'Highlight on the charts')}`"
          @click="!l.rt && !compacta && elegirEtapa(l.id)" @keydown.enter.prevent="!l.rt && !compacta && elegirEtapa(l.id)" @keydown.space.prevent="!l.rt && !compacta && elegirEtapa(l.id)">
-        <title>{{ l.id }} · {{ txtCaso(l.tratamiento, lang) }}{{ l.motivo_fin ? ` → ${txtCaso(l.motivo_fin, lang)}` : '' }}</title>
         <rect v-if="!l.rt && !compacta" :x="l.x" :y="Y_LIN - 12" :width="Math.max(l.w, 24)" height="44" fill="transparent" />
         <rect :x="l.x" :y="l.rt ? Y_RT : Y_LIN" :width="l.w" :height="l.rt ? 8 : 20" rx="3"
               :class="['lt__linea', 'lt__crece', { 'lt__linea--rt': l.rt, 'lt__linea--futura': l.futura, 'lt__linea--sel': etapa === l.id }]"
-              :style="{ animationDelay: `${Math.round((l.x / W) * 900)}ms` }" />
-        <text v-if="!l.rt && l.w > 22" :x="l.x + 5" :y="Y_LIN + 14" class="lt__linea-txt">{{ l.id }}</text>
+              :style="{ animationDelay: `${Math.round((l.x / W) * 900)}ms` }">
+          <title v-if="l.rt || compacta">{{ l.id }} · {{ txtCaso(l.tratamiento, lang) }}{{ l.motivo_fin ? ` → ${txtCaso(l.motivo_fin, lang)}` : '' }}</title>
+        </rect>
+        <text v-if="!l.rt && l.w > 22" :x="l.x + 5" :y="Y_LIN + 14" class="lt__linea-txt">{{ l.w > 108 ? nombreCortoLinea(l) : l.id }}</text>
       </g>
       <line :x1="X(hoyMs)" :x2="X(hoyMs)" :y1="Y_EJE + 3" :y2="H" class="lt__hoy" />
       <line v-if="cabezal != null" :x1="X(cabezal)" :x2="X(cabezal)" :y1="0" :y2="H" class="lt__cabezal" />
@@ -137,7 +147,8 @@ const elegido = computed(() => (props.cabezal != null ? eventos.value[eventos.va
     <p class="lt__ley">
       <span><svg width="14" height="12" aria-hidden="true"><path :d="pathForma('estrella', 7, 6, 4.5)" class="lt__glifo lt__glifo--fuerte" /></svg>{{ L('diagnóstico', 'diagnosis') }}</span>
       <span><svg width="14" height="12" aria-hidden="true"><path :d="pathForma('banderin', 5, 6, 4)" class="lt__glifo lt__glifo--fuerte" /></svg>{{ L('progresión', 'progression') }}</span>
-      <span><svg width="14" height="12" aria-hidden="true"><path :d="pathForma('rombo', 7, 6, 4.5)" class="lt__glifo" /></svg>{{ L('biopsia', 'biopsy') }}</span>
+      <span><svg width="14" height="12" aria-hidden="true"><path :d="pathForma('rombo', 7, 6, 4.5)" class="lt__glifo" /></svg>{{ L('biopsia / célula', 'biopsy / single-cell') }}</span>
+      <span><svg width="14" height="12" aria-hidden="true"><path :d="pathForma('cuadrado', 7, 6, 3.8)" class="lt__glifo" /></svg>{{ L('tratamiento / control', 'treatment / control') }}</span>
       <span><svg width="14" height="12" aria-hidden="true"><path :d="pathForma('aspa', 7, 6, 4)" class="lt__glifo" /></svg>{{ L('ingreso', 'hospitalization') }}</span>
       <span><svg width="18" height="12" aria-hidden="true"><rect x="0" y="4" width="18" height="5" rx="2" class="lt__linea lt__linea--rt" /></svg>{{ L('radioterapia', 'radiotherapy') }}</span>
     </p>

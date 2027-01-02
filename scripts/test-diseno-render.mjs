@@ -282,8 +282,10 @@ const MEDIR = `(() => {
   }
   const opacidad = (e) => { let o = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity); return o }
 
-  // cabecera fija: su borde de abajo (con el scroll en 0 es su alto). Un sticky con el top por encima queda tapado al pegarse.
-  const cabecera = document.querySelector('[data-cabecera-fija]') || document.querySelector('header')
+  // cabecera fija: solo cuenta si su posición es sticky o fixed (en /datos es relative y se va con el scroll).
+  const cabCand = document.querySelector('[data-cabecera-fija]') || document.querySelector('header')
+  const cabEsFija = !!cabCand && ['sticky', 'fixed'].includes(getComputedStyle(cabCand).position)
+  const cabecera = cabEsFija ? cabCand : null
   const cabBorde = cabecera ? cabecera.getBoundingClientRect().bottom : 0
   // ¿Se pega de verdad al viewport? Un antepasado con overflow (auto, scroll o hidden) es su contenedor de scroll y el sticky no llega a
   // pegarse a la ventana; y si su contenedor no es más alto que él, no tiene recorrido para pegarse.
@@ -730,7 +732,8 @@ async function focoTapado(nav) {
       const a = document.activeElement
       if (!a || a === document.body) return null
       if (a.closest('header, [data-cabecera-fija], .skip-link') || a.classList.contains('skip-link')) return { dentro: true }
-      const cab = document.querySelector('[data-cabecera-fija]') || document.querySelector('header')
+      const cabCand = document.querySelector('[data-cabecera-fija]') || document.querySelector('header')
+      const cab = cabCand && ['sticky', 'fixed'].includes(getComputedStyle(cabCand).position) ? cabCand : null
       const hb = cab ? cab.getBoundingClientRect().bottom : 0
       const r = a.getBoundingClientRect()
       return { dentro: false, top: r.top, bottom: r.bottom, alto: r.height, hb, nombre: a.tagName.toLowerCase() + ' «' + (a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 20) + '»' }

@@ -129,7 +129,7 @@ paperSections:
         link: 'https://doi.org/10.1016/j.modpat.2024.100541'
   - title: Biología del Carcinoma de Mama con Diferenciación Neuroendocrina
     anchor: biologia-bc-ned
-    tag: Biología BC-NED
+    tag: Diferenciación NE
     tone: info
     subtitle: Qué se sabe del subtipo, y en qué se parece y en qué no al perfil de este tumor
     papers:
