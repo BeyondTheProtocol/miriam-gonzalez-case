@@ -228,6 +228,7 @@ export default defineNuxtConfig({
       'hueso': { en: '/bone' },
       'gastos': { en: '/expenses' },
       'datos': { en: '/data' },
+      'datos-otra-vista': { es: '/datos/otra-vista', en: '/data/another-view' },
       'herramientas': { en: '/tools' },
       'gracias': { en: '/thank-you' },
       'aviso-legal': { en: '/legal-notice' },
@@ -361,6 +362,7 @@ export default defineNuxtConfig({
         '/marcas', '/en/brands', '/guia-de-estilo', '/en/style-guide',
         '/expertos', '/en/experts',
         '/herramientas', '/en/tools', '/reservorio', '/en/reservorio', '/historia', '/en/story',
+        '/datos/otra-vista', '/en/data/another-view',
       ],
       // /design-system/ es un export estático en public/, no una ruta de Nuxt.
       // crawlLinks lo descubre desde /colabora, intenta prerenderizarlo, da 404

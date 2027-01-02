@@ -79,8 +79,8 @@ function pintar() {
   const X = (t: number) => IZQ + ((t - desde) / (hasta - desde)) * (w - IZQ - 8)
   const fila = ALTO_FILA.value
   const tope = desde + (hasta - desde) * barrido
-  const crema = color('--color-bg') || '#faf6f0'
-  const violeta = color('--color-miriam-claro') || '#ac87e9'
+  const crema = color('--color-bg')
+  const violeta = color('--color-miriam-claro')
 
   // líneas de tratamiento (franjas) y progresiones (rayas)
   // (172,135,233) = --color-miriam-claro: el canvas no mezcla variables CSS con alfa
@@ -138,8 +138,9 @@ function pintar() {
   cx.fillStyle = 'rgba(250,246,240,0.6)'; cx.font = '600 12px "JetBrains Mono", ui-monospace, monospace'
   for (let a = new Date(desde).getUTCFullYear() + 1; a <= new Date(hasta).getUTCFullYear(); a++) {
     const x = X(Date.UTC(a, 0, 1))
+    const tw = cx.measureText(String(a)).width
     cx.fillRect(x, 8 + filas.value.length * fila + 2, 1, 5)
-    cx.fillText(String(a), x + 3, h - 12)
+    cx.fillText(String(a), Math.min(x + 3, w - tw - 4), h - 12)
   }
 }
 
@@ -223,7 +224,7 @@ const lectura = computed(() => {
     <div class="cielo__dentro">
       <p class="cielo__cifra"><span class="nums">{{ miles(nPuntos) }}</span> {{ L('valores de laboratorio', 'lab values') }}</p>
       <p class="cielo__sub">
-        {{ L(`De ${nExtracciones} extracciones desde diciembre de 2023. Cada punto es uno; los ${miles(nFuera)} violetas se salieron de rango.`, `From ${nExtracciones} blood draws since December 2023. Each dot is one; the ${miles(nFuera)} violet ones fell outside the range.`) }}
+        {{ L(`De ${nExtracciones} extracciones desde diciembre de 2023 (marcadores, sangre, hígado-riñón e iones; sin hormonas). Cada punto es uno; los ${miles(nFuera)} violetas se salieron de rango.`, `From ${nExtracciones} blood draws since December 2023 (markers, blood, liver-kidney and ions; excluding hormones). Each dot is one; the ${miles(nFuera)} violet ones fell outside the range.`) }}
       </p>
       <div ref="caja" class="cielo__lienzo" @pointerup="tocar">
         <canvas ref="lienzo" class="cielo__canvas" role="slider" tabindex="0"
@@ -254,7 +255,7 @@ const lectura = computed(() => {
 .cielo__cifra { font: var(--tipo-cifra); font-size: clamp(22px, 6vw, 34px); letter-spacing: var(--track-cifra); margin: 0; line-height: 1.05; }
 .cielo__cifra span { color: var(--color-miriam-claro); }
 .cielo__cifra .nums { font-size: clamp(40px, 11vw, 72px); display: block; }
-.cielo__sub { font: 400 14.5px/1.45 var(--font-body); color: rgb(var(--color-bg-rgb) / 0.8); margin: 8px 0 14px; max-width: 46ch; }
+.cielo__sub { font: 400 var(--texto-sm)/1.45 var(--font-body); color: rgb(var(--color-bg-rgb) / 0.8); margin: 8px 0 14px; max-width: 46ch; }
 .cielo__lienzo { cursor: crosshair; touch-action: pan-y; }
 .cielo__canvas:focus-visible { outline: 2px solid var(--color-miriam-claro); outline-offset: 3px; border-radius: 4px; }
 .cielo__lee { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px; font: 500 var(--texto-xs)/1.45 var(--font-mono); color: var(--color-bg); margin: 8px 0 0; }

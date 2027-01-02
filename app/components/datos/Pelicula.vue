@@ -187,7 +187,7 @@ onBeforeUnmount(() => clearTimeout(aviso))
 .pl__in { display: flex; flex-direction: column; height: 100%; max-width: 860px; margin: 0 auto;
   padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left)); }
 .pl__cab { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
-.pl__tit { font: 700 15px/1.2 var(--font-body); color: var(--color-text-soft); margin: 0 auto 0 0; }
+.pl__tit { font: 700 var(--texto-sm)/1.2 var(--font-body); color: var(--color-text-soft); margin: 0 auto 0 0; }
 .pl__x { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px;
   border: 1px solid rgb(var(--color-text-rgb) / 0.2); color: var(--color-text); }
 .pl__escena { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
@@ -195,7 +195,7 @@ onBeforeUnmount(() => clearTimeout(aviso))
    lo de debajo saltaba hasta 37 px durante la reproducción (diseno, 10-oct-2026) */
 .pl__reloj-fila { margin: 2px 0 6px; }
 .pl__reloj { font: var(--tipo-cifra); font-size: clamp(30px, 9vw, 52px); line-height: 1.1; letter-spacing: var(--track-cifra); color: var(--color-miriam); margin: 0; }
-.pl__cap { font: 600 14px/1.3 var(--font-body); color: var(--color-text); margin: 0; min-height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl__cap { font: 600 var(--texto-sm)/1.3 var(--font-body); color: var(--color-text); margin: 0; min-height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pl__escena:focus-visible { outline: 2px solid var(--color-miriam); outline-offset: -2px; border-radius: 6px; }
 .pl__pie { font: 400 var(--texto-xs)/1.5 var(--font-body); color: var(--color-text-soft); margin: 8px 0 0; }
 .pl__ctl { flex: none; padding: 6px 0 10px; border-top: 1px solid rgb(var(--color-text-rgb) / 0.1); background: var(--color-bg); }
@@ -209,12 +209,12 @@ onBeforeUnmount(() => clearTimeout(aviso))
 .pl__marca { position: absolute; top: 4px; width: 2px; height: 12px; margin-left: -1px; background: var(--color-text-soft); pointer-events: none; }
 .pl__botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pl__play { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 999px;
-  background: var(--color-miriam); color: #fff; font: 700 15px var(--font-body); }
+  background: var(--color-miriam); color: var(--color-bg); font: 700 var(--texto-sm) var(--font-body); }
 .pl__paso, .pl__vel { min-width: 44px; height: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  border-radius: 999px; border: 1px solid rgb(var(--color-text-rgb) / 0.2); color: var(--color-text); font: 600 13.5px var(--font-body); }
+  border-radius: 999px; border: 1px solid rgb(var(--color-text-rgb) / 0.2); color: var(--color-text); font: 600 var(--texto-xs) var(--font-body); }
 .pl__paso--ancho { padding: 0 16px; }
 .pl__paso:disabled { opacity: 0.35; }
-.pl__ver { min-height: 44px; padding: 0 6px; font: 600 13.5px var(--font-body); color: var(--color-miriam); }
+.pl__ver { min-height: 44px; padding: 0 6px; font: 600 var(--texto-xs) var(--font-body); color: var(--color-miriam); }
 .pl__play, .pl__paso, .pl__vel, .pl__x { transition: transform var(--dur-micro) var(--curva-salida); }
 .pl__play:active, .pl__paso:active, .pl__vel:active, .pl__x:active { transform: scale(0.96); }
 .pl__ver:active { transform: scale(0.97); }

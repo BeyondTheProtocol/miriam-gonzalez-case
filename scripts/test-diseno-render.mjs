@@ -178,6 +178,8 @@ export const RUTAS = [
   '/herramientas', '/reservorio', '/historia',
   // 24-dic-2026: la herramienta del hígado (cortes del TC en canvas 2D; el 3D se mide sin WebGL, como los demás visores)
   '/higado',
+  // D1: vitrina visual (Cielo y Dias) fuera de /datos
+  '/datos/otra-vista', '/en/data/another-view',
   // La página de una sola acción para quien trabaja en esto, en los dos idiomas: lleva el formulario en una sola columna.
   '/expertos', '/en/experts',
   // T3-BARRIDO: las páginas en inglés más largas y el pie, que se pinta en todas (la palabra inglesa del pie es más corta: «Team», «Press», «Slides»)
