@@ -403,6 +403,8 @@ const detHistoria = ref<HTMLDetailsElement | null>(null)
 function abrirSiPlegado(el: HTMLElement | null) {
   if (!el) return
   if (el.tagName === 'DETAILS') (el as HTMLDetailsElement).open = true
+  const hijo = el.querySelector<HTMLDetailsElement>(':scope > details')
+  if (hijo) hijo.open = true
   let p = el.parentElement
   while (p) {
     if (p.tagName === 'DETAILS') (p as HTMLDetailsElement).open = true
@@ -412,7 +414,7 @@ function abrirSiPlegado(el: HTMLElement | null) {
 
 onMounted(() => {
   if (!window.matchMedia('(max-width: 720px)').matches) return
-  const h = location.hash.slice(1)
+  const h = (location.hash || route.hash).slice(1)
   const dentro = (det: HTMLDetailsElement | null) => !!h && !!det && (det.id === h || !!det.querySelector(`#${CSS.escape(h)}`) || det.closest('section')?.id === h)
   if (detHigado.value && !dentro(detHigado.value)) detHigado.value.open = false
   if (detEvo.value && !dentro(detEvo.value)) detEvo.value.open = false
@@ -428,7 +430,6 @@ function clicSalto(ev: MouseEvent, id: string, antes?: () => void) {
   if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return
   ev.preventDefault(); antes?.(); saltar(id)
 }
-let hashHecho = false
 function enfocarPeticion() {
   const h = document.getElementById('h-busca')
   if (!h) return
@@ -438,8 +439,7 @@ function enfocarPeticion() {
 function alHash(h: string) {
   const id = h.slice(1)
   const validas = [...SECCIONES.map(([s]) => s), 's-pet', 's-vitrina', 's-dias', 'reservorio']
-  if (hashHecho || !validas.includes(id)) return
-  hashHecho = true
+  if (!validas.includes(id)) return
   const recolocar = () => {
     const el = document.getElementById(id)
     if (el) {
@@ -1116,9 +1116,12 @@ const fechaRangoLinea = (l: any) => {
 .dt-cifra-link:focus-visible { outline: 2px solid var(--texto-1); outline-offset: 3px; }
 .dt-cifra-link > * { height: 100%; }
 .dt-sec { padding-top: var(--sp-24); scroll-margin-top: 60px; }
-.dt-sec-det > summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-4) var(--sp-12);
-  min-height: var(--control-min); cursor: pointer; list-style: none; border-top: 1px solid var(--trazo-suave); padding-top: var(--sp-12); }
+.dt-sec-det > summary { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-4) var(--sp-12);
+  min-height: var(--control-min); cursor: pointer; list-style: none; border-top: 1px solid var(--trazo-suave); padding: var(--sp-12) var(--sp-24) 0 0; }
 .dt-sec-det > summary::-webkit-details-marker { display: none; }
+.dt-sec-det > summary::after { content: ''; position: absolute; right: 6px; top: calc(var(--sp-12) + 12px); width: 9px; height: 9px; border-right: 2px solid var(--texto-1);
+  border-bottom: 2px solid var(--texto-1); transform: rotate(45deg); transition: transform var(--dur-micro) var(--curva-salida); }
+.dt-sec-det[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
 .dt-sec-det__tit { margin: 0; }
 .dt-sec-det__meta { font: 600 var(--texto-xs)/1.3 var(--font-mono); color: var(--texto-2); }
 .dt-sec-det__body { padding-top: var(--sp-12); }
