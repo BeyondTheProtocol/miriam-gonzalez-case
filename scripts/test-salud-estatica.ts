@@ -524,16 +524,18 @@ if (existsSync('seed/fundraiser.json')) {
   // lo generado, en ES y EN
   // T2a (24-oct-2026): la franja #visores salió de /datos (el índice /herramientas volvió a ser una página); #reservorio queda como una fila con un enlace
   // T2c (24-oct-2026): la historia de tratamientos y el PET con Galio-68 salieron de /ciencia y viven en /datos, entre «Evolución» y el reservorio
-  const IDS = ['id="s-hoy"', 'id="que-buscamos"', 'id="s-higado"', 'id="s-evo"', 'id="s-tejido"', 'id="s-historia"', 'id="reservorio"', 'id="s-vitrina"']
-  for (const [idioma, pagina, contacto, contactoOnc] of [
-    ['es', 'datos.html', '/contacto?role=researcher', '/contacto?role=oncologist'],
-    ['en', 'en/data.html', '/en/contact?role=researcher', '/en/contact?role=oncologist'],
+  const IDS = ['id="s-hoy"', 'id="que-buscamos"', 'id="s-higado"', 'id="s-evo"', 'id="s-tejido"', 'id="s-historia"', 'id="reservorio"']
+  for (const [idioma, pagina, contacto, contactoOnc, otraVista, otraVistaPag, volverDatos] of [
+    ['es', 'datos.html', '/contacto?role=researcher', '/contacto?role=oncologist', '/datos/otra-vista', 'datos/otra-vista.html', '/datos'],
+    ['en', 'en/data.html', '/en/contact?role=researcher', '/en/contact?role=oncologist', '/en/data/another-view', 'en/data/another-view.html', '/en/data'],
   ] as const) {
     const h = html(pagina)
     ok((h.match(/\bid="que-buscamos"/g)?.length ?? 0) === 1, `${pagina}: exactamente un id="que-buscamos"`)
     const pos = IDS.map((id) => h.indexOf(id))
-    ok(pos.every((p, i) => p >= 0 && (i === 0 || p > pos[i - 1]!)), `${pagina}: orden Hoy → Qué buscamos → Imagen → Evolución → Tejido → Historia → reservorio → vitrina (${pos.join(' < ')})`)
+    ok(pos.every((p, i) => p >= 0 && (i === 0 || p > pos[i - 1]!)), `${pagina}: orden Hoy → Qué buscamos → Imagen → Evolución → Tejido → Historia → reservorio (${pos.join(' < ')})`)
     ok(!h.includes('id="visores"') && !h.includes('href="#visores"'), `${pagina}: ya no lleva la franja #visores ni su chip (volvió a /herramientas)`)
+    ok(!h.includes('id="s-vitrina"') && !h.includes('id="s-dias"'), `${pagina}: la vitrina (Cielo y Dias) salió a ${otraVista}`)
+    ok(h.includes(`href="${otraVista}"`), `${pagina}: enlaza a ${otraVista}`)
     const bloque = h.slice(h.indexOf('id="que-buscamos"'), h.indexOf('id="s-higado"'))
     ok((bloque.match(/<li\b/g)?.length ?? 0) === 5, `${pagina}: «Qué buscamos» pinta 5 peticiones (${bloque.match(/<li\b/g)?.length ?? 0})`)
     ok(!/<details\b/.test(bloque), `${pagina}: sin plegar: ninguna petición queda dentro de un <details>`)
@@ -544,6 +546,13 @@ if (existsSync('seed/fundraiser.json')) {
     ok(!/\bbtn-cta\b/.test(bloque) && !/\bbtn-cta\b/.test(readFileSync('app/pages/datos.vue', 'utf-8')), `${pagina}: cero botones coral (.btn-cta) en datos.vue y #que-buscamos (SalidaHerramienta del layout aparte)`)
     ok(!/mailto:/.test(bloque), `${pagina}: ningún mailto: en «Qué buscamos»`)
     ok(h.includes('href="#que-buscamos"'), `${pagina}: la barra de secciones tiene su chip «Qué buscamos»`)
+    // /datos/otra-vista y /en/data/another-view (D1): existen, indexables, con Cielo y Dias, vuelta a /datos y cero coral
+    ok(existsSync(join(PUB, otraVistaPag)), `${otraVistaPag}: existe`)
+    const ov = html(otraVistaPag)
+    ok(!/noindex/i.test(ov.match(/<meta[^>]*name="robots"[^>]*>/i)?.[0] ?? ''), `${otraVistaPag}: indexable (sin noindex)`)
+    ok(ov.includes('id="s-vitrina"') && ov.includes('id="s-dias"'), `${otraVistaPag}: contiene #s-vitrina y #s-dias`)
+    ok(ov.includes(`href="${volverDatos}"`), `${otraVistaPag}: enlaza de vuelta a ${volverDatos}`)
+    ok(!/\bbtn-cta\b/.test(ov), `${otraVistaPag}: cero botones coral (.btn-cta) en HTML generado`)
   }
 }
 
@@ -577,7 +586,7 @@ if (existsSync('seed/fundraiser.json')) {
   ok(MENU_MOVIL.length === 6 && MENU_MOVIL[0]!.key === 'home' && MENU_MOVIL.slice(1).every((e, i) => e === MENU_ESCRITORIO[i]), 'menú móvil: Inicio primero y luego los mismos cinco')
   ok(PIE.flatMap((g) => g.enlaces).length === 16 && JSON.stringify(PIE.map((g) => g.enlaces.length)) === JSON.stringify([4, 8, 4]), 'pie: 16 enlaces de navegación en 3 columnas (4 + 8 + 4)')
   ok(JSON.stringify(PIE.find((g) => g.id === 'herramientas')?.enlaces.map((e) => e.key)) === JSON.stringify(['tools', ...HERRAMIENTAS.map((h) => h.key)]), 'pie: la columna «Herramientas» abre con «Todas las herramientas» y sigue con HERRAMIENTAS, en su orden')
-  ok(!('data' in SECCIONES) && JSON.stringify(SECCIONES.tools) === JSON.stringify(['herramientas', 'datos', 'lesiones', 'higado', 'hueso', 'laminillas', 'celula-a-celula', 'celula-a-celula-explorar', 'mapa-metastasis', 'reservorio']), 'SECCIONES: «data» desaparece y «tools» recoge el índice y las nueve herramientas, con el índice la primera (es la raíz: aria-current="page")')
+  ok(!('data' in SECCIONES) && JSON.stringify(SECCIONES.tools) === JSON.stringify(['herramientas', 'datos', 'datos-otra-vista', 'lesiones', 'higado', 'hueso', 'laminillas', 'celula-a-celula', 'celula-a-celula-explorar', 'mapa-metastasis', 'reservorio']), 'SECCIONES: «data» desaparece y «tools» recoge el índice, /datos, /datos/otra-vista y las nueve herramientas, con el índice la primera (es la raíz: aria-current="page")')
   ok(SECCIONES.timeline!.join() === 'timeline,historia', 'SECCIONES: /historia cuelga de la cronología')
   const fuera = ['historia-slug', 'ciencia-slug'].filter((n) => Object.values(SECCIONES).some((l) => l.includes(n)))
   ok(fuera.length === 0, `SECCIONES: la ruta de capítulos de /historia y la de artículos de ciencia siguen sin existir${fuera.length ? ` (siguen: ${fuera.join(', ')})` : ''}`)
@@ -598,7 +607,7 @@ if (existsSync('seed/fundraiser.json')) {
     const pag = (es: string, en: string) => (loc === 'es' ? es : en)
     const herr = t(loc, 'nav.tools')
     ok(JSON.stringify(marcada(pag('herramientas.html', 'en/tools.html'))) === JSON.stringify([`${herr}=page`]), `${pag('herramientas.html', 'en/tools.html')}: marca «${herr}» (page)`)
-    for (const [es, en] of [['datos.html', 'en/data.html'], ['lesiones.html', 'en/lesiones.html'], ['laminillas.html', 'en/slides.html'], ['celula-a-celula.html', 'en/cell-by-cell.html'], ['mapa-metastasis.html', 'en/mapa-metastasis.html'], ['reservorio.html', 'en/reservorio.html']]) {
+    for (const [es, en] of [['datos.html', 'en/data.html'], ['datos/otra-vista.html', 'en/data/another-view.html'], ['lesiones.html', 'en/lesiones.html'], ['laminillas.html', 'en/slides.html'], ['celula-a-celula.html', 'en/cell-by-cell.html'], ['mapa-metastasis.html', 'en/mapa-metastasis.html'], ['reservorio.html', 'en/reservorio.html']]) {
       ok(JSON.stringify(marcada(pag(es, en))) === JSON.stringify([`${herr}=true`]), `${pag(es, en)}: marca «${herr}» (true), como sección`)
     }
     ok(JSON.stringify(marcada(pag('timeline.html', 'en/timeline.html'))) === JSON.stringify([`${t(loc, 'nav.timeline')}=page`]), `${pag('timeline.html', 'en/timeline.html')}: marca la cronología`)
@@ -744,7 +753,7 @@ if (existsSync('seed/fundraiser.json')) {
       const f = P[loc].datos
       const h = limpio(f)
       ok((h.match(/\bid="reservorio"/g)?.length ?? 0) === 1, `${f}: exactamente un id="reservorio" (los enlaces de fuera que ya lo usaban siguen aterrizando)`)
-      const A = h.indexOf('id="reservorio"'), C = h.indexOf('id="s-vitrina"')
+      const A = h.indexOf('id="reservorio"'), C = h.indexOf('</section>', A)
       const bloque = h.slice(h.lastIndexOf('<section', A), C)
       const enlaces = [...bloque.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({ href: m[1], texto: texto(m[2]!) }))
       ok(enlaces.length === 1 && enlaces[0]!.href === R.port && enlaces[0]!.texto === (loc === 'es' ? 'El reservorio: qué es y por qué se cambió' : 'The port: what it is and why it was replaced'), `${f}: el reservorio es un enlace a ${R.port} con el H1 de su página (${enlaces.map((e) => e.href).join(', ')})`)

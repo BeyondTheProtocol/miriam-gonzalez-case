@@ -10,7 +10,7 @@ provide('ocultarVerificado', true)
  *   4. #s-evo (línea de tiempo con fármacos + ?peli=1 + 2 pestañas de analíticas + hormonas plegadas)
  *   5. #s-tejido (tabla longitudinal de biopsias sitio×fecha + muestras públicas)
  *   6. #s-historia (historia de tratamientos desde caso.lineas, fuente única)
- *   7. enlaces a /herramientas y /reservorio + vitrina (se mueve a /datos/otra-vista en PR3) + fuentes.
+ *   7. enlaces a /herramientas, /reservorio y /datos/otra-vista (D1) + fuentes.
  */
 import caso from '~/data/caso.json'
 import type { Collections, ScienceEnCollectionItem } from '@nuxt/content'
@@ -341,7 +341,6 @@ function reproducir() {
   if (cabezal.value == null) { ventana.value = 'dx'; cursor.value = null; acumulado = 0 }
   pausado.value = false; t0 = performance.now(); raf = requestAnimationFrame(paso)
 }
-function reproducirDesdeVitrina() { if (cabezal.value == null) saltar('s-evo'); reproducir() }
 function parar() { cancelAnimationFrame(raf); pausado.value = false; acumulado = 0; cabezal.value = null }
 onBeforeUnmount(() => cancelAnimationFrame(raf))
 const reproduciendo = computed(() => cabezal.value != null && !pausado.value)
@@ -458,7 +457,18 @@ function alHash(h: string) {
   window.addEventListener('scroll', alMover, { passive: true })
   alMover()
 }
-onMounted(() => alHash(location.hash))
+onMounted(() => {
+  if (location.hash === '#s-vitrina' || location.hash === '#s-dias') {
+    navigateTo(localePath({ name: 'datos-otra-vista', hash: location.hash }), { replace: true })
+    return
+  }
+  const f = route.query.fecha
+  if (typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f) && !Number.isNaN(msFecha(f))) {
+    irAFecha(f)
+    return
+  }
+  alHash(location.hash)
+})
 watch(() => ruta.hash, (h) => alHash(h))
 function saltar(id: string) {
   const el = document.getElementById(id); if (!el) return
@@ -1035,36 +1045,13 @@ const fechaRangoLinea = (l: any) => {
           </p>
         </section>
 
-        <!-- Vitrina (se mueve a /datos/otra-vista en PR3) -->
-        <div class="dt-vitrina">
-          <section id="s-vitrina" class="dt-sec" aria-labelledby="h-vitrina">
-            <h2 id="h-vitrina" class="h2-seccion mb-3">{{ L('El caso, visto de otra forma', 'The case, seen another way') }}</h2>
-            <p class="dt-nota">{{ L('Los mismos datos de arriba, dibujados para verlos de un golpe. Pulsa un punto o un día para leerlo; desde ahí puedes ir a esa fecha.', 'The same data as above, drawn to be seen at a glance. Click or tap a dot or a day to read it; from there you can jump to that date.') }}</p>
-            <DatosCielo :grupos="grupos" :contexto="contexto" :hoy="hoy" :lang="lang" :nombres="nombresCortos" @fecha="irAFecha" />
-          </section>
-          <section v-if="fechaDx" id="s-dias" class="dt-sec" aria-labelledby="h-dias">
-            <h2 id="h-dias" class="h2-seccion mb-3">{{ L('Cada día desde el diagnóstico', 'Every day since diagnosis') }}</h2>
-            <DatosDias :lineas="lineas" :eventos="eventos" :grupos="grupos" :tacs="(em.recist ?? []).map((r: any) => r.fecha)" :diagnostico="fechaDx" :hoy="hoy" :lang="lang" @fecha="irAFecha" />
-          </section>
-          <section id="s-peli" class="dt-sec" aria-labelledby="h-peli">
-            <h3 id="h-peli" class="dt-h3">{{ L('El caso en el tiempo', 'The case over time') }}</h3>
-            <p class="dt-nota">{{ L('Del diagnóstico a hoy, a pantalla completa.', 'From diagnosis to today, full screen.') }}</p>
-            <div class="dt-controles">
-              <button type="button" class="btn-dark min-h-[44px]" aria-haspopup="dialog" @click="abrirPeli($event, 'vitrina')">
-                <Icon name="ph:film-strip-fill" class="w-4 h-4" aria-hidden="true" />
-                {{ L('Ver el caso en el tiempo', 'See the case over time') }}
-              </button>
-              <button type="button" class="btn-secondary min-h-[44px]" :aria-pressed="reproduciendo" @click="reproducirDesdeVitrina">
-                <Icon :name="reproduciendo ? 'ph:pause-fill' : 'ph:play-fill'" class="w-4 h-4" aria-hidden="true" />
-                {{ reproduciendo ? L('Pausa', 'Pause') : cabezal != null ? L('Seguir', 'Resume') : L('Reproducir la evolución', 'Play the course') }}
-              </button>
-              <button type="button" class="dt-sonido" :aria-pressed="sonido.activo.value" @click="sonido.alternar()">
-                <Icon :name="sonido.activo.value ? 'ph:speaker-high-fill' : 'ph:speaker-slash'" class="w-4 h-4" aria-hidden="true" />
-                {{ sonido.activo.value ? L('Con sonido', 'Sound on') : L('Escuchar el CA 15-3', 'Hear CA 15-3') }}
-              </button>
-            </div>
-          </section>
-        </div>
+        <!-- Enlace secundario a /datos/otra-vista (D1: Cielo y Dias fuera de /datos) -->
+        <section class="dt-sec" :aria-label="L('Otra vista de los datos', 'Another view of the data')">
+          <NuxtLink :to="localePath('datos-otra-vista')" class="btn-secondary min-h-[44px] w-full sm:w-auto">
+            {{ L('Ver el caso de otra forma (cielo de analíticas y días)', 'See the case another way (lab skyline and days)') }}
+            <Icon name="ph:arrow-right" class="w-4 h-4 shrink-0" aria-hidden="true" />
+          </NuxtLink>
+        </section>
 
         <!-- Fuentes y método -->
         <section class="dt-sec dt-plegados" :aria-label="L('Más detalle', 'More detail')">
@@ -1179,15 +1166,8 @@ const fechaRangoLinea = (l: any) => {
 @media (min-width: 700px) { .dt-bio-tabla { display: block; } .dt-bio-fichas { display: none; } }
 .dt-controles { display: flex; flex-wrap: wrap; gap: var(--sp-12); align-items: center; margin-bottom: var(--sp-12); }
 .dt-vistas { display: inline-flex; gap: var(--sp-4); padding: var(--sp-4); border-radius: var(--radius-pill); background: var(--color-bg-card); }
-.dt-sonido { display: inline-flex; align-items: center; gap: var(--sp-8); min-height: var(--control-min); padding: 0 var(--sp-12); border-radius: var(--radius-pill);
-  border: 1px solid var(--trazo-medio); color: var(--color-text); font: 600 var(--texto-xs) var(--font-body); }
-.dt-sonido[aria-pressed='true'] { background: var(--color-miriam-soft); border-color: var(--color-miriam); }
-.dt-sonido:focus-visible { outline: 2px solid var(--texto-1); outline-offset: 2px; }
 .dt-reloj-fila { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-12); margin: 0 0 var(--sp-4); }
 .dt-reloj { font: var(--tipo-cifra); font-size: clamp(28px, 8vw, 44px); letter-spacing: var(--track-cifra); color: var(--color-miriam); margin: 0; }
-.dt-vitrina { margin: var(--sp-32) calc(var(--sp-16) * -1) 0; padding: var(--sp-4) var(--sp-16) var(--sp-24); background: var(--color-bg-card); border-top: 1px solid var(--trazo-suave); border-bottom: 1px solid var(--trazo-suave); }
-@media (min-width: 640px) { .dt-vitrina { margin: var(--sp-32) 0 0; padding: var(--sp-8) var(--sp-24) var(--sp-24); border: 1px solid var(--trazo-suave); border-radius: var(--radius-card); } }
-.dt-vitrina .dt-tarjeta { background: var(--color-bg); }
 .dt-vista { font: 600 var(--texto-xs)/1 var(--font-body); padding: 0 var(--sp-12); min-height: var(--control-min); min-width: var(--control-min); border-radius: var(--radius-pill); color: var(--color-text-soft); }
 .dt-vista[aria-pressed='true'] { background: var(--color-text); color: var(--color-bg); }
 .dt-pestanas { display: flex; flex-wrap: wrap; gap: var(--sp-8); margin: var(--sp-4) 0 var(--sp-8); }

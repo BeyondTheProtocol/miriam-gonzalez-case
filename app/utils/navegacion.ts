@@ -170,7 +170,7 @@ export const LEGAL: { name: string; etiqueta: string }[] = [
 export const SECCIONES: Record<string, string[]> = {
   home: ['index'],
   science: ['ciencia', 'ciencia-evidencia'],
-  tools: ['herramientas', 'datos', 'lesiones', 'higado', 'hueso', 'laminillas', 'celula-a-celula', 'celula-a-celula-explorar', 'mapa-metastasis', 'reservorio'],
+  tools: ['herramientas', 'datos', 'datos-otra-vista', 'lesiones', 'higado', 'hueso', 'laminillas', 'celula-a-celula', 'celula-a-celula-explorar', 'mapa-metastasis', 'reservorio'],
   timeline: ['timeline', 'historia'],
   team: ['equipo'],
   collaborate: ['colabora', 'prensa', 'marcas', 'gastos', 'contacto'],
@@ -179,7 +179,7 @@ export const SECCIONES: Record<string, string[]> = {
 // Las herramientas que cierran con la salida común (SalidaHerramienta: «Apoyar a Miriam» y «Volver al inicio»), por nombre de ruta.
 // Son las de la sección «Herramientas» menos el índice (sus tres puertas ya son esa salida) y /lesiones (F6 le puso su propio cierre de
 // apoyo, con «Apoyar» y «Entender el caso»: dos botones coral en el mismo cierre serían uno de más).
-export const SALIDA_HERRAMIENTA: string[] = SECCIONES.tools!.filter((n) => n !== 'herramientas' && n !== 'lesiones')
+export const SALIDA_HERRAMIENTA: string[] = SECCIONES.tools!.filter((n) => n !== 'herramientas' && n !== 'lesiones' && n !== 'datos-otra-vista')
 
 /** aria-current del ítem `key` estando en la ruta de nombre base `actual`. */
 export function ariaCurrentSeccion(key: string, actual: string | undefined): 'page' | 'true' | undefined {
